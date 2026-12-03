@@ -311,7 +311,7 @@ singleStepResolvePlan = function(m,plan,{preview=false,turn=arenaEffects.turn+Nu
     if (preview) return {type:'wait',cells:[]};
     plan = arenaDefaultEnemyPlan(m);
   } else if (!attack && plan.type !== 'recover') {
-    if (arenaStatusActive(m,'fear',turn)) {
+    if (arenaStatusActive(m,'fear',turn) && !plan._rtFear) {
       if (preview) return {type:'wait',cells:[]};
       const dist = (col,row)=>Math.abs(col-player.col)+Math.abs(row-player.row);
       const away = STEP_CARDINAL.map(([x,y])=>({col:m.col+x,row:m.row+y}))

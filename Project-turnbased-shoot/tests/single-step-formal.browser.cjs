@@ -4,7 +4,7 @@ const {pathToFileURL}=require('url');
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=interrupt');
  await page.waitForFunction(()=>currentFloor&&MONSTER_DB.step_mobile&&Object.keys(RESOURCE_DB).length);
  assert.equal(await page.evaluate(()=>runStats.timing),null,'开始菜单期间不计时');
  const attackRewards=await page.evaluate(()=>STEP_ATTACK_REWARDS_ENABLED);
@@ -149,7 +149,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   stepFixture('step_fixed',10,5);
   itemRoom.type='treasure';itemRoom.itemSpawned=false;
   spawnTreasureRoomItem();
-  check(itemsOnGround.length===1&&ITEMS_DB[itemsOnGround[0].cfgId].weaponTrial,'正式宝物房生成一件武器道具');
+  check(itemsOnGround.length===1&&ITEMS_DB[itemsOnGround[0].cfgId]&&ITEM_POOL_ALL.includes(itemsOnGround[0].cfgId),'正式宝物房生成一件正式道具（含属性道具）');
   itemsOnGround.length=0;itemRoom.itemSpawned=false;
   spawnItemOnGrid(2,2,'trial_weapon_dual');
   singleStepAct('move','up');
@@ -211,7 +211,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   const originalClearDrop=itemRoom.roomClearDrop;
   itemRoom.roomClearDrop={itemDropTable:'item_drop_boss_room'};
   singleStepAct('shoot','right');
-  check(currentRoomGrid[6][1]===TILE.LADDER&&itemsOnGround.length===1&&ITEMS_DB[itemsOnGround[0].cfgId].weaponTrial,'Boss清场生成梯子和正式武器奖励');
+  check(currentRoomGrid[6][1]===TILE.LADDER&&itemsOnGround.length===1&&ITEMS_DB[itemsOnGround[0].cfgId]&&ITEM_POOL_ALL.includes(itemsOnGround[0].cfgId),'Boss清场生成梯子和正式道具奖励（含属性道具）');
   m=stepFixture('boss_jumper_i',8,1);m.hp=1;m._killLoot=[];
   itemRoom.type='boss';
   Object.assign(player,{col:6,row:1});
@@ -502,7 +502,8 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
  await page.waitForFunction(()=>performance.now()>=stepInputUntil&&player.targetPx===null&&!monsters.some(m=>m._visualPath?.length||m._stepJump));
  await page.keyboard.press('ArrowLeft');await page.waitForFunction(()=>performance.now()>=stepInputUntil);await page.keyboard.press('ArrowLeft');
  assert.equal(await page.evaluate(()=>SINGLE_STEP.bonus===0&&!stepTimeFx.active&&!!stepTimeFx.release),true,'最后额外行动键入时立即解除');
- await page.waitForTimeout(370);assert.equal(await page.evaluate(()=>stepTimeFx.release),null,'解除在320毫秒内完成');
+ // 按渲染时钟校验边界，避免机器繁忙时rAF未及时执行造成误报。
+ assert.equal(await page.evaluate(()=>{const at=stepTimeFx.release.at;stepDrawTimeField(at+319);if(!stepTimeFx.release)throw Error('解除特效不应提前结束');stepDrawTimeField(at+320);return stepTimeFx.release;}),null,'解除在320毫秒时完成');
  assert.equal(await page.evaluate(()=>SINGLE_STEP.step),3,'停手后无历史输入自动行动');
  await page.keyboard.press('m');const paused=await page.evaluate(()=>SINGLE_STEP.step);await page.keyboard.press('ArrowUp');assert.equal(await page.evaluate(()=>SINGLE_STEP.step),paused);await page.keyboard.press('Escape');
  await page.evaluate(()=>{

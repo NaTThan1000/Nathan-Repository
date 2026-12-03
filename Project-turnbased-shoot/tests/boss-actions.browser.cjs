@@ -5,7 +5,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
  for(const file of ['turnbased-shoot-demo-pack.html','custom-arena.html']){
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,'../'+file)).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../'+file)).href+'?rules=interrupt');
  await page.waitForFunction(()=>currentFloor&&STEP_BOSSES.jumper&&MONSTER_DB.step_mobile);
  await page.evaluate(()=>{
  const check=(v,msg)=>{if(!v)throw Error(msg);};

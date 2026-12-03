@@ -32,6 +32,13 @@ async function verify(){
     run('tests/world-ui.browser.cjs');
     run('tests/bullet-time.browser.cjs',{BULLET_TIME_TEST_HTML:prototype});
     run('tests/custom-arena.browser.cjs');
+    run('tests/realtime-grid.browser.cjs');
+    run('tests/realtime-preview.browser.cjs');
+    run('tests/realtime-run.browser.cjs');
+    run('tests/realtime-fixes.browser.cjs');
+    run('tests/realtime-spawn.browser.cjs');
+    run('tests/realtime-timing.browser.cjs');
+    run('tests/realtime-status.browser.cjs');
     console.log('PASS: 正式版、自定义场、机制原型与旧规则回归检查通过');
   }finally{
     for(const name of ['combat-playtest.html','bullet-time-playtest.html']){

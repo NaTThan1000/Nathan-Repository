@@ -8598,7 +8598,7 @@ console.log(`  资源库: ${Object.keys(RESOURCE_DB).length} 种资源 (金币/�
 console.log(`  AP=${playerStats.fireRate}  MP=${playerStats.moveSpeed}  HP=${playerStats.hp}/${playerStats.maxHp}`);
 
 // SINGLE_STEP_FORMAL_START
-const RUN_BUILD_UPDATED_AT="2026-11-21T07:29:34.199Z";
+const RUN_BUILD_UPDATED_AT="2026-12-03T03:06:15.001Z";
 const STEP_DIFFICULTY_TEST=false;
 const STEP_FULL_RECOVERY_ENABLED=true;
 const STEP_ATTACK_REWARDS_ENABLED=!STEP_DIFFICULTY_TEST;
@@ -9726,7 +9726,7 @@ function singleStepEnsurePursuit(turn){
  const candidates=active.filter(m=>{
   const saved=SINGLE_STEP.plans.get(m.id);
   const canTakeOver=saved?.type==='wander'||(saved?.type==='chase'&&!saved.path?.length);
-  return stepEnemyDefinition(m)?.chase>0&&canTakeOver&&!m.arenaDelayedMove&&
+  return stepEnemyDefinition(m)?.chase>0&&canTakeOver&&!saved._rtFear&&!m.arenaDelayedMove&&
    preview(m,saved).type===saved.type;
  });
  while(candidates.length){
@@ -10062,7 +10062,7 @@ const stepStaticMonsterOriginal = drawStaticWorldMonster;
 drawStaticWorldMonster = function(m,x,y,size,scale) {
  const poison = m.jumperVanished ? 0 : stepPoisonAlpha(m,performance.now());
  return stepStaticMonsterOriginal(m,x,y,size,scale,
-  (key,sx,sy,w,h) => stepDrawMonsterSprite(key,sx,sy,w,h,poison));
+  (key,sx,sy,w,h) => stepDrawMonsterSprite(key,sx,sy,w,h,poison,m));
 };
 drawMonsters=function(){
  scrapDrawLegacyMonsters();const now=performance.now(),threats=[];
@@ -10077,8 +10077,8 @@ drawMonsters=function(){
   if(!stepEnemyDefinition(m))continue;
   const p=project(m.px,m.py),key=stepMonsterArt(m,now,ready),action=m._stepAction;
   const poison=stepPoisonAlpha(m,now);
-  if(key){const size=CELL*(m.cfgId==='step_small'?.55:m.cfgId==='step_big'?1.05:.95),shake=m.cfgId==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison);}
-  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30,p.y-38,60,68,poison);}
+  if(key){const size=CELL*(m.cfgId==='step_small'?.55:m.cfgId==='step_big'?1.05:.95),shake=m.cfgId==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
+  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30,p.y-38,60,68,poison,m);}
   if(m.cfgId==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
   if(m.weaponPoison?.appliedAt<=now){
    ctx.save();ctx.fillStyle='#9bea74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
@@ -10519,7 +10519,7 @@ singleStepResolvePlan = function(m,plan,{preview=false,turn=arenaEffects.turn+Nu
     if (preview) return {type:'wait',cells:[]};
     plan = arenaDefaultEnemyPlan(m);
   } else if (!attack && plan.type !== 'recover') {
-    if (arenaStatusActive(m,'fear',turn)) {
+    if (arenaStatusActive(m,'fear',turn) && !plan._rtFear) {
       if (preview) return {type:'wait',cells:[]};
       const dist = (col,row)=>Math.abs(col-player.col)+Math.abs(row-player.row);
       const away = STEP_CARDINAL.map(([x,y])=>({col:m.col+x,row:m.row+y}))
@@ -11465,6 +11465,1082 @@ const stepMoveOverlayBase=drawDangerOverlay;
 drawDangerOverlay=function(){stepMoveOverlayBase();if(gameStarted&&!worldMapOpen&&!stepEnemiesPaused())stepDrawMoveDestinations();};
 
 // SINGLE_STEP_FORMAL_END
+
+const RT_IS_ARENA=false;
+const RT_CONFIG={
+  "beatSeconds": 1,
+  "moveCooldown": 0.05,
+  "moveDuration": 0.05,
+  "enemyMoveDuration": 0.1,
+  "magazine": 6,
+  "reloadSeconds": 2,
+  "rechargePerSecond": 1,
+  "chargeSeconds": 0.75,
+  "reloadSpeedBonus": 0.125,
+  "chargeCapacity": 1,
+  "bulletTimeSeconds": 2,
+  "agilitySeconds": 1,
+  "projectileVisualSeconds": 0.06,
+  "projectileTrailSeconds": 0.16,
+  "hitFlashSeconds": 0.08,
+  "activeReloadWindowSeconds": 0.2
+}
+;
+// 即时走格适配层。仅 realtime 模式运行；旧版调度、配置和测试入口继续保留。
+const RT={enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')!=='interrupt',
+ gun:'magazine',clock:0,world:0,nextBeat:RT_CONFIG.beatSeconds,freeze:0,moveReady:0,
+ ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,held:new Set(),motion:null,enemyMotions:[],traces:[],
+ plans:new Map(),room:null,lastFrame:null,padHeld:new Set(),healthUntil:0};
+const RT_DIRS={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right'};
+const rtOriginalDescriptions=new Map();
+let rtOriginalReloadItem=null;
+const rtRemovedPipes=new Map();
+const rtLegacy={reset:singleStepReset,input:singleStepInputAction,act:singleStepAct,loop:gameLoop,move:updateMove,
+ animate:animateMonsters,overlay:drawDangerOverlay,preview:singleStepAttackPreview,paused:stepEnemiesPaused,
+ resolve:singleStepResolvePlan,displace:singleStepDisplaceMonster,direct:stepTestHooks.onDirectWeaponHit,
+ extra:stepTestHooks.consumeExtra,damage:damagePlayer,ui:updateUI,chargeRing:stepDrawChargeRing,
+ start:startGameFromMenu,help:updateStepCombatHelp,fire:fireSingleStepWeapon};
+function rtCapacity(){return (RT.gun==='charge'?RT_CONFIG.chargeCapacity:RT_CONFIG.magazine)+playerInventory.reduce((n,id)=>n+(ITEMS_DB[id]?.realtimeMagazineBonus||0),0);}
+function rtRecoverySpeed(){return 1+playerInventory.reduce((n,id)=>n+(ITEMS_DB[id]?.realtimeReloadBonus||0),0);}
+function rtPaused(){return !gameStarted||gameOver||worldMapOpen||transition?.active||floorFadeBusy||stepSettings.open||stepHistoryDialog.open||document.hidden||!document.hasFocus()||document.getElementById('help-modal').classList.contains('open')||document.body.classList.contains('arena-editing');}
+function rtCatalog(){
+ for(const id of ['trial_weapon_burstCharge','trial_weapon_heavyCharge']){
+  if(RT.enabled&&ITEMS_DB[id]){rtRemovedPipes.set(id,cloneHistoryValue(ITEMS_DB[id]));delete ITEMS_DB[id];}
+  else if(!RT.enabled&&rtRemovedPipes.has(id))ITEMS_DB[id]=cloneHistoryValue(rtRemovedPipes.get(id));
+ }
+ const upgrade=ITEMS_DB.single_step_fire_rate;
+ if(upgrade){
+  if(!rtOriginalReloadItem)rtOriginalReloadItem=cloneHistoryValue(upgrade);
+  if(RT.enabled){upgrade.name='装填速度+';upgrade.effects={};upgrade.realtimeReloadBonus=RT_CONFIG.reloadSpeedBonus;}
+  else {Object.assign(upgrade,cloneHistoryValue(rtOriginalReloadItem));delete upgrade.realtimeReloadBonus;}
+ }
+ const id='realtime_magazine';
+ if(RT.enabled){ITEMS_DB[id]={id,name:'容量+',desc:'弹匣／回充容量 +1；蓄力枪最多可多蓄一圈。',quality:'common',stackable:true,icon:'▣',effects:{},specials:[],price:15,realtimeMagazineBonus:1};if(!ITEM_POOL_ALL.includes(id))ITEM_POOL_ALL.push(id);}
+ else {delete ITEMS_DB[id];const i=ITEM_POOL_ALL.indexOf(id);if(i>=0)ITEM_POOL_ALL.splice(i,1);}
+ _rebuildItemPools();
+ for(const [id,item]of Object.entries(ITEMS_DB)){
+  if(!rtOriginalDescriptions.has(id))rtOriginalDescriptions.set(id,item.desc);
+  if(!RT.enabled){item.desc=rtOriginalDescriptions.get(id);continue;}
+  if(id==='single_step_fire_rate')item.desc='装填效率 +'+(RT_CONFIG.reloadSpeedBonus*100)+'%，同比加快换弹、回充和蓄力；不限制按键射击频率。';
+  if(item.agilityBonus)item.desc='子弹时间持续时间 +1秒，可叠加。';
+  if(['killMove','killShot'].includes(item.weaponTrial?.effect))item.desc='即时走格版暂不启用额外移动／额外射击效果；旧版保留。';
+ }
+}
+const rtTrialPassive=trialPassive;
+const rtLoadItems=loadItemDB;
+loadItemDB=async function(...args){const result=await rtLoadItems(...args);rtCatalog();return result;};
+trialPassive=function(effect){return RT.enabled&&['killMove','killShot'].includes(effect)?false:rtTrialPassive(effect);};
+function rtSetMode(enabled){RT.enabled=enabled;rtCatalog();if(ITEMS_DB.single_step_fire_rate)recalcAllStats();document.body.classList.toggle('realtime-grid',enabled);rtClearHeld();updateStepCombatHelp(stepAttackVariantsEnabled);rtHUD.hidden=!enabled;
+ const value=document.getElementById('step-fire-rate');value.parentElement.querySelector('.scrap-stat-name').textContent=enabled?'装填速度':'射速';if(enabled)rtRecoveryStat();}
+function rtRecoveryStat(){document.getElementById('step-fire-rate').textContent=Math.round(rtRecoverySpeed()*100)+'%';}
+updateUI=function(){const result=rtLegacy.ui();if(RT.enabled)rtRecoveryStat();return result;};
+function rtClearHeld(){RT.held.clear();RT.padHeld.clear();}
+function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;rtSyncPlans();}
+singleStepReset=function(){
+ const charge=RT.charge;rtLegacy.reset();if(!RT.enabled)return;
+ if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
+ RT.charge=charge;SINGLE_STEP.bonus=0;arenaEffects.moveCredit=arenaEffects.shootCredit=0;
+};
+function rtSyncPlans(){
+ for(const id of RT.plans.keys())if(!monsters.some(m=>m.id===id&&m.hp>0))RT.plans.delete(id);
+ singleStepPlan();
+ for(const m of monsters){rtRefreshMovePlan(m);const plan=SINGLE_STEP.plans.get(m.id);if(!plan||m.hp<=0)continue;
+  if(RT.plans.get(m.id)?.until&&plan.type==='interrupted')continue;
+  if(RT.plans.get(m.id)?.plan!==plan){const start=m._rtNextAt??RT.world;delete m._rtNextAt;RT.plans.set(m.id,{plan,start,due:start+RT_CONFIG.beatSeconds,early:false});}
+  const state=RT.plans.get(m.id);
+  if(!state.until&&!state.early&&['chase','wander','legacy-move'].includes(plan.type)&&!RT.enemyMotions.some(x=>x.m===m&&singleStepIsAttackPlan(x.p))){
+   const attack=plan._rtFear?null:stepEnemyAttackPlan(m,player);
+   if(attack){
+    // 已起步的默认移动也按当前实际占格停止，不允许旧移动回调覆盖新的攻击。
+    RT.enemyMotions=RT.enemyMotions.filter(x=>x.m!==m);const q=gridToPixel(m.col,m.row);m.px=q.x;m.py=q.y;delete m._stepJump;
+    SINGLE_STEP.plans.set(m.id,attack);RT.plans.set(m.id,{plan:attack,start:RT.world,due:RT.world+RT_CONFIG.beatSeconds,early:false});
+   }
+  }
+ }
+}
+function rtFearPlan(m){
+ const distance=p=>Math.abs(p.col-player.col)+Math.abs(p.row-player.row);
+ const choices=STEP_CARDINAL.map(([dx,dy])=>({col:m.col+dx,row:m.row+dy})).filter(p=>arenaCanMoveMonster(m,p.col,p.row)&&distance(p)>distance(m));
+ const to=singleStepPick(choices);return {type:'wander',cells:[],path:to?[to]:[],_rtFear:true};
+}
+function rtMovePlanLegal(m,p){return p.path?.length&&p.path.every(c=>(c.col!==m.col||c.row!==m.row)&&arenaCanMoveMonster(m,c.col,c.row));}
+function rtRefreshMovePlan(m){
+ const p=SINGLE_STEP.plans.get(m.id),state=RT.plans.get(m.id);
+ if(!p||m.hp<=0||RT.enemyMotions.some(x=>x.m===m)||!['wander','chase','legacy-move'].includes(p.type)&&!p._rtBlocked)return;
+ const fear=arenaStatusActive(m,'fear');let next;
+ if(fear){const distance=c=>Math.abs(c.col-player.col)+Math.abs(c.row-player.row);if(!p._rtFear||p.path?.length&&(!rtMovePlanLegal(m,p)||distance(p.path.at(-1))<=distance(m))||!p.path?.length)next=rtFearPlan(m);}
+ else if(p._rtFear||p._rtBlocked||p.path?.length&&!rtMovePlanLegal(m,p)){
+  next=stepEnemyPlan(m,p.type==='chase');
+  if(!singleStepIsAttackPlan(next)&&!rtMovePlanLegal(m,next))next={type:'wait',cells:[],_rtBlocked:true};
+  if(p._rtBlocked&&next._rtBlocked)return;
+ }
+ if(!next)return;SINGLE_STEP.plans.set(m.id,next);
+ if(state&&!singleStepIsAttackPlan(next))state.plan=next;
+}
+function rtNext(m,p,at=RT.world){
+ SINGLE_STEP.plans.delete(m.id);RT.plans.delete(m.id);
+ if(m.hp<=0||!monsters.includes(m))return;
+ m._rtNextAt=at;
+ const next=stepTestHooks.nextEnemyPlan?.(m,p);
+ if(next)SINGLE_STEP.plans.set(m.id,next);
+ else if(singleStepRecovery(m,p))SINGLE_STEP.plans.set(m.id,{type:'recover',cells:[]});
+ singleStepPlan();
+}
+singleStepResolvePlan=function(m,p,options){
+ const result=rtLegacy.resolve(m,p,options);
+ if(RT.enabled&&result.type==='wait')return result;
+ if(!RT.enabled||!p.cells?.length||['chase','wander','legacy-move'].includes(p.type))return result;
+ // 攻击预告保持已锁定的绝对格子，位移不重新朝玩家瞄准。
+ return {...result,cells:p.cells,path:p.path};
+};
+singleStepDisplaceMonster=function(m,col,row){
+ if(!RT.enabled)return rtLegacy.displace(m,col,row);
+ const dx=col-m.col,dy=row-m.row;if(!dx&&!dy)return;
+ const p=SINGLE_STEP.plans.get(m.id),state=RT.plans.get(m.id);
+ rtLegacy.displace(m,col,row);
+ const shifted=p&&singleStepIsAttackPlan(p)?rtRebuildLongAttack(m,rtShiftAttackPlan(p,dx,dy)):SINGLE_STEP.plans.get(m.id);
+ if(shifted){SINGLE_STEP.plans.set(m.id,shifted);if(state)state.plan=shifted;}
+ RT.enemyMotions=RT.enemyMotions.filter(x=>x.m!==m);rtAlignMonster(m);
+};
+function rtShiftAttackPlan(plan,dx,dy){
+ const shifted={...plan},cell=p=>p&&({...p,col:p.col+dx,row:p.row+dy});
+ for(const key of ['cells','attackCells','path'])if(plan[key])shifted[key]=plan[key].map(cell).filter(p=>p.col>=0&&p.row>=0&&p.col<COLS&&p.row<ROWS);
+ for(const key of ['origin','from','to'])if(plan[key])shifted[key]=cell(plan[key]);
+ if(plan.sequence)shifted.sequence={...plan.sequence,phases:plan.sequence.phases.map(p=>rtShiftAttackPlan(p,dx,dy))};
+ return shifted;
+}
+function rtRebuildLongAttack(m,p){
+ if(['long-shot','long-charge'].includes(p.shape)){
+  p={...p,origin:{col:m.col,row:m.row},cells:stepVariantShape(m,p.dir,p.shape)};
+  if(p.shape==='long-charge')p.path=p.cells;
+ }else if(p.stage==='beam'&&p.dir){
+  const cells=[],d=p.dir;
+  for(let lane=0;lane<2;lane++)for(let n=1;n<Math.max(COLS,ROWS);n++){
+   const col=d.dx?(d.dx>0?m.col+1+n:m.col-n):m.col+lane,row=d.dy?(d.dy>0?m.row+1+n:m.row-n):m.row+lane;
+   if(col<0||row<0||col>=COLS||row>=ROWS)break;cells.push({col,row});
+  }p={...p,cells};
+ }
+ if(p.sequence)p={...p,sequence:{...p.sequence,phases:p.sequence.phases.map(phase=>rtRebuildLongAttack(m,phase))}};
+ return p;
+}
+function rtEndFreeze(){RT.freeze=RT.freezeLead=0;stepSetTimeEffect(false);}
+function rtAlignMonster(m){const p=gridToPixel(m.col,m.row);m.px=p.x;m.py=p.y;m._visualPath=[];delete m._stepJump;m.jumpAnimTimer=0;delete m.jumpFrom;delete m.jumpTo;if(m.hp>0&&typeof rtRehomeGroundObjects==='function')rtRehomeGroundObjects(m);}
+function rtAlignFrozenWorld(){
+ for(const motion of [...RT.enemyMotions]){
+  if(motion.applied)RT.enemyMotions.splice(RT.enemyMotions.indexOf(motion),1);
+  else {motion.from={col:motion.m.col,row:motion.m.row};motion.start=RT.world;}
+ }
+ for(const m of monsters)rtAlignMonster(m);
+}
+function rtApply(m,p){
+ if(m.hp<=0||!monsters.includes(m))return;
+ SINGLE_STEP.damaged=false;
+ singleStepApplyPlan(m,p);
+ // 旧动画队列转为固定时长的即时表现。
+ rtAlignMonster(m);
+ updateRoomCombatState();updateDoorsLocked();
+}
+function rtExecute(m,p,after){
+ const to=p.path?.at(-1)||p.to||(p.type==='charge'||p.shape==='long-charge'?p.cells?.at(-1):p.shape==='teleport'?p.cells?.[0]:null);
+ if(to&&(to.col!==m.col||to.row!==m.row)&&!m.arenaDummy){
+  RT.enemyMotions.push({m,p,from:{col:m.col,row:m.row},to:{...to},start:RT.world,applied:false,after,jump:p.jump||['jump','slam'].includes(p.stage)});
+ }else {rtApply(m,p);after?.();}
+}
+function rtBeat(){
+ SINGLE_STEP.step++;turnState.turnNumber=SINGLE_STEP.step;
+ tickBombCountdown();tickWeaponPoison();stepTestHooks.beforeEnemies?.();
+ SINGLE_STEP.spikeTurn=(SINGLE_STEP.spikeTurn+1)%STEP_SPIKE_CYCLE.length;
+ if(!trialPassive('boots'))checkSpikeUnderPlayer();
+ rtEnemyTick();
+}
+function rtEnemyTick(){
+ for(const m of [...monsters]){
+  const state=RT.plans.get(m.id);if(!state||m.arenaDummy||m.hp<=0)continue;
+  if(state.until>RT.world)continue;
+  if(state.until){m._rtNextAt=state.until;SINGLE_STEP.plans.delete(m.id);RT.plans.delete(m.id);singleStepPlan();continue;}
+  if(RT.world+1e-8<state.due||RT.enemyMotions.some(x=>x.m===m))continue;
+  const p=singleStepResolvePlan(m,state.plan);
+  if(state.early)rtNext(m,state.plan,state.due);
+  else rtExecute(m,p,()=>rtNext(m,state.plan,state.due));
+  if(m.hp>0&&!m.movementTags?.includes('飞行')&&singleStepFootprint(m).some(c=>singleStepSpikeAt(c.col,c.row)==='extended'))damageMonster(m,5);
+ }
+ rtSyncPlans();
+}
+stepTestHooks.onDirectWeaponHit=function(m,at){
+ if(!RT.enabled)return rtLegacy.direct?.(m,at);
+ if(m.hp<=0)return;const state=RT.plans.get(m.id),p=state?.plan;
+ if(!state||state.until||state.early||p?.attackColor!=='yellow'||!singleStepIsAttackPlan(p)||!rtReadyInterruptCells(m,p,state).some(c=>stepVariantCellMatches(c,player)))return;
+ state.until=state.due+RT_CONFIG.beatSeconds;state.interruptedAt=RT.world;
+ SINGLE_STEP.plans.set(m.id,{type:'interrupted',cells:[]});
+ recordRunStat('interrupts');damageNumbers.push({x:m.px,y:m.py-12,text:'打断',life:.65,maxLife:.65,vx:0,vy:-14,color:'#ffe382'});
+};
+function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
+ const avoided=[],shots=SINGLE_STEP.shots.length;
+ for(const m of [...monsters]){const s=RT.plans.get(m.id),p=s?.plan;
+  if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p))continue;
+  if(p.cells.some(c=>stepVariantCellMatches(c,old))&&!p.cells.some(c=>stepVariantCellMatches(c,player))){s.early=true;rtApply(m,p);avoided.push(m);}
+ }
+ if(!avoided.length)return;
+ if(playerStats.hp+playerResources.blueHearts<healthBefore||gameOver)return;
+ // 触发攻击的表现先完成，不能和其余敌方弹体一起暂停。
+ const triggerShots=SINGLE_STEP.shots.slice(shots);for(const shot of triggerShots)shot._rtDodgeVisual=true;
+ for(const m of avoided)if(m._stepAction)m._stepAction._rtDodgeVisual=true;
+ RT.freeze=RT_CONFIG.bulletTimeSeconds+playerInventory.reduce((n,id)=>n+(ITEMS_DB[id]?.agilityBonus||0)*RT_CONFIG.agilitySeconds,0);
+ RT.freezeLead=Math.max(RT_CONFIG.projectileVisualSeconds,...triggerShots.map(s=>s.travel/1000));
+ stepSetTimeEffect(false);
+ RT.freezeMax=RT.freeze;rtAlignFrozenWorld();
+ recordRunStat('bulletTime');stepTestHooks.onDodge?.(old,avoided);
+ // 反杀时间会在回调中同步击杀最后一个敌人，禁止在清房后重新打开冻结效果。
+ if(!hasMonstersAlive())rtEndFreeze();
+}
+function rtMove(dir){
+ if(RT.clock<RT.moveReady||RT.motion)return false;
+ if(tryWalkIntoDoor(player.col,player.row,dir)){RT.moveReady=RT.clock+RT_CONFIG.moveCooldown;return true;}
+ const v=DIR_VEC[dir],from={col:player.col,row:player.row},to={col:from.col+v.dx,row:from.row+v.dy};
+ if(trialPassive('jet')&&currentRoomGrid[to.col]?.[to.row]===TILE.PIT&&currentRoomGrid[to.col+v.dx]?.[to.row+v.dy]===TILE.FLOOR){to.col+=v.dx;to.row+=v.dy;}
+ if(isWall(to.col,to.row))return false;
+ const m=monsters.find(m=>m.hp>0&&isInMonsterFootprint(m,to.col,to.row));
+ if(m&&!singleStepPlayerPushTarget(m,to.col,to.row,from,v))return false;
+ RT.motion={from,to,dir,start:RT.clock,applied:false};RT.moveReady=RT.clock+RT_CONFIG.moveCooldown;player.facing=dir;return true;
+}
+function rtMoveTick(){
+ const motion=RT.motion;if(!motion)return;
+ const t=Math.min(1,(RT.clock-motion.start)/RT_CONFIG.moveDuration);
+ if(t>=.5&&!motion.applied){
+  motion.applied=true;const {from,to,dir}=motion,v=DIR_VEC[dir];
+  const healthBefore=playerStats.hp+playerResources.blueHearts;
+  const m=monsters.find(m=>m.hp>0&&isInMonsterFootprint(m,to.col,to.row));
+  if(isWall(to.col,to.row)||(m&&!singleStepPlayerPushTarget(m,to.col,to.row,from,v))){RT.motion=null;const q=gridToPixel(player.col,player.row);player.px=q.x;player.py=q.y;return;}
+  if(m){const pushed=singleStepPlayerPushTarget(m,to.col,to.row,from,v);singleStepDisplaceMonster(m,pushed.col,pushed.row);damagePlayer(1,m.id);}
+  Object.assign(player,to);stepTestHooks.onMove?.(from,v);arenaEffects.moveCredit=arenaEffects.shootCredit=0;
+  const bomb=bombs.find(b=>b.roomId===currentRoomId&&b.col===to.col&&b.row===to.row);if(bomb)pushBomb(bomb,v.dx,v.dy);
+  if(!trialPassive('boots'))checkSpikeUnderPlayer();rtDodge(from,healthBefore);singleStepPickup();
+  const room=currentFloor?.rooms.find(r=>r.id===currentRoomId);if(room?.bossLadderPending)placeBossLadder(room);
+  if(currentRoomGrid[player.col]?.[player.row]===TILE.LADDER){if(typeof rtRunActive==='function'&&rtRunActive()){rtRunAdvance();return;}const next=currentFloor.floorNum+1;if(next>Object.keys(FLOOR_CONFIG).length)triggerVictoryScreen();else enterFloor(next);return;}
+ }
+ const a=gridToPixel(motion.from.col,motion.from.row),b=gridToPixel(motion.to.col,motion.to.row);
+ player.px=a.x+(b.x-a.x)*t;player.py=a.y+(b.y-a.y)*t;player.targetPx=null;player.targetPy=null;
+ if(t>=1)RT.motion=null;
+}
+function rtReloadWindow(){
+ const half=Math.min(.49,RT_CONFIG.activeReloadWindowSeconds*rtRecoverySpeed()/RT_CONFIG.reloadSeconds/2);
+ return {start:.5-half,end:.5+half};
+}
+function rtReload(){
+ if(RT.gun!=='magazine')return false;
+ if(RT.reload>0){
+  if(RT.reloadFailed)return false;
+  const progress=rtReloadProgress(),window=rtReloadWindow();
+  if(progress+1e-9>=window.start&&progress-1e-9<=window.end){RT.reload=0;RT.ammo=rtCapacity();return true;}
+  RT.reloadFailed=true;return false;
+ }
+ if(RT.ammo>=rtCapacity())return false;
+ RT.reload=RT_CONFIG.reloadSeconds;RT.reloadFailed=false;return true;
+}
+function rtShoot(dir,scale=1){
+ if(RT.reload||RT.gun!=='charge'&&RT.ammo<1)return false;
+ const shot={repetitions:1,scale,shotsPerFire:1};
+ if(RT.gun!=='charge')RT.ammo--;
+ player.facing=dir;player.shootTimer=.15;SFX.shoot();totalShots++;stepTestHooks.beginAction?.();
+ stepWeaponDamageTotals=new Map();
+ try{fireSingleStepWeapon({...player},DIR_VEC[dir],shot);stepTestHooks.onShot?.({...player},DIR_VEC[dir],shot);}finally{stepWeaponDamageTotals=null;}
+ arenaEffects.moveCredit=arenaEffects.shootCredit=0;
+ if(RT.ammo===0&&RT.gun==='magazine')rtReload();
+ updateRoomCombatState();updateDoorsLocked();singleStepPickup();rtSyncPlans();return true;
+}
+singleStepInputAction=function(type,dir){if(!RT.enabled)return rtLegacy.input(type,dir);if(rtPaused())return false;
+ if(type==='move')return rtMove(dir);
+ if(type==='shoot')return RT.gun==='charge'?false:rtShoot(dir);
+ if(type==='bomb'){const handled=stepTestHooks.bombAction?.(dir);if(handled!==undefined)return handled;if(playerResources.bombs<=0)return false;placeBomb(player.col,player.row);return true;}
+ return false;
+};
+// 移动附带射击等旧道具也使用每次指令一批弹体，不再把射速当作出弹数量。
+fireSingleStepWeapon=function(origin,dir,shot){return rtLegacy.fire(origin,dir,RT.enabled?{...shot,shotsPerFire:1}:shot);};
+stepTestHooks.consumeExtra=function(type){return RT.enabled?false:rtLegacy.extra?.(type);};
+stepEnemiesPaused=function(){return RT.enabled?RT.freeze>0:rtLegacy.paused();};
+singleStepAttackPreview=function(m,options={}){if(!RT.enabled)return rtLegacy.preview(m,options);const s=RT.plans.get(m.id);if(!s||s.until||s.early||RT.freeze>0&&!options.ignorePause)return null;return rtLegacy.preview(m,options);};
+damagePlayer=function(amount,id){
+ const before=playerStats.hp+playerResources.blueHearts;rtLegacy.damage(amount,id);
+ if(RT.enabled&&playerStats.hp+playerResources.blueHearts<before){rtEndFreeze();RT.healthUntil=RT.clock+player.invincibleSteps*RT_CONFIG.beatSeconds;}
+};
+function rtPlayerTick(dt){
+ RT.clock+=dt;
+ if(player.invincibleSteps>0&&RT.clock>=RT.healthUntil)player.invincibleSteps=0;
+ rtMoveTick();
+ const recovery=rtRecoverySpeed();
+ if(RT.reload){RT.reload=Math.max(0,RT.reload-dt*recovery);if(RT.reload===0)RT.ammo=rtCapacity();}
+ if(RT.gun==='recharge'&&RT.ammo<rtCapacity()){RT.recharge+=dt*RT_CONFIG.rechargePerSecond*recovery;while(RT.recharge>=1&&RT.ammo<rtCapacity()){RT.ammo++;RT.recharge--;}if(RT.ammo>=rtCapacity())RT.recharge=0;}
+ if(RT.gun==='charge'&&RT.held.size)RT.charge=Math.min(rtCapacity(),RT.charge+dt/RT_CONFIG.chargeSeconds*recovery);
+ if(!hasMonstersAlive()&&RT.freeze)rtEndFreeze();
+ if(RT.freeze>0){
+  rtAlignFrozenWorld();
+  // 旧表现使用 performance.now()，同步平移其起点，防止解冻时跳到动画终点。
+  for(const m of monsters){if(m._stepJump)m._stepJump.at+=dt*1000;if(m._stepAction&&!m._stepAction._rtDodgeVisual)m._stepAction.at+=dt*1000;if(m._stepMoveAfter)m._stepMoveAfter+=dt*1000;}
+  for(const shot of SINGLE_STEP.shots)if(!shot.player&&!shot._rtDodgeVisual)shot.start+=dt*1000;
+  const lead=RT.freezeLead||0;RT.freezeLead=Math.max(0,lead-dt);
+  if(lead>0&&RT.freezeLead===0)stepSetTimeEffect(true);
+  RT.freeze=Math.max(0,RT.freeze-Math.max(0,dt-lead));if(RT.freeze===0)rtEndFreeze();return;
+ }
+ RT.world+=dt;
+ for(const motion of [...RT.enemyMotions]){
+  const t=Math.min(1,(RT.world-motion.start)/RT_CONFIG.enemyMoveDuration);
+  if(t>=.5&&!motion.applied){motion.applied=true;rtApply(motion.m,motion.p);motion.to={col:motion.m.col,row:motion.m.row};motion.after?.();}
+  const a=gridToPixel(motion.from.col,motion.from.row),b=gridToPixel(motion.to.col,motion.to.row);motion.m.px=a.x+(b.x-a.x)*t;motion.m.py=a.y+(b.y-a.y)*t-(motion.jump?Math.sin(t*Math.PI)*CELL*.5:0);
+  if(t>=1){delete motion.m._stepJump;RT.enemyMotions.splice(RT.enemyMotions.indexOf(motion),1);}
+ }
+ while(RT.world+1e-8>=RT.nextBeat){RT.nextBeat+=RT_CONFIG.beatSeconds;rtBeat();}
+ rtSyncPlans();rtEnemyTick();arenaEffects.moveCredit=arenaEffects.shootCredit=0;
+ if(!hasMonstersAlive()&&RT.freeze){RT.freeze=0;stepSetTimeEffect(false);}
+}
+updateMove=function(dt,speed){if(!RT.enabled)return rtLegacy.move(dt,speed);};
+animateMonsters=function(dt){if(!RT.enabled)return rtLegacy.animate(dt);if(RT.freeze<=0){const moving=new Set(RT.enemyMotions.map(x=>x.m)),saved=monsters;try{monsters=monsters.filter(m=>!moving.has(m));rtLegacy.animate(dt);}finally{monsters=saved;}}};
+gameLoop=function(timestamp){
+ if(RT.enabled){const dt=RT.lastFrame===null?0:Math.min(.1,Math.max(0,(timestamp-RT.lastFrame)/1000));RT.lastFrame=timestamp;
+  rtPollGamepad();if(!rtPaused()){if(RT.room!==currentRoomId)rtNewRoom();rtPlayerTick(dt);}else RT.held.clear();rtUpdateHUD();
+ }else {RT.lastFrame=timestamp;if(document.getElementById('start-menu-modal').classList.contains('show'))rtPollGamepad();}
+ // 过渡期间停止战斗计时，但必须让原循环推进滑屏／快速旅行并完成换房。
+ // 菜单、地图和失焦等暂停才阻止原循环更新。
+ if(RT.enabled&&rtPaused()&&gameStarted&&!transition?.active){const started=gameStarted;gameStarted=false;try{rtLegacy.loop(timestamp);}finally{gameStarted=started;}}
+ else rtLegacy.loop(timestamp);
+};
+function rtKey(code,down){
+ if(code==='KeyG'){if(down&&typeof rtRunAdvance==='function')rtRunAdvance();return;}
+ if(code==='KeyR'){if(down)rtReload();return;}
+ const dir=RT_DIRS[code];if(!dir){if(down&&code==='KeyE'){const handled=stepTestHooks.bombAction?.(player.facing);if(handled===undefined&&playerResources.bombs>0)placeBomb(player.col,player.row);}return;}
+ if(code.startsWith('Key')){if(down)rtMove(dir);return;}
+ if(RT.gun!=='charge'){if(down)rtShoot(dir);return;}
+ if(down)RT.held.add(code);
+ else {const was=RT.held.delete(code);if(was&&RT.held.size===0){const circles=Math.floor(RT.charge+1e-7);if(circles>0)rtShoot(dir,circles);RT.charge=0;}}
+}
+for(const kind of ['keydown','keyup'])document.addEventListener(kind,event=>{
+ if(!RT.enabled||!gameStarted||gameOver||!(RT_DIRS[event.code]||['KeyR','KeyE','KeyG'].includes(event.code)))return;
+ if(['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;
+ event.preventDefault();event.stopImmediatePropagation();if(rtPaused()||event.repeat)return;rtKey(event.code,kind==='keydown');
+},true);
+window.addEventListener('blur',rtClearHeld);
+document.addEventListener('visibilitychange',rtClearHeld);
+function rtPollGamepad(){
+ const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad)return;
+ if(gameOver){const accept=pad.buttons[0]?.pressed;if(accept&&!RT.padHeld.has('accept'))document.getElementById(document.getElementById('victory-modal').classList.contains('show')?'btn-retry-victory':'btn-retry-death').click();RT.padHeld=accept?new Set(['accept']):new Set();return;}
+ if(document.getElementById('start-menu-modal').classList.contains('show')){
+  const next=new Set();for(const [button,key]of [[0,'accept'],[12,'up'],[13,'down'],[14,'left'],[15,'right']])if(pad.buttons[button]?.pressed)next.add(key);
+  const controls=[document.getElementById('rt-mode'),document.getElementById('rt-weapon'),document.getElementById('btn-start-game')];
+  let index=controls.indexOf(document.activeElement);if(index<0)index=0;
+  for(const key of next)if(!RT.padHeld.has(key)){
+   if(key==='up'||key==='down'){index=(index+(key==='down'?1:2))%3;controls[index].focus();}
+   else if(key==='left'||key==='right'){const control=controls[index];if(control.tagName==='SELECT'){control.selectedIndex=(control.selectedIndex+(key==='right'?1:control.options.length-1))%control.options.length;control.dispatchEvent(new Event('change'));}}
+   else startGameFromMenu();
+  }
+  RT.padHeld=next;return;
+ }
+ const next=new Set(),axis=(x,y,keys)=>{if(Math.max(Math.abs(x),Math.abs(y))<.55)return;next.add(Math.abs(x)>=Math.abs(y)?keys[x>0?3:1]:keys[y>0?2:0]);};
+ axis(pad.axes[0]||0,pad.axes[1]||0,['KeyW','KeyA','KeyS','KeyD']);axis(pad.axes[2]||0,pad.axes[3]||0,['ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
+ for(const [button,key]of [[12,'KeyW'],[13,'KeyS'],[14,'KeyA'],[15,'KeyD'],[2,'KeyR'],[1,RT_IS_ARENA?'KeyE':'KeyG'],[9,'KeyM'],[8,'Escape']])if(pad.buttons[button]?.pressed)next.add(key);
+ const before=RT.padHeld;
+ for(const key of next)if(!before.has(key)){
+  if(key==='KeyM'){toggleWorldMap();rtClearHeld();}
+  else if(key==='Escape'){if(worldMapOpen)toggleWorldMap(false);else if(stepSettings.open)stepSettings.close();else stepSettings.showModal();rtClearHeld();}
+  else if(!rtPaused())rtKey(key,true);
+ }
+ for(const key of before)if(!next.has(key))rtKey(key,false);
+ RT.padHeld=next;
+}
+const rtHUD=document.createElement('div');rtHUD.id='realtime-hud';rtHUD.hidden=!RT.enabled;
+rtHUD.innerHTML='<div class="rt-skill" id="rt-move"><i></i><span>移动</span></div><div class="rt-skill" id="rt-gun"><i></i><span>射击</span></div><div id="rt-state"></div>';
+document.getElementById('scrap-footer').prepend(rtHUD);
+const rtStyle=document.createElement('style');rtStyle.textContent=`
+#realtime-hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:54px}#realtime-hud[hidden]{display:none}
+.rt-skill{position:relative;width:48px;height:48px;border:2px solid #79c7d6;background:#20313d;overflow:hidden;flex:none}.rt-skill i{position:absolute;bottom:0;left:0;width:100%;background:#438d9f;transition:none}.rt-skill span{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:12px}.rt-skill.ready{border-color:#c0ffe8}.rt-skill.ready i{background:#277b63}
+#rt-state{min-width:130px}.realtime-grid #step-benefit{display:none}.rt-choice{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}.rt-choice select{background:#142c36;color:#e5f7ff;padding:7px;border:1px solid #558794}.rt-choice label{font-size:14px}
+`;document.head.append(rtStyle);
+const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option></select></label>';
+document.getElementById('start-menu-controls').before(rtChoices);document.getElementById('rt-mode').value=RT.enabled?'realtime':'interrupt';
+document.getElementById('rt-mode').onchange=event=>rtSetMode(event.target.value==='realtime');
+document.getElementById('rt-weapon').onchange=event=>{RT.gun=event.target.value;};
+function rtUpdateHUD(){
+ if(!RT.enabled)return;
+ const move=Math.max(0,RT.moveReady-RT.clock),gun=RT.reload?1-RT.reload/RT_CONFIG.reloadSeconds:RT.gun==='charge'?RT.charge/rtCapacity():RT.gun==='recharge'?RT.ammo>=rtCapacity()?1:RT.recharge:1;
+ for(const [id,value]of [['rt-move',1-move/RT_CONFIG.moveCooldown],['rt-gun',gun]]){const e=document.getElementById(id),p=Math.min(1,Math.max(0,value));e.firstElementChild.style.height=p*100+'%';e.classList.toggle('ready',p>=1);}
+ document.querySelector('#rt-gun span').textContent=RT.reload?'换弹':RT.gun==='charge'?'蓄力':'射击';
+ document.getElementById('rt-state').textContent=RT.freeze>0?'子弹时间 '+RT.freeze.toFixed(1)+'s':'下一节拍 '+Math.max(0,RT.nextBeat-RT.world).toFixed(1)+'s';
+ const phase=document.getElementById('scrap-phase');if(phase)phase.textContent=RT.freeze>0?'子弹时间':'即时';
+ rtRecoveryStat();
+}
+startGameFromMenu=function(){
+ if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value==='realtime');RT.gun=document.getElementById('rt-weapon').value;}
+ if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
+ rtLegacy.start();
+};
+updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)return;
+ const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
+ document.getElementById('start-menu-subtitle').textContent='即时走格 · 敌人每'+RT_CONFIG.beatSeconds+'秒推进 · 可选三类枪械';
+ document.getElementById('start-menu-controls').textContent=text;
+ document.getElementById('help-details').textContent=text+'。长按不连续移动或普通射击。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
+};
+const rtActionBar=updateActionBar;
+updateActionBar=function(){if(!RT.enabled)return rtActionBar();document.getElementById('action-bar').textContent='WASD移动 · 方向键射击／按住蓄力 · R换弹 · E炸弹 · M地图';};
+stepDrawChargeRing=function(){if(!RT.enabled)return rtLegacy.chargeRing();if(RT.gun!=='charge')return;const q=cellRect(player.col,player.row);ctx.save();ctx.strokeStyle='#78efff';ctx.lineWidth=2;for(let i=0;i<rtCapacity();i++){ctx.beginPath();ctx.arc(q.cx,q.cy,5+i*3,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,Math.max(0,RT.charge-i)));ctx.stroke();}ctx.restore();};
+function rtAmmoCells(){
+ const count=rtCapacity();
+ return Array.from({length:count},(_,i)=>{
+  if(RT.gun==='charge')return Math.min(1,Math.max(0,RT.charge-i));
+  if(i<RT.ammo)return 1;
+  return 0;
+ });
+}
+function rtDrawAmmo(){
+ if(!RT.enabled||!gameStarted||gameOver||playerStats.hp<=0)return;
+ const cells=rtAmmoCells(),p=project(player.px,player.py);
+ const gap=cells.length>20?.15:.25,height=Math.min(1.5,Math.max(.35,(CELL-gap*(cells.length-1))/cells.length)),width=2;
+ const total=cells.length*(height+gap)-gap;
+ const x=Math.max(2,Math.min(GAME_W-width-3,p.x+CELL*.38));
+ const y=Math.max(FLOOR_T+2,Math.min(FLOOR_B-total-2,p.y-total/2));
+ ctx.save();ctx.lineWidth=.5;
+ for(let i=0;i<cells.length;i++){
+  const top=y+i*(height+gap),fill=cells[i];
+  // 弹体紧凑排列；普通弹药只显示实际可用数，不再兼作换弹进度。
+  ctx.beginPath();ctx.rect(x,top,width,height);
+  ctx.fillStyle='#172c35';ctx.fill();ctx.strokeStyle='#91afbd';ctx.stroke();
+  if(fill>0){ctx.save();ctx.clip();ctx.fillStyle=fill>=1?'#ffe08a':'#70d8ed';ctx.fillRect(x,top+height*(1-fill),width,height*fill);ctx.restore();}
+ }
+ ctx.restore();
+ rtDrawReloadTrack(p);
+}
+function rtReloadProgress(){
+ if(RT.reload>0)return Math.min(1,Math.max(0,1-RT.reload/RT_CONFIG.reloadSeconds));
+ if(RT.gun==='recharge'&&RT.ammo<rtCapacity())return Math.min(1,Math.max(0,RT.recharge));
+ return null;
+}
+function rtDrawReloadTrack(p=project(player.px,player.py)){
+ const progress=rtReloadProgress();if(progress===null)return;
+ const width=32,x=Math.max(FLOOR_L+2,Math.min(FLOOR_R-width-2,p.x-width/2)),y=Math.min(FLOOR_B-4,p.y+CELL*.42);
+ ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#293e4b';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+width,y);ctx.stroke();
+ const failed=RT.gun==='magazine'&&RT.reloadFailed;
+ if(RT.gun==='magazine'&&!failed){const window=rtReloadWindow();ctx.fillStyle='#80edaa';ctx.fillRect(x+width*window.start,y-3,width*(window.end-window.start),6);}
+ ctx.lineWidth=1;ctx.strokeStyle=failed?'#ff5353':'#70d8ed';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+width*progress,y);ctx.stroke();
+ ctx.fillStyle=failed?'#ff5353':'#c8f8ff';ctx.fillRect(x+width*progress-1,y-2,2,4);ctx.restore();
+}
+const rtDrawPlayer=drawPlayer;
+drawPlayer=function(){rtDrawPlayer();rtDrawAmmo();};
+function rtPlanProgress(s){return Math.min(1,Math.max(0,(RT.world-s.start)/(s.due-s.start||RT_CONFIG.beatSeconds)));}
+function rtActionFill(p,cells,progress){
+ const left=Math.min(...cells.map(c=>c.col)),top=Math.min(...cells.map(c=>c.row));
+ const width=Math.max(...cells.map(c=>c.col+1))-left,height=Math.max(...cells.map(c=>c.row+1))-top;
+ const dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
+ if(Math.abs(dx)>=Math.abs(dy)&&dx)return {left:dx>0?left:left+width*(1-progress),top,width:width*progress,height};
+ if(dy)return {left,top:dy>0?top:top+height*(1-progress),width,height:height*progress};
+ return {left:left+width*(1-progress)/2,top:top+height*(1-progress)/2,width:width*progress,height:height*progress};
+}
+function rtReadyInterruptCells(m,p,s=RT.plans.get(m.id)){
+ if(!s||!p.cells?.length||rtPlanProgress(s)<=0||rtPlanProgress(s)>=1)return [];
+ const fill=rtActionFill(p,p.cells,rtPlanProgress(s)),dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
+ return stepInterruptCells(m,p).filter(c=>{
+  if(Math.abs(dx)>=Math.abs(dy)&&dx){const front=dx>0?fill.left+fill.width:fill.left;return dx>0?front>=c.col&&front<c.col+1:front>c.col&&front<=c.col+1;}
+  if(dy){const front=dy>0?fill.top+fill.height:fill.top;return dy>0?front>=c.row&&front<c.row+1:front>c.row&&front<=c.row+1;}
+  const intersects=c.col+1>fill.left&&c.col<fill.left+fill.width&&c.row+1>fill.top&&c.row<fill.top+fill.height;
+  const inside=c.col>=fill.left&&c.col+1<=fill.left+fill.width&&c.row>=fill.top&&c.row+1<=fill.top+fill.height;return intersects&&!inside;
+ });
+}
+// 一个行动范围只计算一份进度，再裁剪到该行动实际覆盖的全部格子。
+drawDangerOverlay=function(){
+ if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen||RT.freeze>0)return;ctx.save();
+ for(const m of monsters){const s=RT.plans.get(m.id);if(!s||m.hp<=0||s.early||s.until)continue;const p=singleStepResolvePlan(m,s.plan,{preview:true,turn:arenaEffects.turn});
+  let cells=singleStepIsAttackPlan(p)?p.cells:[];let color=p.attackColor==='yellow'?'#ffcd48':'#ff7474';
+  if(!cells.length&&p.path?.length){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#74bdff';}
+  if(!cells.length)continue;
+  const fill=rtActionFill(p,cells,rtPlanProgress(s));
+  ctx.save();ctx.beginPath();for(const c of cells){const q=cellRect(c.col,c.row);ctx.rect(q.xL+1,q.yT+1,q.w-2,q.h-2);}ctx.clip();
+  ctx.globalAlpha=.48;ctx.fillStyle=color;ctx.beginPath();
+  for(const [i,[x,y]]of [[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]].entries()){
+   const q=project(FLOOR_L+x*CELL,FLOOR_T+y*CELL);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);
+  }ctx.closePath();ctx.fill();ctx.restore();
+  for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+  if(p.attackColor==='yellow'){
+   const ready=rtReadyInterruptCells(m,p,s);
+   rtInterruptPulse(s,ready,p);
+   for(const c of stepInterruptCells(m,p)){const q=cellRect(c.col,c.row),active=ready.some(x=>stepVariantCellMatches(x,c));ctx.strokeStyle=active?'rgba(255,255,255,'+(.55+.45*Math.sin(performance.now()/90)**2)+')':'#83909a';ctx.lineWidth=active?2:1;ctx.shadowColor='#fff';ctx.shadowBlur=active?5:0;ctx.strokeRect(q.xL+4,q.yT+4,q.w-8,q.h-8);}ctx.shadowBlur=0;
+  }
+ }
+ ctx.restore();
+};
+function rtInterruptWindow(p,cell){
+ const left=Math.min(...p.cells.map(c=>c.col)),right=Math.max(...p.cells.map(c=>c.col+1)),top=Math.min(...p.cells.map(c=>c.row)),bottom=Math.max(...p.cells.map(c=>c.row+1));
+ const dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
+ let start,end;
+ if(Math.abs(dx)>=Math.abs(dy)&&dx){start=dx>0?(cell.col-left)/(right-left):(right-cell.col-1)/(right-left);end=dx>0?(cell.col+1-left)/(right-left):(right-cell.col)/(right-left);}
+ else if(dy){start=dy>0?(cell.row-top)/(bottom-top):(bottom-cell.row-1)/(bottom-top);end=dy>0?(cell.row+1-top)/(bottom-top):(bottom-cell.row)/(bottom-top);}
+ else{
+  const cx=(left+right)/2,cy=(top+bottom)/2,hw=(right-left)/2,hh=(bottom-top)/2;
+  start=Math.max(Math.max(cell.col-cx,cx-cell.col-1,0)/hw,Math.max(cell.row-cy,cy-cell.row-1,0)/hh);
+  end=Math.max(Math.abs(cell.col-cx)/hw,Math.abs(cell.col+1-cx)/hw,Math.abs(cell.row-cy)/hh,Math.abs(cell.row+1-cy)/hh);
+ }return {start:Math.max(0,start),end:Math.min(1,end)};
+}
+function rtInterruptPulse(state,ready,plan=state.plan){
+ // 每个白格的动画覆盖它自己的有效窗口；离开窗口就没有残留动画。
+ state.interruptKeys=new Set(ready.map(c=>c.col+','+c.row));state.interruptPulses=ready;
+ ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.shadowColor='#fff';ctx.shadowBlur=7;
+ for(const cell of ready){const window=rtInterruptWindow(plan,cell),t=Math.max(0,Math.min(1,(rtPlanProgress(state)-window.start)/(window.end-window.start||1))),q=cellRect(cell.col,cell.row);
+  const pulse=t<.3?1-(1-t/.3)**3:(1-(t-.3)/.7)**2,expand=-4+(CELL*.65+4)*pulse;
+  ctx.globalAlpha=.95;ctx.strokeRect(q.xL-expand,q.yT-expand,q.w+expand*2,q.h+expand*2);
+ }
+ ctx.restore();
+}
+const rtStatusUntil=arenaStatusUntil;
+arenaStatusUntil=function(m,key,steps){const result=rtStatusUntil(m,key,steps);if(RT.enabled&&key==='fear')m._rtFearFlash=RT.world;return result;};
+// 打断后由下向上恢复怪物颜色，不改变实际碰撞体。
+const rtDrawMonsters=drawMonsters;
+drawMonsters=function(){if(!RT.enabled)return rtDrawMonsters();
+ const original=scrapDraw;
+ try{scrapDraw=function(key,x,y,w,h,alpha=1){const m=monsters.find(m=>RT.plans.get(m.id)?.until>RT.world&&Math.abs(project(m.px,m.py).x-(x+w/2))<w*.3&&Math.abs(project(m.px,m.py).y-(y+h*.66))<h*.3);
+   if(!m)return original(key,x,y,w,h,alpha);const s=RT.plans.get(m.id),p=Math.min(1,(RT.world-s.interruptedAt)/(s.until-s.interruptedAt));
+   original(key,x,y,w,h,alpha*.25);ctx.save();ctx.beginPath();ctx.rect(x,y+h*(1-p),w,h*p);ctx.clip();original(key,x,y,w,h,alpha);ctx.restore();};rtDrawMonsters();}finally{scrapDraw=original;}
+ for(const m of monsters){if(m.hp<=0||m.jumperVanished||!arenaStatusActive(m,'fear'))continue;
+  const p=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*.9),age=RT.world-(m._rtFearFlash??-10);
+  ctx.save();ctx.fillStyle='#3d205c';ctx.strokeStyle='#e9bdff';ctx.lineWidth=1.2;ctx.fillRect(p.x-16,p.y-6,32,12);ctx.strokeRect(p.x-16,p.y-6,32,12);
+  ctx.fillStyle='#fff0ff';ctx.font='bold 8px Microsoft YaHei UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('恐惧',p.x,p.y);
+  if(age>=0&&age<.45){const d=age/.45*12;ctx.globalAlpha=1-age/.45;ctx.strokeRect(p.x-16-d,p.y-6-d,32+2*d,12+2*d);}ctx.restore();
+ }
+};
+const rtVisualShot=singleStepVisualShot;
+singleStepVisualShot=function(...args){const result=rtVisualShot(...args);if(RT.enabled){const shot=SINGLE_STEP.shots.at(-1);if(shot){shot.travel=Math.min(shot.travel,RT_CONFIG.projectileVisualSeconds*1000);if(!shot.beam){RT.traces.push(shot);if(RT.traces.length>256)RT.traces.splice(0,RT.traces.length-256);}}}return result;};
+const rtBulletDraw=drawBullets;
+drawBullets=function(){
+ rtBulletDraw();if(!RT.enabled)return;const now=performance.now(),life=RT_CONFIG.projectileTrailSeconds*1000;
+ RT.traces=RT.traces.filter(s=>now-s.start<life);
+ ctx.save();ctx.lineCap='round';
+ for(const shot of RT.traces){const age=now-shot.start;if(age<0)continue;
+  const head=Math.min(1,age/Math.max(1,shot.travel)),alpha=Math.max(0,1-age/life);
+  for(const [width,color,strength]of [[4,shot.player?'#ffb73f':'#ff795f',.55],[1.3,'#fff5d5',.95]]){
+   ctx.globalAlpha=alpha*strength;ctx.lineWidth=width;ctx.strokeStyle=color;ctx.beginPath();
+   for(let i=0;i<=12;i++){const t=head*i/12,q=project(shot.from.x+(shot.to.x-shot.from.x)*t,shot.from.y+(shot.to.y-shot.from.y)*t-Math.sin(Math.PI*t)*(shot.arcHeight||0));if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);}ctx.stroke();
+  }
+ }
+ ctx.restore();
+};
+const rtMonsterDamage=damageMonster;
+damageMonster=function(m,amount,...args){const hp=m.hp,result=rtMonsterDamage(m,amount,...args);if(RT.enabled){if(amount>0&&(m.hp<hp||m.arenaDummy))m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;if(!hasMonstersAlive())rtEndFreeze();}return result;};
+const rtMonsterSprite=stepDrawMonsterSprite;
+stepDrawMonsterSprite=function(key,x,y,w,h,alpha,m){ctx.save();try{if(RT.enabled&&m?._rtWhiteUntil>performance.now())ctx.filter='brightness(0) invert(1)';return rtMonsterSprite(key,x,y,w,h,alpha);}finally{ctx.restore();}};
+const rtStaticMonster=drawStaticWorldMonster;
+drawStaticWorldMonster=function(m,...args){ctx.save();try{if(RT.enabled&&m._rtWhiteUntil>performance.now())ctx.filter='brightness(0) invert(1)';return rtStaticMonster(m,...args);}finally{ctx.restore();}};
+rtSetMode(RT.enabled);
+
+const RT_ENCOUNTERS={
+  "hp": {"fixed":18,"fighter":24,"mobile":18,"big":20,"small":6},
+  "summonLimit": 2,
+  "rooms": {
+    "f1_r3":[["fixed",3,3]],
+    "f1_r4":[["fighter",6,1]],
+    "f1_r1":[["fixed",3,1],["fighter",9,5]],
+    "f1_r6":[["fighter",6,1]],
+    "f1_r8":[["fixed",3,1],["fighter",9,5]],
+    "f2_r8":[["mobile",6,5]],
+    "f2_r6":[["fixed",3,1],["mobile",9,5]],
+    "f2_r2":[["fighter",3,1],["mobile",9,5]],
+    "f2_r0":[["fighter",3,1],["mobile",9,5]],
+    "f2_r1":[["fighter",3,5],["mobile",9,1],["mobile",10,5]],
+    "f3_r10":[["big",3,3]],
+    "f3_r5":[["fixed",3,1],["mobile",9,5]],
+    "f3_r9":[["fighter",3,1],["mobile",9,5]],
+    "f3_r8":[["big",3,1],["fixed",9,5]],
+    "f3_r11":[["fighter",3,5],["mobile",9,1],["mobile",10,5]],
+    "f3_r0":[["big",3,1],["mobile",9,5]],
+    "f3_r4":[["fighter",3,1],["fighter",9,5],["fixed",10,2]]
+  }
+}
+;
+// 即时版学习节奏；旧版楼层、预算和怪物目录保持可恢复。
+const rtEncounterOriginalHp=new Map();
+let rtEncounterOriginalSummon=6;
+function rtEncounterStats(){
+ for(const [key,d]of Object.entries(STEP_ENEMIES)){
+  if(!rtEncounterOriginalHp.has(key))rtEncounterOriginalHp.set(key,d.hp);
+  const hp=RT.enabled?(RT_ENCOUNTERS.hp[key]??rtEncounterOriginalHp.get(key)):rtEncounterOriginalHp.get(key);
+  d.hp=hp;if(MONSTER_DB[d.id])MONSTER_DB[d.id].hp=hp;
+ }
+ if(STEP_BOSSES.fly)STEP_BOSSES.fly.summonLimit=RT.enabled?RT_ENCOUNTERS.summonLimit:rtEncounterOriginalSummon;
+}
+const rtEncounterLoad=loadMonsterDB;
+loadMonsterDB=async function(...args){const result=await rtEncounterLoad(...args);rtEncounterOriginalHp.clear();rtEncounterOriginalSummon=STEP_BOSSES.fly?.summonLimit??6;rtEncounterStats();return result;};
+const rtEncounterMode=rtSetMode;
+rtSetMode=function(enabled){rtEncounterMode(enabled);rtEncounterStats();};
+function rtAddCounts(target,source,scale=1){for(const [id,n]of Object.entries(source))target[id]=(target[id]||0)+n*scale;return target;}
+function rtRosterCounts(ids){const counts={};for(const id of ids){counts[id]=(counts[id]||0)+1;if(id==='step_big')counts.step_small=(counts.step_small||0)+2;}return counts;}
+// 对旧随机小队做精确期望计算；不为了估计收益再随机生成一批怪物。
+function rtOldEncounterCounts(room,floor){
+ if(room.fixedMonsters)return rtRosterCounts(room.fixedMonsters.map(m=>m.id));
+ const squads=filterSquadsByRoom(floor,'normal',getTpl(room.tplKey));
+ const memo=new Map();
+ function expected(budget){
+  if(memo.has(budget))return memo.get(budget);
+  const affordable=squads.filter(s=>s.budget<=budget),counts={};
+  for(const s of affordable){rtAddCounts(counts,rtRosterCounts(s.monsters),1/affordable.length);rtAddCounts(counts,expected(budget-s.budget),1/affordable.length);}
+  memo.set(budget,counts);return counts;
+ }
+ return expected(resolveSpawnConfig(room,floor).budget);
+}
+function rtLootExpected(counts){
+ const output={};const add=(key,p)=>{output[key]=(output[key]||0)+p;};
+ for(const [id,count]of Object.entries(counts)){
+  const loot=MONSTER_DB[id]?.loot;if(!loot)continue;
+  for(const round of loot.rounds||(loot.entries?[loot]:[])){
+   if((round.mode||'pick_one')!=='pick_one')throw Error('即时版收益校对暂不支持掉落模式：'+round.mode);
+   const total=round.entries.reduce((n,e)=>n+(e.weight??1),0);
+   for(const e of round.entries){
+    const chance=count*(e.weight??1)/total*(e.rate??1);
+    if(e.type==='item'){
+     const table=ITEM_DROP_TABLES[e.itemDropTable||'item_drop_default']?.table||{};
+     const sum=Object.values(table).reduce((a,b)=>a+b,0);
+     for(const [quality,weight]of Object.entries(table))if(quality!=='none'&&weight>0)add('item:'+quality,chance*weight/sum);
+    }else if(e.type==='resource'){
+     const config=RES_DROP_TABLES[e.resourceDropTable||'resource_drop_monster_default'];if(!config)continue;
+     const table=config.table,total=Object.values(table).reduce((a,b)=>a+b,0);
+     const rolls=e.minDrop!==undefined?(e.minDrop+e.maxDrop)/2:1;
+     for(const [resource,weight]of Object.entries(table))if(resource!=='none'&&weight>0)add('resource:'+resource,chance*rolls*(config.mode==='roll_all'?weight:weight/total));
+    }else if(e.type==='resource_fixed')add('resource:'+e.id,chance);
+   }
+  }
+ }
+ return output;
+}
+function rtPrepareEncounterReward(room,roster){
+ const baseline=rtLootExpected(rtOldEncounterCounts(room,currentFloor.floorNum));
+ const actual=rtLootExpected(rtRosterCounts(roster.map(m=>m.id)));
+ const deficit={},drops=[];
+ for(const [key,oldValue]of Object.entries(baseline)){
+  const missing=Math.max(0,oldValue-(actual[key]||0));deficit[key]=missing;
+  const count=Math.floor(missing)+Number(Math.random()<missing%1);
+  for(let i=0;i<count;i++){
+   const [type,id]=key.split(':');
+   drops.push(type==='item'?{type,quality:id,cfgId:rollItem(id)}:{type,id});
+  }
+ }
+ room._rtEncounterReward={baseline,actual,deficit,drops,paid:false};
+}
+const rtEncounterSpawn=spawnRoomMonsters;
+spawnRoomMonsters=function(){
+ const room=currentFloor?.rooms.find(r=>r.id===currentRoomId),list=RT_ENCOUNTERS.rooms[room?.id];
+ if(!RT.enabled||RT_IS_ARENA||room?.type!=='normal'||!list)return rtEncounterSpawn();
+ const roster=list.map(([id,col,row])=>({id:'step_'+id,col,row}));
+ if(!room._rtEncounterReward)rtPrepareEncounterReward(room,roster);
+ const original=room.fixedMonsters;
+ try{room.fixedMonsters=roster;return rtEncounterSpawn();}
+ finally{if(original===undefined)delete room.fixedMonsters;else room.fixedMonsters=original;}
+};
+function rtRewardCell(){
+ const candidates=[];for(let col=0;col<COLS;col++)for(let row=0;row<ROWS;row++)if(currentRoomGrid[col][row]===TILE.FLOOR&&!(player.col===col&&player.row===row)&&!itemsOnGround.some(i=>i.col===col&&i.row===row)&&!resourcesOnGround.some(r=>r.col===col&&r.row===row))candidates.push({col,row});
+ candidates.sort((a,b)=>Math.abs(a.col-COLS/2)+Math.abs(a.row-ROWS/2)-Math.abs(b.col-COLS/2)-Math.abs(b.row-ROWS/2));return candidates[0];
+}
+const rtEncounterClear=rollRoomClearDrop;
+rollRoomClearDrop=function(){
+ const result=rtEncounterClear();
+ if(!RT.enabled||RT_IS_ARENA)return result;
+ const reward=currentFloor?.rooms.find(r=>r.id===currentRoomId)?._rtEncounterReward;
+ if(!reward||reward.paid)return result;reward.paid=true;
+ for(const drop of reward.drops){
+  if(drop.type==='resource')spawnResourcesInRoom([drop.id]);
+  else{const cell=rtRewardCell(),id=isEligibleItemDrop(drop.cfgId)?drop.cfgId:rollItem(drop.quality);if(cell&&id)spawnItemOnGrid(cell.col,cell.row,id);}
+ }
+ return result;
+};
+const rtEncounterReset=resetGameToFloor1;
+resetGameToFloor1=function(...args){for(const floor of Object.values(allFloors))for(const room of floor.rooms)delete room._rtEncounterReward;return rtEncounterReset(...args);};
+
+const RT_RUN_CONFIG={
+  "stages": [
+    {"order":["normal","normal","treasure","normal","shop","normal","normal","boss"],"boss":"boss_jumper_i","shopMultiplier":2.4,
+     "rosters":[["fixed","fixed"],["fighter","fighter","fighter","fighter"],["fixed","fighter","fixed","fighter"],["fixed","fighter","fixed","fighter","fighter"],["fixed","fighter","fixed","fighter","fixed","fighter"]]},
+    {"order":["normal","treasure","normal","shop","normal","treasure","normal","normal","boss"],"boss":"duke_fly","shopMultiplier":4,
+     "rosters":[["mobile","mobile","mobile","mobile"],["fixed","mobile","fixed","mobile","fixed","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","mobile"]]},
+    {"order":["normal","normal","shop","normal","treasure","normal","normal","boss"],"boss":"boss_jumper_iii","shopMultiplier":6,
+     "rosters":[["big","big"],["fixed","mobile","fixed","mobile","fixed","mobile"],["big","fixed","fixed","big","fixed"],["fighter","mobile","fighter","mobile","fighter","mobile","fighter","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","fighter","mobile","fighter"]]}
+  ],
+  "spawnWarningSeconds":0.6,
+  "spawnStaggerSeconds":0.2,
+  "waveGapSeconds":1,
+  "stairsDelaySeconds":2,
+  "coinLimit":999,
+  "coins":{
+    "normal":{"chance":0.6,"min":1,"max":4},
+    "heavy":{"chance":0.75,"min":2,"max":7},
+    "small":{"chance":0.45,"min":1,"max":2},
+    "crate":{"chance":0.8,"min":1,"max":5},
+    "boss":{"chance":1,"min":18,"max":30}
+  },
+  "templates":[
+    {"id":"compact","name":"紧凑场地","tiles":["XXXXXXXXXXXXX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XXXXXXXXXXXXX"]},
+    {"id":"wide","name":"宽阔场地","tiles":[".............",".............","...P.....P...",".............","...P.....P...",".............","............."]},
+    {"id":"cover","name":"中央掩体","tiles":["X...........X",".............","....#...#....",".............","....#...#....",".............","X...........X"]},
+    {"id":"offset","name":"不对称场地","tiles":["XXX..........","XXX..........",".......#.....",".............","....#........","..........XXX","..........XXX"]},
+    {"id":"lane","name":"宽走廊","tiles":["XXXXXXXXXXXXX","X...........X","X...P...P...X","X...........X","X...P...P...X","X...........X","XXXXXXXXXXXXX"]}
+  ]
+}
+;
+// 新版单线单局。旧版楼层对象保持原引用，切换规则时完整恢复。
+const RT_RUN={legacyFloors:null,linearFloors:null,initializing:false,flights:[],deferred:[],leaving:false,confirmRoom:null,oldCoinLimit:99,oldLocks:new Map()};
+function rtRunActive(){return RT.enabled&&!RT_IS_ARENA&&!RT_RUN.initializing;}
+function rtRunRoom(){return currentFloor?.rooms.find(r=>r.id===currentRoomId);}
+function rtRunState(){return rtRunRoom()?._rtRun;}
+function rtRunRandom(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+TILE.BOUNDARY=6;TILE_WALKABLE[6]=false;TILE_BLOCKS_BULLET[6]=true;
+function rtRunGrid(template){return Array.from({length:COLS},(_,c)=>Array.from({length:ROWS},(_,r)=>template.tiles[r][c]==='X'?TILE.BOUNDARY:TILE_CHAR[template.tiles[r][c]]??TILE.FLOOR));}
+function rtRunBuild(){
+ const floors={};let index=0;
+ for(const [stageIndex,stage]of RT_RUN_CONFIG.stages.entries()){
+  let encounter=0;
+  for(const [within,type]of stage.order.entries()){
+   const number=++index,roster=type==='normal'?stage.rosters[encounter++].slice():[];
+   // 模板与遭遇一起选：教学和2×2 Boss使用宽场地，混编才启用掩体和不规则轮廓。
+   const choices=type!=='normal'||encounter===1?[RT_RUN_CONFIG.templates[1]]:RT_RUN_CONFIG.templates;
+   const template=choices[rtRunRandom(0,choices.length-1)],grid=rtRunGrid(template);
+   // 整顿房保持空地，商品与固定价格格不能被战斗模板的木箱遮住。
+   if(type==='shop'||type==='treasure')for(const column of grid)for(let r=0;r<column.length;r++)column[r]=TILE.FLOOR;
+   const room={id:'rt_room_'+number,type,tplKey:'rt_'+template.id,grid,doors:{up:null,down:null,left:null,right:null},locked:false,
+    stage:stageIndex+1,within:within+1,roster,boss:stage.boss,_groundItems:[],_groundResources:[],
+    roomClearDrop:{resourceDropTable:type==='normal'?'resource_drop_room_clear_default':'resource_drop_room_clear_boss',itemDropTable:'item_drop_boss_room'}};
+   floors[number]={floorNum:number,name:'第'+(stageIndex+1)+'大层',startRoomId:room.id,rooms:[room],shopRoomIds:type==='shop'?[room.id]:[],
+    stage:stageIndex+1,shopModifier:{type:'multiply',value:stage.shopMultiplier},layout:{[room.id]:{gx:0,gy:0}}};
+  }
+ }
+ RT_RUN.linearFloors=floors;allFloors=floors;
+}
+function rtRunCatalog(){
+ for(const [id,item]of Object.entries(ITEMS_DB)){
+  if(RT.enabled&&(['runGun','supplyDrone','killMove','killShot','bombBaby','bombDecoy','claymore','remoteBomb'].includes(item.weaponTrial?.effect)||item.weaponTrial?.bonusBombs)){
+   rtRemovedPipes.set(id,cloneHistoryValue(item));delete ITEMS_DB[id];
+  }
+ }
+ if(!RT.enabled)for(const [id,item]of rtRemovedPipes)if(!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(item);
+ _rebuildItemPools();
+ if(RESOURCE_DB.coin_gold){
+  for(let amount=1;amount<=80;amount++)RESOURCE_DB['rt_coin_'+amount]={...RESOURCE_DB.coin_gold,id:'rt_coin_'+amount,name:'金币 ×'+amount,value:amount};
+  RES_LIMITS.coinMax=RT.enabled?RT_RUN_CONFIG.coinLimit:RT_RUN.oldCoinLimit;
+  for(const [id,cfg]of Object.entries(RESOURCE_DB))if(cfg.type==='chest'&&cfg.locked!==undefined){
+   if(!RT_RUN.oldLocks.has(id))RT_RUN.oldLocks.set(id,cfg.locked);cfg.locked=RT.enabled?false:RT_RUN.oldLocks.get(id);
+  }
+ }
+ document.getElementById('rt-move').style.display=RT.enabled?'none':'';
+ for(const id of ['ui-res-bombs','ui-res-keys'])document.getElementById(id)?.parentElement.classList.toggle('rt-resource-hidden',RT.enabled);
+ document.body.classList.toggle('realtime-run',rtRunActive());
+ if(typeof rtCombatTop!=='undefined')rtFixLayout();
+ if(RT.enabled){
+  const text='WASD 每次按下一格 · 方向键射击 · R换弹 · G前进／手柄B · 蓄力枪按住方向蓄力';
+  document.getElementById('start-menu-controls').textContent=text;document.getElementById('help-details').textContent=text+'。清完全部波次可按G前进，梯子2秒后出现。';
+ }
+}
+const rtRunItemLoad=loadItemDB;
+loadItemDB=async function(...args){const result=await rtRunItemLoad(...args);rtRunCatalog();return result;};
+const rtRunResourceLoad=loadResourceDB;
+loadResourceDB=async function(...args){const result=await rtRunResourceLoad(...args);RT_RUN.oldCoinLimit=RES_LIMITS.coinMax;rtRunCatalog();return result;};
+const rtRunMode=rtSetMode;
+rtSetMode=function(enabled){
+ const wasLinear=!!currentFloor?.rooms[0]?._rtRun;
+ scrapHudKey='';
+ rtRunMode(enabled);rtRunCatalog();
+ if(!RT_IS_ARENA&&RT_RUN.legacyFloors){
+  if(enabled&&!wasLinear){rtRunBuild();enterFloor(1);}
+  else if(!enabled&&wasLinear){allFloors=RT_RUN.legacyFloors;currentFloor=null;enterFloor(1);}
+ }
+};
+const rtRunFloorLoad=loadOrGenerateFloors;
+loadOrGenerateFloors=async function(force){
+ // 编辑器热更新只属于旧版；新版在本局内保留已生成的模板与波次。
+ if(rtRunActive()&&RT_RUN.linearFloors)return false;
+ const changed=await rtRunFloorLoad(force);
+ if(changed){RT_RUN.legacyFloors={...allFloors};if(rtRunActive())rtRunBuild();}
+ return changed;
+};
+const rtRunReset=resetGameToFloor1;
+resetGameToFloor1=function(...args){
+ if(!rtRunActive()||!RT_RUN.legacyFloors)return rtRunReset(...args);
+ RT_RUN.initializing=true;allFloors=RT_RUN.legacyFloors;
+ try{rtRunReset(...args);}finally{RT_RUN.initializing=false;}
+ RT_RUN.flights=[];RT_RUN.leaving=false;RT_RUN.confirmRoom=null;rtRunBuild();
+ RT.ammo=rtCapacity();RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;enterFloor(1);
+};
+function rtRunWaves(roster){
+ const count=rtRunRandom(Math.max(2,Math.ceil(roster.length/3)),Math.min(4,roster.length));
+ const waves=Array.from({length:count},()=>[]);
+ // 同一房间总量固定，只随机分为2～4波；每波最多3个主体、每房最多两种。
+ roster.forEach((id,i)=>waves[i%count].push('step_'+id));return waves;
+}
+const rtRunEnter=enterFloor;
+enterFloor=function(number){
+ if(!rtRunActive()||!allFloors[number]?.rooms[0]?.roster)return rtRunEnter(number);
+ const floor=allFloors[number],room=floor.rooms[0],oldStage=currentFloor?.stage;
+ if(oldStage&&oldStage!==floor.stage&&arenaEffects.floorAttack){arenaEffects.floorAttack=0;recalcAllStats();}
+ currentFloor=floor;currentRoomId=room.id;currentRoomGrid=room.grid;
+ monsters=[];bombs=[];bullets=[];RT_RUN.deferred=[];transition=null;SINGLE_STEP.shots=[];SINGLE_STEP.plans.clear();SINGLE_STEP.legacy.clear();SINGLE_STEP.room=null;
+ resourcesOnGround=room._groundResources;itemsOnGround=room._groundItems;
+ const entry={col:6,row:5},p=gridToPixel(entry.col,entry.row);Object.assign(player,entry,{px:p.x,py:p.y,targetPx:null,targetPy:null,invincibleSteps:0});
+ const waves=room.type==='normal'?rtRunWaves(room.roster):room.type==='boss'?[[room.boss]]:[];
+ room._rtRun={waves,nextWave:0,pending:[],gapUntil:0,cleared:false,stairsAt:null,ladder:null,coins:[],enteredAt:RT.clock};
+ inCombat=waves.length>0;visitedRooms.add(room.id);initTileData();resetTurnAP();rtNewRoom();rtClearHeld();RT.motion=null;RT.healthUntil=0;resetItemRoomEffects();arenaEffects.roomHadEnemies=waves.length>0;
+ if(room.type==='treasure')spawnTreasureRoomItem();
+ if(room.type==='shop'){rollShopSlots(room,number);spawnShopGoods(room);}
+ if(waves.length)rtRunQueueWave();else rtRunClear();
+ updateFloorUI();updateResourceUI();updateUI();if(gameStarted){showFloorBanner('第'+room.stage+'大层 · '+number+'/25');SFX.floor();}
+};
+function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
+ const cfg=MONSTER_DB[id],size=cfg?.size||1,cells=[];
+ for(let col=0;col<=COLS-size;col++)for(let row=0;row<=ROWS-size;row++){
+  const footprint=Array.from({length:size*size},(_,i)=>({col:col+i%size,row:row+Math.floor(i/size)}));
+  if(!rtCellAvailable(col,row,{size,ignoreEntry}))continue;
+  if(footprint.some(p=>currentRoomGrid[p.col][p.row]===TILE.BOUNDARY||currentRoomGrid[p.col][p.row]===TILE.SPIKE||
+   !TILE_WALKABLE[currentRoomGrid[p.col][p.row]]||Math.abs(p.col-player.col)+Math.abs(p.row-player.row)<=4||
+   monsters.some(m=>m.hp>0&&isInMonsterFootprint(m,p.col,p.row))||reserved.some(x=>x.col===p.col&&x.row===p.row)))continue;
+  cells.push({col,row});
+ }return cells;
+}
+function rtRunChooseSpawn(id,reserved=[],ignoreEntry=null){const cells=rtRunSpawnCells(id,reserved,ignoreEntry);return cells.length?cells[rtRunRandom(0,cells.length-1)]:null;}
+function rtRunQueueWave(){
+ const state=rtRunState(),wave=state.waves[state.nextWave++],reserved=[];
+ state.pending=wave.map((id,index)=>{
+  const cell=rtRunChooseSpawn(id,reserved);if(cell)reserved.push(...singleStepFootprint({size:MONSTER_DB[id].size||1},cell.col,cell.row));
+  return {id,cell,start:RT.world+index*RT_RUN_CONFIG.spawnStaggerSeconds,due:RT.world+index*RT_RUN_CONFIG.spawnStaggerSeconds+RT_RUN_CONFIG.spawnWarningSeconds};
+ });state.gapUntil=null;
+}
+function rtRunCoinAmount(kind,stage=1){const c=RT_RUN_CONFIG.coins[kind];return Math.random()<c.chance?rtRunRandom(c.min,c.max)+(kind==='boss'?(stage-1)*6:0):0;}
+function rtRunMonsterCoin(m){return rtRunCoinAmount(m.aiType?.startsWith('boss_')?'boss':m.cfgId==='step_small'?'small':['step_big','step_fighter'].includes(m.cfgId)?'heavy':'normal',currentFloor?.stage||1);}
+function rtRunSpawn(entry){
+ const cfg=MONSTER_DB[entry.id];
+ // 安全距离只用于第一次选点。预告后玩家靠近不构成占格冲突，不能因此取消或延期。
+ const valid=entry.cell&&rtCellAvailable(entry.cell.col,entry.cell.row,{size:cfg.size||1,ignoreEntry:entry});
+ if(!valid){entry.cell=rtRunChooseSpawn(entry.id,[],entry);entry.start=RT.world;entry.due=RT.world+RT_RUN_CONFIG.spawnWarningSeconds;return false;}
+ // 预告格已完成实体占格校验；不要让公共生成器再按首次进房的距离规则拒绝它。
+ const tags=cfg.movementTags||(cfg.aiType==='boss_duke'?['飞行']:['地面']),before=new Set(monsters.map(m=>m.id));
+ const created=stepSpawnOriginal(entry.id,tags,null,entry.cell,{roomSpawn:false});
+ const m=created&&monsters.find(m=>!before.has(m.id)&&m.cfgId===entry.id&&m.col===entry.cell.col&&m.row===entry.cell.row);
+ if(!m){entry.start=RT.world;entry.due=RT.world+RT_RUN_CONFIG.spawnWarningSeconds;return false;}
+ entry.spawnedId=m.id;m._rtCoin=rtRunMonsterCoin(m);rtSyncPlans();return true;
+}
+function rtRunTick(){
+ if(!rtRunActive())return;const state=rtRunState();if(!state)return;rtFlushDeferred();
+ if(!state.cleared){
+  if(RT.freeze<=0){
+   for(const entry of [...state.pending])if(entry.due<=RT.world&&rtRunSpawn(entry))state.pending.splice(state.pending.indexOf(entry),1);
+   if(!state.pending.length&&!hasMonstersAlive()&&!RT_RUN.deferred.some(d=>d.kind==='monster')){
+    if(state.nextWave<state.waves.length){if(state.gapUntil===null)state.gapUntil=RT.world+RT_RUN_CONFIG.waveGapSeconds;if(RT.world>=state.gapUntil)rtRunQueueWave();}
+    else rtRunClear();
+   }
+  }
+ }else if(!state.ladder&&RT.clock>=state.stairsAt){
+  const candidates=rtRunFloorCells().filter(c=>!(c.col===player.col&&c.row===player.row)&&!itemsOnGround.some(i=>i.col===c.col&&i.row===c.row)&&!resourcesOnGround.some(i=>i.col===c.col&&i.row===c.row));
+  candidates.sort((a,b)=>Math.abs(a.col-6)+Math.abs(a.row-1)-Math.abs(b.col-6)-Math.abs(b.row-1));
+  if(candidates.length){state.ladder=candidates[0];currentRoomGrid[state.ladder.col][state.ladder.row]=TILE.LADDER;}
+ }
+}
+function rtRunFloorCells(){const cells=[];for(let col=0;col<COLS;col++)for(let row=0;row<ROWS;row++)if(currentRoomGrid[col][row]===TILE.FLOOR)cells.push({col,row});return cells;}
+function rtRunBankCoins(){
+ const state=rtRunState();if(!state)return;rtFlushDeferred();
+ for(const drop of RT_RUN.deferred.filter(d=>d.kind==='resource'&&RESOURCE_DB[d.cfgId]?.type==='coin')){
+  const p=gridToPixel(drop.col,drop.row),coin={...drop,px:p.x,py:p.y};handleResourcePickup(coin);state.coins.push(coin);
+ }
+ RT_RUN.deferred=RT_RUN.deferred.filter(d=>!(d.kind==='resource'&&RESOURCE_DB[d.cfgId]?.type==='coin'));
+ for(const coin of resourcesOnGround.filter(r=>RESOURCE_DB[r.cfgId]?.type==='coin'&&!r._rtBanked&&!isShopSlotCell(r.col,r.row))){
+  handleResourcePickup(coin);coin._rtBanked=true;state.coins.push({...coin});
+ }
+ resourcesOnGround=resourcesOnGround.filter(r=>!r._rtBanked);rtRunRoom()._groundResources=resourcesOnGround;
+}
+function rtRunClear(){
+ const room=rtRunRoom(),state=room?._rtRun;if(!state||state.cleared||stepSplitting)return;
+ state.cleared=true;state.stairsAt=RT.clock+RT_RUN_CONFIG.stairsDelaySeconds;inCombat=false;rtEndFreeze();stepClearedRooms.add(room);
+ turnState.phase='player_select';rollRoomClearDrop();
+ if(room.type==='boss')spawnBossRoomItem();
+ arenaRoomCleared();updateUI();updateFloorUI();SFX.door();
+}
+const rtRunCombat=updateRoomCombatState;
+updateRoomCombatState=function(){
+ if(!rtRunActive()||!rtRunState())return rtRunCombat();
+ if(stepSplitting)return;
+ const state=rtRunState();inCombat=!state.cleared;
+ if(!state.cleared&&!hasMonstersAlive()&&!state.pending.length&&!RT_RUN.deferred.some(d=>d.kind==='monster')&&state.nextWave>=state.waves.length)rtRunClear();
+};
+const rtRunPlayerTick=rtPlayerTick;
+rtPlayerTick=function(dt){rtRunPlayerTick(dt);rtRunTick();};
+function rtRunAdvance(){
+ if(!rtRunActive()||rtPaused()||RT_RUN.leaving||!rtRunState()?.cleared)return false;
+ const room=rtRunRoom(),unclaimed=[...itemsOnGround.filter(i=>!isShopSlotCell(i.col,i.row)),...RT_RUN.deferred.filter(d=>d.kind==='item')];
+ if(unclaimed.length&&RT_RUN.confirmRoom!==room.id){RT_RUN.confirmRoom=room.id;damageNumbers.push({x:player.px,y:player.py-16,text:'有未领取道具，再按G确认离开',life:2,maxLife:2,vx:0,vy:0,color:'#ffe08a'});return false;}
+ rtRunBankCoins();RT_RUN.leaving=true;
+ const target=project(player.px,player.py),now=performance.now();
+ RT_RUN.flights.push(...rtRunState().coins.map(c=>({...c,to:target,start:now,duration:220})));
+ const next=currentFloor.floorNum+1;RT_RUN.confirmRoom=null;
+ if(next>25)triggerVictoryScreen();else enterFloor(next);
+ RT_RUN.leaving=false;return true;
+}
+// 禁止新模式经旧门或小地图回访；每间房间只由G或梯子推进。
+const rtRunWalkDoor=tryWalkIntoDoor,rtRunTravel=stepFastTravel;
+tryWalkIntoDoor=function(...args){return rtRunActive()?false:rtRunWalkDoor(...args);};
+stepFastTravel=function(...args){return rtRunActive()?false:rtRunTravel(...args);};
+const rtRunKey=rtKey;
+rtKey=function(code,down){if(RT.enabled&&code==='KeyE')return;return rtRunKey(code,down);};
+const rtRunInput=singleStepInputAction;
+singleStepInputAction=function(type,dir){if(RT.enabled&&type==='bomb')return false;return rtRunInput(type,dir);};
+const rtRunLegal=singleStepLegal;
+singleStepLegal=function(m,col,row){return singleStepFootprint(m,col,row).every(c=>currentRoomGrid?.[c.col]?.[c.row]!==TILE.BOUNDARY)&&rtRunLegal(m,col,row);};
+function rtGroundObjectAt(col,row){return currentRoomGrid?.[col]?.[row]===TILE.LADDER||itemsOnGround.some(o=>o.col===col&&o.row===row)||resourcesOnGround.some(o=>o.col===col&&o.row===row);}
+const rtSafeBossPlace=stepBossPlace,rtSafeBossLanding=stepBossLandingLegal;
+stepBossLandingLegal=function(m,to){return (!RT.enabled||singleStepFootprint(m,to.col,to.row).every(c=>currentRoomGrid?.[c.col]?.[c.row]!==TILE.BOUNDARY))&&rtSafeBossLanding(m,to);};
+stepBossPlace=function(m,to,stomp){
+ if(!RT.enabled)return rtSafeBossPlace(m,to,stomp);
+ const cells=singleStepFootprint(m,to.col,to.row);if(cells.some(c=>currentRoomGrid?.[c.col]?.[c.row]===TILE.BOUNDARY))return false;
+ const previous=RT_RUN.placementReserve;RT_RUN.placementReserve=new Set(cells.map(c=>c.col+','+c.row));
+ try{const result=rtSafeBossPlace(m,to,stomp);if(result)rtRehomeGroundObjects(m);return result;}finally{RT_RUN.placementReserve=previous;}
+};
+const rtRunResourceRoll=rollResourceDrop;
+rollResourceDrop=function(table){const drops=rtRunResourceRoll(table);if(!RT.enabled)return drops;return drops.filter(id=>!['bomb','key'].includes(RESOURCE_DB[id]?.type)&&(!rtRunActive()||table==='resource_drop_shop_stock'||RESOURCE_DB[id]?.type!=='coin'));};
+const rtRunResourceSpawn=spawnResourceOnGrid;
+function rtCellAvailable(col,row,{size=1,ignoreEntry=null,ignoreMonster=null}={}){
+ for(let dc=0;dc<size;dc++)for(let dr=0;dr<size;dr++){
+  const c=col+dc,r=row+dr;if(currentRoomGrid?.[c]?.[r]!==TILE.FLOOR||player.col===c&&player.row===r)return false;
+  if(RT_RUN.placementReserve?.has(c+','+r)||RT.enemyMotions.some(x=>x.m.hp>0&&singleStepFootprint(x.m,x.to.col,x.to.row).some(p=>p.col===c&&p.row===r)))return false;
+  if(itemsOnGround.some(o=>o.col===c&&o.row===r)||resourcesOnGround.some(o=>o.col===c&&o.row===r)||monsters.some(o=>o!==ignoreMonster&&o.hp>0&&isInMonsterFootprint(o,c,r)))return false;
+  if((rtRunState()?.pending||[]).some(e=>e!==ignoreEntry&&e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(p=>p.col===c&&p.row===r)))return false;
+ }return true;
+}
+function rtFindSpawnCell(col,row,options){const choices=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,options))choices.push({col:c,row:r});choices.sort((a,b)=>Math.abs(a.col-col)+Math.abs(a.row-row)-Math.abs(b.col-col)-Math.abs(b.row-row));return choices[0]||null;}
+// 掉落避让已经落位的怪物，不把金币和道具变成可阻挡敌人的掩体。
+function rtRehomeGroundObjects(m){
+ if(!RT.enabled||m.jumperVanished)return;
+ for(const [kind,list]of [['item',itemsOnGround],['resource',resourcesOnGround]])for(const object of [...list]){
+  if(!isInMonsterFootprint(m,object.col,object.row))continue;
+  const cell=rtFindSpawnCell(object.col,object.row);
+  if(cell){const p=gridToPixel(cell.col,cell.row);Object.assign(object,cell,{px:p.x,py:p.y});}
+  else{list.splice(list.indexOf(object),1);RT_RUN.deferred.push({kind,cfgId:object.cfgId,col:object.col,row:object.row});}
+ }
+}
+spawnResourceOnGrid=function(col,row,id){
+ if(!RT.enabled)return rtRunResourceSpawn(col,row,id);
+ if(!RESOURCE_DB[id]||['bomb','key'].includes(RESOURCE_DB[id].type))return null;
+ const cell=rtFindSpawnCell(col,row);if(!cell){RT_RUN.deferred.push({kind:'resource',cfgId:id,col,row});return null;}
+ return rtRunResourceSpawn(cell.col,cell.row,id);
+};
+const rtRunItemSpawn=spawnItemOnGrid;
+spawnItemOnGrid=function(col,row,id){
+ if(!RT.enabled)return rtRunItemSpawn(col,row,id);if(!ITEMS_DB[id])return null;
+ const cell=rtFindSpawnCell(col,row);if(!cell){RT_RUN.deferred.push({kind:'item',cfgId:id,col,row});return null;}
+ rtRunItemSpawn(cell.col,cell.row,id);return itemsOnGround.at(-1);
+};
+function rtFlushDeferred(){
+ if(!RT.enabled)return;
+ for(const drop of [...RT_RUN.deferred]){
+  const cell=rtFindSpawnCell(drop.col,drop.row,{size:drop.entity?.size||1});if(!cell)continue;
+  RT_RUN.deferred.splice(RT_RUN.deferred.indexOf(drop),1);
+  if(drop.kind==='monster'){Object.assign(drop.entity,cell);rtAlignMonster(drop.entity);monsters.push(drop.entity);}
+  else if(drop.kind==='item')rtRunItemSpawn(cell.col,cell.row,drop.cfgId);
+  else rtRunResourceSpawn(cell.col,cell.row,drop.cfgId);
+ }
+}
+const rtSafeChildSpawn=stepSpawnChild;
+stepSpawnChild=function(parent,col,row){
+ if(!RT.enabled)return rtSafeChildSpawn(parent,col,row);
+ const cell=rtFindSpawnCell(col,row),child=rtSafeChildSpawn(parent,cell?.col??col,cell?.row??row);rtAlignMonster(child);
+ if(!cell){monsters.splice(monsters.indexOf(child),1);RT_RUN.deferred.push({kind:'monster',entity:child,col,row});}
+ return child;
+};
+const rtSafeMonsterSpawn=spawnMonsterAtRandomPos;
+spawnMonsterAtRandomPos=function(id,tags,anchor,exact){
+ if(!RT.enabled)return rtSafeMonsterSpawn(id,tags,anchor,exact);
+ const mapped=stepEnemyAlias(id),size=MONSTER_DB[mapped]?.size||1;
+ if(exact&&!rtCellAvailable(exact.col,exact.row,{size}))return false;
+ if(exact)return rtSafeMonsterSpawn(id,tags,anchor,exact);
+ const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,{size})&&Math.abs(c-player.col)+Math.abs(r-player.row)>4&&(!anchor||Math.abs(c-anchor.col)+Math.abs(r-anchor.row)===1))cells.push({col:c,row:r});
+ return cells.length?rtSafeMonsterSpawn(id,tags,null,cells[rtRunRandom(0,cells.length-1)]):false;
+};
+const rtShopRoll=rollShopSlots;
+rollShopSlots=function(room,...args){const result=rtShopRoll(room,...args);if(RT.enabled&&room?._shopSlots)room._shopSlots=room._shopSlots.filter(s=>s.cfgId&&(s.type==='item'?ITEMS_DB[s.cfgId]:RESOURCE_DB[s.cfgId])&&Number.isFinite(s.price));return result;};
+function rtRunDropCoin(amount,col,row){
+ if(!Number.isFinite(amount)||amount<=0)return;amount=Math.floor(amount);const id='rt_coin_'+amount;
+ if(!RESOURCE_DB[id])RESOURCE_DB[id]={...RESOURCE_DB.coin_gold,id,name:'金币 ×'+amount,value:amount};
+ return spawnResourceOnGrid(col,row,id);
+}
+const rtRunKillDrop=rollMonsterKillDrop;
+rollMonsterKillDrop=function(m){const result=rtRunKillDrop(m);if(rtRunActive()&&!m._rtCoinDropped){m._rtCoinDropped=true;rtRunDropCoin(m._rtCoin??rtRunMonsterCoin(m),m.col,m.row);}return result;};
+const rtRunTerrainDrop=rollTerrainDestroyDrop;
+rollTerrainDestroyDrop=function(col,row,type,...args){const result=rtRunTerrainDrop(col,row,type,...args);if(rtRunActive()&&type==='poop')rtRunDropCoin(rtRunCoinAmount('crate'),col,row);return result;};
+const rtRunPickup=handleResourcePickup;
+handleResourcePickup=function(res){if(RT.enabled&&['bomb','key'].includes(RESOURCE_DB[res.cfgId]?.type))return false;return rtRunPickup(res);};
+const rtRunSupply=arenaRoomCleared;
+arenaRoomCleared=function(){
+ if(!RT.enabled)return rtRunSupply();
+ if(!arenaEffects.roomHadEnemies||arenaEffects.roomClearRecorded)return;arenaEffects.roomClearRecorded=true;
+ if(trialPassive('supplyDrone')&&++arenaEffects.roomsCleared>=3){arenaEffects.roomsCleared=0;handleResourcePickup({cfgId:'coin_gold',col:player.col,row:player.row});arenaEffectNotice('补给无人机送来金币');}
+};
+// 提示与展示随规则切换；场地轮廓不改变单格大小和镜头比例。
+const rtRunFloorUI=updateFloorUI;
+updateFloorUI=function(){if(!rtRunActive()||!rtRunRoom())return rtRunFloorUI();{
+ const room=rtRunRoom(),state=room._rtRun,phase=state?.cleared?'已清空 · G前进':room.type==='normal'?'波次 '+(state?.nextWave||0)+'/'+(state?.waves.length||0):'Boss战';
+ const element=document.getElementById('ui-floor-info'),text='第'+room.stage+'大层 · 房间 '+currentFloor.floorNum+'/25 · '+({normal:'战斗',treasure:'宝箱',shop:'商店',boss:'Boss'}[room.type])+' · '+phase;
+ if(element.textContent!==text)element.textContent=text;
+ }};
+const rtRunHUD=rtUpdateHUD;
+rtUpdateHUD=function(){rtRunHUD();if(RT.enabled){
+ const max=RT.freezeMax||RT_CONFIG.bulletTimeSeconds,ratio=Math.min(1,Math.max(0,RT.freeze/max));
+ rtBulletTime.querySelector('i').style.width=ratio*100+'%';rtBulletTime.classList.toggle('active',RT.freeze>0);
+ rtBulletTime.querySelector('span').textContent=RT.freeze>0?'子弹时间 '+RT.freeze.toFixed(1)+'s':'子弹时间';rtBulletTime.setAttribute('aria-valuenow',RT.freeze.toFixed(2));rtBulletTime.setAttribute('aria-valuemax',String(max));
+ }if(rtRunActive()){updateFloorUI();const s=rtRunState();document.getElementById('rt-state').textContent=RT.freeze>0?'子弹时间':s?.cleared?'G 前进／手柄 B':s?.pending.length?'敌人正在出现':s?.gapUntil!==null?'下一波即将出现':'战斗中';}};
+const rtRunTiles=drawTiles;
+drawTiles=function(){rtRunTiles();if(!rtRunActive())return;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(currentRoomGrid?.[c]?.[r]===TILE.BOUNDARY){const q=cellRect(c,r);ctx.fillStyle='#101a21';ctx.fillRect(q.xL,q.yT,q.w+.5,q.h+.5);ctx.strokeStyle='#344652';ctx.lineWidth=1;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}};
+const rtRunCoinArt=resourceWorldArt;
+resourceWorldArt=function(res){const cfg=RESOURCE_DB[res.cfgId];if(RT.enabled&&cfg?.type==='coin')return cfg.value>=10?'coin-silver':cfg.value>=5?'coin-black':'coin';return rtRunCoinArt(res);};
+const rtRunResourcesDraw=drawResourcesOnGround;
+function rtRunDrawCoin(coin,p,alpha=1){const icon=scrapWorldIcon(resourceWorldArt(coin));ctx.save();ctx.globalAlpha=alpha;if(icon)ctx.drawImage(icon,p.x-9,p.y-9,18,18);ctx.font='bold 8px Microsoft YaHei UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=2;ctx.strokeStyle='#18232b';ctx.fillStyle='#fff7cf';const amount=String(RESOURCE_DB[coin.cfgId]?.value||0);ctx.strokeText(amount,p.x,p.y);ctx.fillText(amount,p.x,p.y);ctx.restore();}
+drawResourcesOnGround=function(){
+ if(!RT.enabled)return rtRunResourcesDraw();
+ const all=resourcesOnGround;try{resourcesOnGround=all.filter(r=>RESOURCE_DB[r.cfgId]?.type!=='coin');rtRunResourcesDraw();}finally{resourcesOnGround=all;}
+ for(const coin of all.filter(r=>RESOURCE_DB[r.cfgId]?.type==='coin')){const p=gridToPixel(coin.col,coin.row);rtRunDrawCoin(coin,project(p.x,p.y));}
+};
+const rtRunScrapHUD=scrapUpdateHUD;
+scrapUpdateHUD=function(){rtRunScrapHUD();if(!RT.enabled)return;
+ const resources=document.getElementById('scrap-res');
+ if(!resources.querySelector('[data-rt-coins]'))resources.innerHTML='<span class="scrap-panel" data-rt-coins>'+scrapIcon('coin',22,25)+' <span>'+playerResources.coins+'</span></span>';
+ else {const value=resources.firstElementChild.lastElementChild;if(value.textContent!==String(playerResources.coins))value.textContent=playerResources.coins;}
+ if(rtRunActive()){const element=document.getElementById('scrap-floor'),text='第'+(currentFloor?.stage||1)+'大层 · '+(currentFloor?.floorNum||1)+'/25 [M]';if(element.textContent!==text)element.textContent=text;}
+};
+const rtRunFloorMap=drawFloorMap;
+drawFloorMap=function(surface){
+ if(!rtRunActive())return rtRunFloorMap(surface);const p=surface.getContext('2d'),w=surface.width,h=surface.height;
+ p.fillStyle='#0a1b22';p.fillRect(0,0,w,h);const pitch=Math.min((w-30)/5,(h-30)/5),left=(w-pitch*5)/2,top=(h-pitch*5)/2;
+ for(let i=1;i<=25;i++){const room=allFloors[i].rooms[0],x=left+((i-1)%5+.5)*pitch,y=top+(Math.floor((i-1)/5)+.5)*pitch,size=pitch*.7;
+  p.fillStyle=i<currentFloor.floorNum?'#274d50':room.type==='boss'?'#71383f':room.type==='treasure'?'#3c6555':room.type==='shop'?'#78613d':'#284250';
+  p.fillRect(x-size/2,y-size/2,size,size);p.strokeStyle=i===currentFloor.floorNum?'#a8fff0':'#52616b';p.lineWidth=i===currentFloor.floorNum?3:1;p.strokeRect(x-size/2,y-size/2,size,size);
+  p.font='bold '+Math.max(8,pitch*.15)+'px Microsoft YaHei UI';p.textAlign='center';p.fillStyle='#e2f3ef';p.fillText(i+' '+({boss:'Boss',shop:'商店',treasure:'宝箱',normal:'战斗'}[room.type]),x,y+4);
+ }
+};
+const rtRunRender=render;
+const rtTopTimeField=stepDrawTimeField;
+// 新版冻结场在最终世界渲染之后绘制；旧版保持原有显示层。
+stepDrawTimeField=function(...args){if(!RT.enabled)return rtTopTimeField(...args);};
+render=function(){rtRunRender();if(!RT.enabled)return;
+ if(rtRunActive()){
+ const state=rtRunState();ctx.save();
+ for(const entry of state?.pending||[]){if(!entry.cell||RT.world<entry.start)continue;
+  const size=MONSTER_DB[entry.id]?.size||1,q=cellRect(entry.cell.col,entry.cell.row),cell={cx:q.cx+CELL*(size-1)/2,cy:q.cy+CELL*(size-1)/2},alpha=.35+.65*Math.sin((RT.world-entry.start)*Math.PI*9)**2;
+  ctx.strokeStyle='#ff5555';ctx.globalAlpha=alpha*.5;ctx.strokeRect(q.xL+1,q.yT+1,CELL*size-2,CELL*size-2);
+  ctx.globalAlpha=alpha;ctx.strokeStyle='#ff5555';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cell.cx,cell.cy,7,0,Math.PI*2);ctx.moveTo(cell.cx-11,cell.cy);ctx.lineTo(cell.cx-4,cell.cy);ctx.moveTo(cell.cx+4,cell.cy);ctx.lineTo(cell.cx+11,cell.cy);ctx.moveTo(cell.cx,cell.cy-11);ctx.lineTo(cell.cx,cell.cy-4);ctx.moveTo(cell.cx,cell.cy+4);ctx.lineTo(cell.cx,cell.cy+11);ctx.stroke();
+  ctx.font='bold 14px Microsoft YaHei UI';ctx.textAlign='center';ctx.fillStyle='#ff5555';ctx.fillText('!',cell.cx,cell.cy-13);
+ }ctx.restore();
+ const now=performance.now();RT_RUN.flights=RT_RUN.flights.filter(c=>now-c.start<c.duration);
+ for(const coin of RT_RUN.flights){const t=Math.min(1,(now-coin.start)/coin.duration),from=project(coin.px,coin.py),to=project(player.px,player.py),ease=1-(1-t)**3;rtRunDrawCoin(coin,{x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease},1-t*.6);}
+ }
+ rtTopTimeField();
+};
+const rtCombatTop=document.createElement('div');rtCombatTop.id='rt-combat-top';document.querySelector('.scrap-state').before(rtCombatTop);
+const rtBulletTime=document.createElement('div');rtBulletTime.id='rt-bullet-time';rtBulletTime.setAttribute('role','progressbar');rtBulletTime.setAttribute('aria-label','子弹时间剩余');rtBulletTime.setAttribute('aria-valuemin','0');rtBulletTime.innerHTML='<i></i><span>子弹时间</span>';document.getElementById('scrap-footer').append(rtBulletTime);
+function rtFixLayout(){rtCombatTop.hidden=rtBulletTime.hidden=!RT.enabled;(RT.enabled?rtCombatTop:document.getElementById('scrap-footer')).prepend(rtHUD);}
+const rtRunStyle=document.createElement('style');rtRunStyle.textContent=`
+.rt-resource-hidden{display:none!important}.realtime-grid #rt-move{display:none!important}
+.realtime-run #floor-map-sidebar{display:flex!important;flex-direction:column}.realtime-run #minimap{display:none!important}
+.realtime-grid #scrap-hud,.realtime-grid #scrap-hud.step-hud-resources{grid-template-columns:150px minmax(0,321px) minmax(95px,1fr) 80px 72px;grid-template-areas:"health stats combat turn controls" "resources resources resources resources resources"}
+.realtime-grid #rt-combat-top{grid-area:combat;min-width:0;display:flex;align-items:center;padding:3px}
+.realtime-grid #realtime-hud{min-height:48px;gap:4px}.realtime-grid #rt-state{min-width:0;font-size:12px}.realtime-grid #rt-gun{width:38px;height:38px}
+#rt-bullet-time{position:relative;box-sizing:border-box;flex:1;width:100%;height:44px;min-height:44px;border:1px solid #3f6874;border-radius:4px;background:#10272f;overflow:hidden}
+#rt-bullet-time[hidden],#rt-combat-top[hidden]{display:none!important}#rt-bullet-time i{display:block;position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#246b82,#78e4ec)}
+#rt-bullet-time span{position:absolute;inset:0;display:grid;place-items:center;color:#adc8cf;font-weight:bold;font-variant-numeric:tabular-nums}#rt-bullet-time.active span{color:#fff;text-shadow:0 1px 3px #10272f}
+@container(max-width:850px){.realtime-grid #scrap-hud,.realtime-grid #scrap-hud.step-hud-resources{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"health health turn controls" "stats stats combat combat"}.realtime-grid #scrap-hud #scrap-res{grid-area:auto}.realtime-grid .scrap-stats{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));box-sizing:border-box}.realtime-grid #rt-combat-top{justify-content:center}}
+`;document.head.append(rtRunStyle);
+rtRunCatalog();
 </script>
 </body>
 </html>

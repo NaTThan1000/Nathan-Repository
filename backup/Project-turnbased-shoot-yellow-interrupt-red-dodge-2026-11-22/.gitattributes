@@ -1,0 +1,2 @@
+# 冻结工程按原始字节保存，避免 Git 换行转换破坏 manifest 的 SHA-256 校验。
+project/** -text

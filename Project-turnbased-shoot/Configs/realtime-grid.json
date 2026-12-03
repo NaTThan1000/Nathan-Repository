@@ -1,0 +1,18 @@
+{
+  "beatSeconds": 1,
+  "moveCooldown": 0.05,
+  "moveDuration": 0.05,
+  "enemyMoveDuration": 0.1,
+  "magazine": 6,
+  "reloadSeconds": 2,
+  "rechargePerSecond": 1,
+  "chargeSeconds": 0.75,
+  "reloadSpeedBonus": 0.125,
+  "chargeCapacity": 1,
+  "bulletTimeSeconds": 2,
+  "agilitySeconds": 1,
+  "projectileVisualSeconds": 0.06,
+  "projectileTrailSeconds": 0.16,
+  "hitFlashSeconds": 0.08,
+  "activeReloadWindowSeconds": 0.2
+}

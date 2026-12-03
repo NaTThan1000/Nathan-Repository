@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),path=require('node:path');const {path
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{for(const file of ['turnbased-shoot-demo-pack.html','custom-arena.html']){
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,'../'+file)).href);await page.waitForFunction(()=>currentFloor&&ITEMS_DB.single_step_agility);
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../'+file)).href+'?rules=interrupt');await page.waitForFunction(()=>currentFloor&&ITEMS_DB.single_step_agility);
  await page.evaluate(()=>{
  const check=(v,msg)=>{if(!v)throw Error(msg);};
  check(!ITEMS_DB.trial_weapon_straight&&!ITEMS_DB.trial_weapon_bullet,'测试枪管不在目录');

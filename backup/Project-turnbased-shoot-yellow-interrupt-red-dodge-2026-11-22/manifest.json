@@ -1,0 +1,1570 @@
+{
+  "versionName": "黄格打断红格闪避版",
+  "snapshotDate": "2026-11-22",
+  "sourceProject": "Project-turnbased-shoot",
+  "snapshotDirectory": "project",
+  "branchAtBackup": "main",
+  "scope": "完整项目，含源码、配置、素材、测试、工具、文档、计划和已有可运行包；不含浏览器存储及机器全局依赖",
+  "files": [
+    {
+      "path": "Assets/scrap-star-extension/README.md",
+      "bytes": 2151,
+      "sha256": "84849339822a2645ada9ec3cd432c885a99918b8fc349edb3e6a4c0890656155"
+    },
+    {
+      "path": "Assets/scrap-star-extension/source/duke.png",
+      "bytes": 1246702,
+      "sha256": "32a6d2a005d17c77ab1dd5b2994103fbde677e160cadb803979f9366c966d180"
+    },
+    {
+      "path": "Assets/scrap-star-extension/source/floater.png",
+      "bytes": 284282,
+      "sha256": "5cd219e08cf34d9a3bed6ffc3502cacd84b1e89480eaac0431d4e7ca48836913"
+    },
+    {
+      "path": "Assets/scrap-star-extension/source/golem.png",
+      "bytes": 1281754,
+      "sha256": "5978fbff01a13493f0942edfc83de27a077eee6b2ca55b9e3b3f6884d1b2630c"
+    },
+    {
+      "path": "Assets/scrap-star-extension/source/jumper.png",
+      "bytes": 1114709,
+      "sha256": "96d557c3c2c56f06c2920bf1d3b11b615b2231bef9720b459896e422adaa6453"
+    },
+    {
+      "path": "Assets/scrap-star-extension/source/spikes.png",
+      "bytes": 939903,
+      "sha256": "a5ef4c80d494a89f7da84e1cea3f34f8503fcc0b2fe06beb64c3fe872ff3e64d"
+    },
+    {
+      "path": "Assets/scrap-star-extension/style-reference.png",
+      "bytes": 231036,
+      "sha256": "4e6225b15a8ec2d44ecf403a4b737dbc9aa2d2f7d92e7b9e0b46484ccf1bba5c"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/失败/失败-1.png",
+      "bytes": 162492,
+      "sha256": "9c5bd8eacd9d771ffb84477f5dc702983def8a6ca1f557c6a1421d5442ee6bf1"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/失败/失败-2.png",
+      "bytes": 161760,
+      "sha256": "4c3e4db262cc813ef2d5402a2c777f6c01c28341a902abfdbf7efc5c8115ab79"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/失败/失败-3.png",
+      "bytes": 163547,
+      "sha256": "48773afef6d1a6544b58eb34549357cd202dfd37975a7ed587a62d17e58a9b28"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/失败/失败-4.png",
+      "bytes": 127352,
+      "sha256": "e3f422e239580e40a31fadc5ff2451956a183beb442c50ac8813e8be97a5c702"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/失败/失败-5.png",
+      "bytes": 120983,
+      "sha256": "baffb0246fa40cadc8ee856f8df5e3efb4ff82d8bd92e928973c810356d31541"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/失败/失败-6.png",
+      "bytes": 118616,
+      "sha256": "23ce1df652d61a47a752a73e918ffec64d961ac7896ea5faac2403bf2b5752b6"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向上/待机.png",
+      "bytes": 136262,
+      "sha256": "44979051f111e1b8d6f0c8e47c6515798af55c4b93d12035a959eca4fc5b9c55"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向上/射击.png",
+      "bytes": 138737,
+      "sha256": "71e4df95ec1a2cbaf0d1d029da247d5941ad1df69ed882a22caed4fd6301c264"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向上/受击.png",
+      "bytes": 148064,
+      "sha256": "f6b9176cdea0bf9c9b24361ad95a732fb6b470d7b99516ca40902b4d3767c407"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向上/移动-1.svg",
+      "bytes": 215344,
+      "sha256": "db891fb79f6b576eee7f32f3ac01bcb5e86b1478eb3558831b6fc22f785ace06"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向上/移动-2.svg",
+      "bytes": 237306,
+      "sha256": "ef6ceb649b2dd31d9ce23f7d2c82cabbee17cff56b7976a24975d6fd9f09a317"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向上/移动-3.svg",
+      "bytes": 215438,
+      "sha256": "40216a3aa315e8263e9f1b2e9a6744b1007bd5d6519e4b59032bcb5420dafe9d"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向下/待机.png",
+      "bytes": 157368,
+      "sha256": "21ab62ad86ff2f061bf1d9a2d83ef5981c486ff5779dfd1888de6dc44affa3ef"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向下/射击.png",
+      "bytes": 160579,
+      "sha256": "af678aae1b7e81451feb66b55250b20a29f0e484216127ce4b49a2ea2d0fff33"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向下/受击.png",
+      "bytes": 157223,
+      "sha256": "9ef674bdd16073eb8bdf573cd1790725f10a9be20017388b6c91b417dc0e5943"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向下/移动-1.svg",
+      "bytes": 225807,
+      "sha256": "e82a3e5b278a095c4881effc8eabd6befec6731cb0e2a837f6e55a2597afa65a"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向下/移动-2.svg",
+      "bytes": 234695,
+      "sha256": "e6c57f64925231476a81657c99ebfe96f9f3d4dbef90fdd0c5bf4b9c053d14c5"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向下/移动-3.svg",
+      "bytes": 224703,
+      "sha256": "6ab98774c01dd84a04c968afea7fe21a1e344a950c767f6c43a33557a0ccf526"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向右/待机.png",
+      "bytes": 131775,
+      "sha256": "caa5451bee497e429d7f09771563d7af47f827c02b3e4e1ec395479629651935"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向右/射击.png",
+      "bytes": 149906,
+      "sha256": "1d272086fc5ac19bb121457888e9561b3ddd5f2bb456e1d1cba84355b915e68c"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向右/受击.png",
+      "bytes": 135349,
+      "sha256": "5902a1bb38c71b8533c4239bc41d28c2d04d4eff1998651a62327efd6a659708"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向右/移动-1.png",
+      "bytes": 135730,
+      "sha256": "9b9778bddc3cdba53619b1fab5b85921a5fe1acfe96a15f74878a46cbf3d8688"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向右/移动-2.png",
+      "bytes": 134350,
+      "sha256": "5762547f8e1f4e124909f8aa9e55e52ef1fb99bc230234ad105ba9f0666dce93"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向右/移动-3.png",
+      "bytes": 150858,
+      "sha256": "288441c3e87f361135fb745e54bb5a771316d0ddc103647fc808379953bebe82"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向左/待机.png",
+      "bytes": 126332,
+      "sha256": "3b569012d8709542ae55aab55c9904dd92527e3dc0fd8ef2e44f1e780cff43e6"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向左/射击.png",
+      "bytes": 129789,
+      "sha256": "e9f7343485405b614cdf53cb4c6c7d5d8b63bef76b732c7a0d6ac5c004f8b4f5"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向左/受击.png",
+      "bytes": 127880,
+      "sha256": "5af3dfd9e6af735d6e2d0b2da295da7b31a6aec3346d686acb8f19b1ca2930f2"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向左/移动-1.png",
+      "bytes": 132474,
+      "sha256": "7c36b45faadda3f4da149da3f707734181cfda7f401e92ad77770ca2045e10b1"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向左/移动-2.png",
+      "bytes": 128094,
+      "sha256": "8d924cac0ccd8775544a9080b35a6cda552b3d6fd8c632139ed8692acdf21138"
+    },
+    {
+      "path": "Assets/scrap-star-review/动作拆分/向左/移动-3.png",
+      "bytes": 137843,
+      "sha256": "f9d9e4084bab6f0d48e8854cf7f86248d60b9bf1769a3fbb2965fefe785f9915"
+    },
+    {
+      "path": "Assets/scrap-star-review/审核预览.html",
+      "bytes": 14210,
+      "sha256": "f711cf75c68e7935d8151930b5bd7ffe76fdbe9481133cdbe4ec689db9393cb5"
+    },
+    {
+      "path": "Assets/scrap-star-review/bullets-four-directions.png",
+      "bytes": 1302216,
+      "sha256": "228a996d0343204ad3c368a79aa9bfe706c166183584b98b6e952b8a9007a25d"
+    },
+    {
+      "path": "Assets/scrap-star-review/crate-break.png",
+      "bytes": 720961,
+      "sha256": "37d6822bfa2e3557bd6afbd8e3032bfe802db367852909f7c49ccbbf25dc1b95"
+    },
+    {
+      "path": "Assets/scrap-star-review/enemy-melee.png",
+      "bytes": 744584,
+      "sha256": "6fdb0fecd6da33cf93348d1a0d06b9582d93f2ed91236cc2eb2820e51bc97bb6"
+    },
+    {
+      "path": "Assets/scrap-star-review/enemy-ranged.png",
+      "bytes": 904094,
+      "sha256": "8de2aad66ca1fdc126aa2bf80691589e1022acc79a0667519187de4324313582"
+    },
+    {
+      "path": "Assets/scrap-star-review/impact-expiration-orange.png",
+      "bytes": 505270,
+      "sha256": "faf27906c0e1312fa3ab7e2a51169603005f6960ab3821b88d4c49f391b2c9aa"
+    },
+    {
+      "path": "Assets/scrap-star-review/objects-effects-draft.png",
+      "bytes": 1827013,
+      "sha256": "384f7cc195c995f21ed483cbd3ee283719372f7c77b9493deb8da021137d4c7f"
+    },
+    {
+      "path": "Assets/scrap-star-review/preview-v2-smoke.cjs",
+      "bytes": 1917,
+      "sha256": "21de51895e7c7b00e01f820877194259f10b459b6db2250092a6186037bf765a"
+    },
+    {
+      "path": "Assets/scrap-star-review/remote-projectile.svg",
+      "bytes": 1205671,
+      "sha256": "6dc99f20b8eab9c53007f08c0dc0d1a58956b8fa214bb077a256cc5503d55a10"
+    },
+    {
+      "path": "Assets/scrap-star-review/room-modules.svg",
+      "bytes": 2209116,
+      "sha256": "66301ed68250cb089a49663a8ad448c868e21fa8790df0c034857b9ade82d771"
+    },
+    {
+      "path": "Assets/scrap-star-review/ui-draft.png",
+      "bytes": 1077461,
+      "sha256": "7ec3a7006027041091cd444f40694559a21e1ce057c238e427cc1e9c36dc0bd1"
+    },
+    {
+      "path": "Assets/scrap-star-review/ui-turn-and-status.png",
+      "bytes": 1072880,
+      "sha256": "c6961c80b24e1b863052f58f49fa6d8803427da7d5c2eaab618f68764e4d66c7"
+    },
+    {
+      "path": "Assets/single-step-enemies/固定帧审核.html",
+      "bytes": 2187787,
+      "sha256": "23ba418a54335e4137dfd01e49b1883abc10ea6b47b572c2cfd667e00c6c10bb"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/time-freeze-board.png",
+      "bytes": 444092,
+      "sha256": "c2ee276e774fa0a6b48011798b619a822883c8527b8cb845dd404a2bdc9d52cd"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-bomber-idle.png",
+      "bytes": 90390,
+      "sha256": "b9b2ecc4bb52f26c2c1adca37f47d3df4040ea403789ae087604b5a2705e7fab"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-bomber-ready.png",
+      "bytes": 97355,
+      "sha256": "4168e35d995e4d552bb5aeb9207b7f4e8b2fd4c1585b65807a79f5344a1d6efb"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-charger-idle.png",
+      "bytes": 131074,
+      "sha256": "3ce2dce6e7853fe896952c9fa2f8a95e077d46b19b8326ee1cb79fcf02741ad3"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-cross-idle.png",
+      "bytes": 53981,
+      "sha256": "44df0bf393b9e0d938c8949496dcbfa378aa314b46475adf278c7a7975160775"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-cross-jump.png",
+      "bytes": 63557,
+      "sha256": "e2bc056541c322e4be211a7a4a21d08553bdfe98157b7540fb5f6a7ec0ee4a8b"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-cross-shoot.png",
+      "bytes": 88947,
+      "sha256": "5b54112a6305e11e4b75d8a93490737b0aaed7af1a8277c80737fbdea48ae6ae"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-effects-blast.png",
+      "bytes": 165859,
+      "sha256": "badacc1e00ac99ab43ce39b384853bc08bf3deda1f05869b7590e2700ab71141"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-effects-charge.png",
+      "bytes": 61235,
+      "sha256": "4792d954811f83e8c66c0f40afeda8efd0b96b730dabd2c6ab13f8f8c655f601"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-effects-destroy.png",
+      "bytes": 108504,
+      "sha256": "3e6526166293f9703b3fbe50f67081fc27049c402526af7f61f12954dc8bf9bc"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-slime-charge.png",
+      "bytes": 85703,
+      "sha256": "a5c6be56d52b124e6d4f734bfa3698db2150d869120ce213779a737d9ac77c8a"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-slime-idle.png",
+      "bytes": 61784,
+      "sha256": "9b07771d90f242838a80379ead49055aac6337a02b601cbe5a41e22f0561fd1b"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-slime-ready.png",
+      "bytes": 64847,
+      "sha256": "ab510f472f401a83271bc0396b558136db069b9de54ecc4468b04bc4984d616f"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-turret-idle.png",
+      "bytes": 114666,
+      "sha256": "dac4adfdd1c5856b0698e88f6d01b6782aa599b095768d0cb3391ccf03a9cf02"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-turret-shoot.png",
+      "bytes": 135870,
+      "sha256": "4fac33c1ee91e908a2b8bf1835310d945edc8996d0727f3a7a981d033c9942da"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-x-idle.png",
+      "bytes": 86109,
+      "sha256": "86db545aa2f5412f5aa37bdb6a78e249f726eb4daf2aef5e7b20cd2c235ede8d"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-x-jump.png",
+      "bytes": 97154,
+      "sha256": "0870a45e3dbbc4af37ded0b706d65edac54b35d663ca33bf9e005f654430dc87"
+    },
+    {
+      "path": "Assets/single-step-enemies/frames/unit-x-shoot.png",
+      "bytes": 132070,
+      "sha256": "0c630593184671947a3a54311e9af6ab4f4b7919a17fcc2370dc90f8a0a5df3c"
+    },
+    {
+      "path": "Assets/single-step-enemies/README.md",
+      "bytes": 2527,
+      "sha256": "8d1bd9cf7da4a5ade84b0d6c02f345569627bfa8921b486fdf9a16f7843dd6bd"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/bomber.png",
+      "bytes": 865674,
+      "sha256": "9ed8fd428c364a0495088c72b93e7f9760d9d3e44c60386757d05e489759653d"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/charger.png",
+      "bytes": 691878,
+      "sha256": "41f263de3e41298e7d954c664b680e35ee4a06eb8ac51e49ae6918ae76cfbe34"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/cross.png",
+      "bytes": 1094126,
+      "sha256": "64b76af0f4d7d881ae5bbff5882c1117cbda9505d4e2ec2c33e57a31ebcbd570"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/effects.png",
+      "bytes": 1945172,
+      "sha256": "cee2d1f84f614b1d77d6e24f69cddb24329368ccf6830d837fa1fa7e4e7f9ae3"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/slime.png",
+      "bytes": 842833,
+      "sha256": "c404c60a9811588f519eafa4d3bc88b423d328c591153293d8f032d4970265a7"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/time-freeze-board.png",
+      "bytes": 1523856,
+      "sha256": "27e07309399c7e35f83212df118bb5b3ccb2dd3d3e23c22f214c0b77c77da1b3"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/turret.png",
+      "bytes": 1132272,
+      "sha256": "f8e60bcd5e80c6e469cc59a231516d419c8987010cb30f09a5312439bed05d81"
+    },
+    {
+      "path": "Assets/single-step-enemies/source/x.png",
+      "bytes": 1499500,
+      "sha256": "9e18e4176e4fd6c3c390a8a10b8abea5b0889176bf03f130cae2685295d3074e"
+    },
+    {
+      "path": "Assets/single-step-enemies/time-freeze-prompt.md",
+      "bytes": 1347,
+      "sha256": "104d51a0b11d2691b61db9ad422fea120ba6bb24218002d41eeee52f8f4b0315"
+    },
+    {
+      "path": "Assets/turnbased-shoot-idle.png",
+      "bytes": 13564,
+      "sha256": "a6e2eec6a9692daf292233bb3043c13b4259cfc747c246ee61d2c9e5407873f1"
+    },
+    {
+      "path": "Assets/usable_assets/double_bomb.png",
+      "bytes": 4239,
+      "sha256": "8c5522b3436476d2181c51bcf7bb603d2531d42df64b3aae11603633fe12a977"
+    },
+    {
+      "path": "Assets/usable_assets/double_key.png",
+      "bytes": 5474,
+      "sha256": "9ed194f359426639a2499af5e94e40da7361e0601ab645e3273a03b1ce637822"
+    },
+    {
+      "path": "Assets/usable_assets/double_red_heart.png",
+      "bytes": 1879,
+      "sha256": "4302c7b34904b7e2294370ec79f760ff7d4cc515df237af637a35c558252657e"
+    },
+    {
+      "path": "Assets/usable_assets/five_coin.png",
+      "bytes": 3215,
+      "sha256": "7fb8caf2adac701b45b747e5a03a4e3aba21f8cbac8907e88ff3bddaa8520549"
+    },
+    {
+      "path": "Assets/usable_assets/golden_box.png",
+      "bytes": 4425,
+      "sha256": "1825f4e65e99e6dee5ed7fb8cc0cfc8b9b5f67cb62e5b3729cf00fb18909e9a2"
+    },
+    {
+      "path": "Assets/usable_assets/half_blue_heart.png",
+      "bytes": 2450,
+      "sha256": "40786b3518b2b7ac702c377cb62295c115ebd611ee6924b45c2fcfa0b1cd3c6c"
+    },
+    {
+      "path": "Assets/usable_assets/half_red_heart.png",
+      "bytes": 3586,
+      "sha256": "da9bf36da63ff2653e5c0afc5abd9da6600db63adcab7b17c700bf445855708b"
+    },
+    {
+      "path": "Assets/usable_assets/normal_box.png",
+      "bytes": 2582,
+      "sha256": "d4c6d189ac40ac39f9104f7c1867881b235c02b80225ddbb5e9a2b4d5fdbeab9"
+    },
+    {
+      "path": "Assets/usable_assets/one_blue_heart.png",
+      "bytes": 4887,
+      "sha256": "f2122630e1b8a633720a10034d5f34f6d4e35fa8710cbf7a8eb1ed87b28d8474"
+    },
+    {
+      "path": "Assets/usable_assets/one_bomb.png",
+      "bytes": 3990,
+      "sha256": "3d6821f7168fb53db2a8c92c2c8d74cdeba49693bf4f0706830b01bb568f7dda"
+    },
+    {
+      "path": "Assets/usable_assets/one_coin.png",
+      "bytes": 3537,
+      "sha256": "9baaa35c3f6227c5078bab5da626fa52e44a20f0aae1e4d42ae66395253951c9"
+    },
+    {
+      "path": "Assets/usable_assets/one_key.png",
+      "bytes": 3604,
+      "sha256": "2c953aa138f38979e753d94c975dc8ac8ec82cc411be9edb96062f03907fea5f"
+    },
+    {
+      "path": "Assets/usable_assets/one_red_heart.png",
+      "bytes": 4340,
+      "sha256": "2644698245f818c8c5f3f5c831dc6cb7f3684af10fe16a1eddaf0759cdf4fa0d"
+    },
+    {
+      "path": "Assets/usable_assets/ten_coin.png",
+      "bytes": 3333,
+      "sha256": "5eda14e988b2b460c590d9a4ef28d0873b7ff55f699d17e161ef397b770a772f"
+    },
+    {
+      "path": "Assets/usable_assets/UI_blue_heart.png",
+      "bytes": 2155,
+      "sha256": "3d3e69e2be5c080adb35dc862c41204f61e8d63ff62b8bf1efa2f86a9854a7b6"
+    },
+    {
+      "path": "Assets/usable_assets/UI_half_blue_heart.png",
+      "bytes": 2083,
+      "sha256": "b3e635b84ac96e36d58c3d172cd1c77ce8e290b2e23526c636392d5b69aa87a6"
+    },
+    {
+      "path": "Assets/usable_assets/UI_half_heart.png",
+      "bytes": 2055,
+      "sha256": "15a354c23a617838fb7cdb3b521da363120955936b22da3dee7c155856d481fc"
+    },
+    {
+      "path": "Assets/usable_assets/UI_heart.png",
+      "bytes": 2134,
+      "sha256": "f08bc317e3027a7bb61f442683cdea1e25043ffda0683cdf6de80b9c79d7da4a"
+    },
+    {
+      "path": "Configs/floor-data.json",
+      "bytes": 22441,
+      "sha256": "4ff3e979212b667aebbc402c4112c432735424556322631c5fc6185b7233aff8"
+    },
+    {
+      "path": "Configs/item-db.json",
+      "bytes": 35023,
+      "sha256": "bdb933ad863646d0bb041c3ceda2ee76fe93dc0165823b432efde21beb3f9463"
+    },
+    {
+      "path": "Configs/monster-db.json",
+      "bytes": 14544,
+      "sha256": "ffb2a16824ab8acb914973f61d8092f25eaf856a4bc14efbd18af163edc45c85"
+    },
+    {
+      "path": "Configs/pool.json",
+      "bytes": 6041,
+      "sha256": "7602e65a69a012f2b3fe7118b6706bbda6c83496f2271b30fc51abf43048e53a"
+    },
+    {
+      "path": "Configs/resource-db.json",
+      "bytes": 15618,
+      "sha256": "0c8051e55cd5dc251ecc9006394441aacb58c256a5239c7a624c697705f493db"
+    },
+    {
+      "path": "Configs/single-step-enemies.json",
+      "bytes": 9619,
+      "sha256": "08df97acd0a232034e5a5edde683e98fa3dcbfce763dc14a578633d3a8c22990"
+    },
+    {
+      "path": "Configs/spawn-config.json",
+      "bytes": 1259,
+      "sha256": "093265135ffaab80a846e4d329931fdd54cc89934d4ecd8625ead716df5081c0"
+    },
+    {
+      "path": "Configs/squad-templates.json",
+      "bytes": 5520,
+      "sha256": "7f5b58a37c0df24fe1afed99bcfda4fe988ed9385238062ee24138dad401630e"
+    },
+    {
+      "path": "custom-arena.html",
+      "bytes": 11354703,
+      "sha256": "bb25f4fd9b0be209ec397ef2e4fc31f6f78c50309a4867a202ff7ac55fe74cad"
+    },
+    {
+      "path": "Documents/PROJECTS.md",
+      "bytes": 6516,
+      "sha256": "8a25f3be57a483e8bbdb3071541394facf64fdd50e206d094a3a25be86cf33f0"
+    },
+    {
+      "path": "Documents/turnbased-shoot-地图探索差异化案例.md",
+      "bytes": 10778,
+      "sha256": "4953d32956b282a418712aa5c3906b2a431ed7ebeaee19f2143872b9c0b35223"
+    },
+    {
+      "path": "Documents/turnbased-shoot-gdd.md",
+      "bytes": 31520,
+      "sha256": "99c5d7a89aa760861d3f4c9b30631a8763c1c433295c7b533b3b7e729a4be7f5"
+    },
+    {
+      "path": "Documents/turnbased-shoot-memory.md",
+      "bytes": 184381,
+      "sha256": "ee039d4e0687f4658e3ea7b01bfd725e421ed56f4e36e56c06ddeb5d1d008c66"
+    },
+    {
+      "path": "history/art-review/reference-images/turnbased-shoot-background.png",
+      "bytes": 881657,
+      "sha256": "9b5e770ac099ee2957e4fa97c3e4d589bbfd9fd6b1ef539807a6d7dc0a4a18b5"
+    },
+    {
+      "path": "history/art-review/reference-images/UI_reference2.png",
+      "bytes": 52119,
+      "sha256": "0a8bf8bc3d2036880edc5737df484aca0f1a4a35ea52c5735fa3e8282e61376e"
+    },
+    {
+      "path": "history/art-review/reference-images/UI-reference1.png",
+      "bytes": 20906,
+      "sha256": "2d71e9fb3a1f82bf71f5c4e1746dc36ec8043e4140c460a960a8616ea677ff94"
+    },
+    {
+      "path": "history/art-review/scrap-star/动作拆分/向上/移动-1.png",
+      "bytes": 160999,
+      "sha256": "ad40fde954a22b216a1679d81aebed81ebf79c27443e0bd79afb000c76fb93db"
+    },
+    {
+      "path": "history/art-review/scrap-star/动作拆分/向上/移动-2.png",
+      "bytes": 177427,
+      "sha256": "0c16d36c23105b4df1f31ef5b6d67f70435d0c3035ab64cc94464f3ba952061e"
+    },
+    {
+      "path": "history/art-review/scrap-star/动作拆分/向上/移动-3.png",
+      "bytes": 161028,
+      "sha256": "27504d17626299eac86e9e2cdb22ccc1b73460831bcbeb813e62b65bf3dd9f4e"
+    },
+    {
+      "path": "history/art-review/scrap-star/动作拆分/向下/移动-1.png",
+      "bytes": 169046,
+      "sha256": "495b471e7f33c9c184d8eea5dcad4c5ad9209116f25e3f7d96b7236df06284cd"
+    },
+    {
+      "path": "history/art-review/scrap-star/动作拆分/向下/移动-2.png",
+      "bytes": 175712,
+      "sha256": "c6582d6dcc581b8ec0aba66347d29fd2d49ce7e74f0717f206456ad7b40cf87f"
+    },
+    {
+      "path": "history/art-review/scrap-star/动作拆分/向下/移动-3.png",
+      "bytes": 168218,
+      "sha256": "bb4a76f57a720fbc0c8c801837cbcaa34190126c4d9038690b91ccebe30f63b0"
+    },
+    {
+      "path": "history/art-review/scrap-star/审核清单.md",
+      "bytes": 3142,
+      "sha256": "7b36aad91431167d8c6e175fb777b613daff583afacda88348bf1cba4ec316db"
+    },
+    {
+      "path": "history/art-review/scrap-star/审核说明-v2.md",
+      "bytes": 803,
+      "sha256": "d52ec4c33fc6cf059e7ee1abf7115564b2a9481f5ff3235676e3a976f1d61d3f"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势候选/背面动作候选.png",
+      "bytes": 868488,
+      "sha256": "f47ceb23db6020274b25482b1b13d568a79ea0ab21554a599da88afb60f3f542"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势候选/背面射击候选.png",
+      "bytes": 423736,
+      "sha256": "84f59e31c5599f836a6cd9f82fc8729640ae19da616b035704cb16798e50a866"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势候选/正面动作候选.png",
+      "bytes": 933040,
+      "sha256": "b21433222de83b707c4a0b2c893cf4ca1607c45fdcc1ec9b079d2bb52ee2066a"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势候选/正面射击候选.png",
+      "bytes": 514475,
+      "sha256": "6d3587e964a1917c25f43907312aade360db1aef0189d933f3e8654588f14bf7"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向上/待机.svg",
+      "bytes": 2498477,
+      "sha256": "4349c5aac24f6581c88df9defcd7c92cfdf0659b5ffc130754ece1bafd94f240"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向上/射击.svg",
+      "bytes": 2501780,
+      "sha256": "09991b4e3cf440caa1d67e1c0a72e454cf85d9078525bc4688d122e21a94ca22"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向上/受击.svg",
+      "bytes": 2514216,
+      "sha256": "b281c7e1fbc7eb207a371b10455aea08fa76b30a750eaa20f87cebd21f710d2f"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向上/移动-1.svg",
+      "bytes": 2531462,
+      "sha256": "0906e23a20b3fafdc3f1e9ab43146bce8b91dc1bbff509e7a4147c851f594f74"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向上/移动-2.svg",
+      "bytes": 2553366,
+      "sha256": "f05bb1c775691943b619f316a65984701fe4a54c0ea2532b6cc618cde053589d"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向上/移动-3.svg",
+      "bytes": 2531500,
+      "sha256": "f55ef3f4e1493d2d2a605f292649f9ba7216b701dd4598dd67922a9bc2e04eb9"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向下/待机.svg",
+      "bytes": 2698761,
+      "sha256": "064a7a43a96d6d1574d218e6754681514ef6002c48630309d71430b5a35d7a81"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向下/射击.svg",
+      "bytes": 2703048,
+      "sha256": "3f7a567cde5679b94575eceeae1309830626ea7b67400c25a917fb8dfb19b64f"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向下/受击.svg",
+      "bytes": 2698572,
+      "sha256": "596b843e313e20a87454f2259f765ac4dcf168c2a3e748af8413fa7463907ac0"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向下/移动-1.svg",
+      "bytes": 2714334,
+      "sha256": "1967c8b75b291e7863c00bb125713f9fa649145b97768b6a95a828980c43aa17"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向下/移动-2.svg",
+      "bytes": 2723222,
+      "sha256": "50a4ec6b6273c0836b32cb14474ce306efc6e541be868f3449298df1d1799b5d"
+    },
+    {
+      "path": "history/art-review/scrap-star/姿势组合/向下/移动-3.svg",
+      "bytes": 2713232,
+      "sha256": "a6a7c7099f1a1d9c53870fc2f89a1a0e8d719a31b720d4e49a85b966f2a04f55"
+    },
+    {
+      "path": "history/art-review/scrap-star/floor-tile-draft.png",
+      "bytes": 1524872,
+      "sha256": "6032ef4b012a64ea49370a2aff385cae62713ae310a6b156aa997e825508a0f7"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-defeat.png",
+      "bytes": 635252,
+      "sha256": "abb7b0341cefba740e5a1d5cb7b4498e4e5de0da0e520f12c443eee1e1337585"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-down-shoot-candidate.png",
+      "bytes": 724204,
+      "sha256": "ddd606aea66ad79d75debd98c4b42a4df46f64d697f80b77a6413bd3ccded612"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-down-shoot-draft.png",
+      "bytes": 1999840,
+      "sha256": "9825d9d71c65c2ccf149da97e50962ccae6b9c25af407aeb17ac26766afa0f2f"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-down.png",
+      "bytes": 973036,
+      "sha256": "c9c53bfe22c65d1a60fc623b7f6dae28eb19dd2f74ae5815ff53dd9a08d2daea"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-left-shoot-candidate.png",
+      "bytes": 633626,
+      "sha256": "6c71f4e344606fefa89fe7652c0be918af686490f90cf8e85b646df12d70bd68"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-left.png",
+      "bytes": 871120,
+      "sha256": "1d63cc69af49e356cf86c9f97ec8e5995221d5c2c2b9b4c2d4aa82a3ca62b430"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-right-candidate.png",
+      "bytes": 865537,
+      "sha256": "9b9ba1ee548d228eef0bb3bc17088287400d2120ae4c2ec94b8d1e4ebd56c477"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-right-draft.png",
+      "bytes": 876673,
+      "sha256": "74374a1bc74ce2f803d5dc1f5c6bfb42d5757e42eb9014c4b04c5744f8ab62e0"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-right-revision.png",
+      "bytes": 2101302,
+      "sha256": "a51c7281862b12b6a592e0e8992cb96eecc8b7fc65b38f8261b6e6457b26b900"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-right-shoot-candidate.png",
+      "bytes": 709983,
+      "sha256": "9236706f608dd5848692eef238e984ddec297aabca1e963cd619c072ba30b285"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-up-shoot-candidate.png",
+      "bytes": 605665,
+      "sha256": "ec1898cb0518f3f9abc0c1b47454442e02481148939d396c73e14249bad8dcaa"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-up-shoot-draft.png",
+      "bytes": 1633119,
+      "sha256": "7a188323d9f78842c14a04ed9189462edbb248f3aa2e1b7e939568e8c0c60fb3"
+    },
+    {
+      "path": "history/art-review/scrap-star/hero-up.png",
+      "bytes": 926612,
+      "sha256": "064f4ba45482176a34044512e01660c886d92f074d606f5433cbceb7ac186d4b"
+    },
+    {
+      "path": "history/art-review/scrap-star/impact-expiration-draft.png",
+      "bytes": 861560,
+      "sha256": "28a78ddfc6f36e95b983d57db20f5e14181aa66d5d43675381f7f693035ad260"
+    },
+    {
+      "path": "history/art-review/scrap-star/preview-smoke.cjs",
+      "bytes": 1363,
+      "sha256": "10fd38e8fe20d1abe5218b30fdd5e8f4a78a107f0f9a431ec1857b0f8a8b0144"
+    },
+    {
+      "path": "history/art-review/scrap-star/README.md",
+      "bytes": 4291,
+      "sha256": "ae8700e715d2028f6fa4ea617aa0e5a066509082e30cdc250c7d249629694c60"
+    },
+    {
+      "path": "history/art-review/scrap-star/reference-character.png",
+      "bytes": 1808275,
+      "sha256": "388d599684a85215c6529724e872795a3fffbbc066025d174d54064dd0dcdac7"
+    },
+    {
+      "path": "history/art-review/scrap-star/reference-side-doors.png",
+      "bytes": 1689344,
+      "sha256": "96e09c83f92756d3ecb5685d793968afecb80ac45db2ec9509a41b95ddd88e9d"
+    },
+    {
+      "path": "history/art-review/scrap-star/reference-ui.png",
+      "bytes": 1854776,
+      "sha256": "a723041e2f753ddf1a48d7edfc274dccee241345e875a7abe26219dd4f28086f"
+    },
+    {
+      "path": "history/art-review/scrap-star/room-modules-draft.png",
+      "bytes": 1655996,
+      "sha256": "6b60e938c0b926e076199373b169e52730ccfd22676bdd35db53e2cce694cc73"
+    },
+    {
+      "path": "history/art-review/scrap-star/scrap-star-audit-v2.zip",
+      "bytes": 41777184,
+      "sha256": "48aca9bf8b5d9248717b3c2112de541fb98843f5c09fb120a4c103c828ab5b40"
+    },
+    {
+      "path": "history/art-review/scrap-star/scrap-star-audit.zip",
+      "bytes": 22095932,
+      "sha256": "664d29eaddd292e39fcd122fb702c1fceafc12db46757aa8f87f7c28660b7743"
+    },
+    {
+      "path": "history/audits/map-editor-audit-2026-11-04.md",
+      "bytes": 5388,
+      "sha256": "56bd70759da65bbe093852b8452f31b7a1a8e4b865925bcf4d9b296dbc61f64f"
+    },
+    {
+      "path": "history/audits/turnbased-shoot-code-audit-2026-11-04.md",
+      "bytes": 12283,
+      "sha256": "6849339354181d26150aaddc73dca8d6bbe20f829ab2b33749e3ebe5a0a5ea86"
+    },
+    {
+      "path": "history/core-playtest-legacy.html",
+      "bytes": 7607036,
+      "sha256": "31702b835737c10422a31a33c9f5cd6c9950d7748f66c4ae1e97942f7a812272"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/Documents/monster-random-plan.md",
+      "bytes": 8248,
+      "sha256": "1cd3fc8bd33dc4e50348464940634ef303f3ea499a9cfaf1e48157bb59527621"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/Documents/turnbased-shoot-asset-desc.md",
+      "bytes": 4490,
+      "sha256": "ab25c236de56d95230930cf4ca98cffa3caa2971e0632731e2f35340f72a7175"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/Documents/turnbased-shoot-context.md",
+      "bytes": 109969,
+      "sha256": "4f1c6c7402997466a266cec8556826b9a3e81ee97247a9a615f953f2d478f417"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/Documents/turnbased-shoot-decision-index.md",
+      "bytes": 15440,
+      "sha256": "9b15f36799b37d7a2c6094fb730bd085f9e855dd7f47755b5c9ee5582404fac1"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/Documents/turnbased-shoot-design.md",
+      "bytes": 6829,
+      "sha256": "a5c9603413c41c5dd9fa7dcfa3967e2cbc3ce0c5fd8acebce88ee1d5cc20ccce"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/Documents/turnbased-shoot-roommonster-plan.md",
+      "bytes": 14199,
+      "sha256": "453f9003ab1612a423e1cd6c215138b4a8de676a99013b124b14c1a1cd552920"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/00_concept/analysis.md",
+      "bytes": 12438,
+      "sha256": "8052da633ad4b62531a422810b8f3fa1eb3dcee8d9e98df9d41374fa0bd5533b"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/00_concept/design.md",
+      "bytes": 5768,
+      "sha256": "3de706f841e0f9a2b28b314bb71fe23496a8da316401a344724431850fb6bef5"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/01_top_design/analysis.md",
+      "bytes": 25923,
+      "sha256": "e0d29f8ac787a543c07f5dcc86b6c0dcde019ef12190795931680f69e833bd84"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/01_top_design/design.md",
+      "bytes": 16366,
+      "sha256": "d3549163ca1e46a0bdcd6d56573075108c103a835da80ddbcc384a8497d4f15d"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/02_architecture/analysis.md",
+      "bytes": 2757,
+      "sha256": "a7a066bd401ed61d27babfe4c10b6cbc08c3126a8b98fd44a571dce60785f36d"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/02_architecture/design.md",
+      "bytes": 7409,
+      "sha256": "b297d8e657c3bc776aa6740be748d602c8954f9b1df6cdf10cd23c73c2d432b7"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/03_systems/_TEMPLATE/analysis.md",
+      "bytes": 1983,
+      "sha256": "58c1155d6ed6059808a522d5c09adf5cf94c781e7f2f17770600e6507920b0d0"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/03_systems/_TEMPLATE/design.md",
+      "bytes": 3263,
+      "sha256": "3928193e1ed0c0fcf2b21ae2b9b59a050406b6973477dbb17ed2ba03e8a06db7"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/03_systems/S01_战斗与危险应对/analysis.md",
+      "bytes": 1781,
+      "sha256": "8e4125e9c1850c1d5a473fb7e6d43c1e807fc86648b78ba86818e83c1e0f7bdd"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/03_systems/S01_战斗与危险应对/design.md",
+      "bytes": 5104,
+      "sha256": "e384637d1c111b4476bc90a58c10a30d6c486e2ecb0968c7ebdeeef840f06af7"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/03_systems/S02_关卡探索与节奏/analysis.md",
+      "bytes": 2592,
+      "sha256": "0e82f7a418d2d5ca9ed00a85744bc3d68178358947a84afea63fd50fd06d2d6f"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/03_systems/S02_关卡探索与节奏/design.md",
+      "bytes": 2826,
+      "sha256": "48e12b65a351c5d7a80076e71f3e5c50f24bed01198cf8487b4cd7335a9b7af5"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/GAME-DESIGN-WORKFLOW.md",
+      "bytes": 10078,
+      "sha256": "078989d2865f22c0e5099c2a714761f7b1e5d992601fa5b9b15f87dacdcb4bdc"
+    },
+    {
+      "path": "history/design-docs-2026-11-13/turnbased-shoot-game-design-docs/README.md",
+      "bytes": 3483,
+      "sha256": "63b3f06b57acbe65682d4c275680e338cb6c90b8690515168b604b22edb6faa7"
+    },
+    {
+      "path": "history/playtest-builds/bullet-time-playtest.html",
+      "bytes": 6885453,
+      "sha256": "1395e3588bc137a16e7a25e176b3f92fe2b729d631f6cd76eea6662a7e07b528"
+    },
+    {
+      "path": "history/playtest-builds/combat-playtest.html",
+      "bytes": 8365346,
+      "sha256": "0ad8d79c25ae181d970ae222833a41ff461208860d59fbcfcab5156f33e5a2d1"
+    },
+    {
+      "path": "history/README.md",
+      "bytes": 2541,
+      "sha256": "dae09edc3c2d4c2096186da657b8b3924aeb1e08e051e1c2bd2d057c263e4b13"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/coordinates.js",
+      "bytes": 175,
+      "sha256": "a926038ccabbb450161d25187ff4ca04c28f3920c6a51789c1209e30b21e381e"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/duke-disabled-animation.js",
+      "bytes": 2556,
+      "sha256": "76666c22f48d70698205892d4fe585843d1cae061eb93460cb802ee0337c1f21"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/grid.js",
+      "bytes": 212,
+      "sha256": "81211590ef2053ab0e96ed958a6b1a291e93c8a09ddcf57e7d1e72a8bf91e7e9"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/inventory.js",
+      "bytes": 264,
+      "sha256": "81bdc6a1e74149fa2d849559db0d4d6aea6d1205c6a5c197e05bfd378265e91e"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/legacy-room-renderer.js",
+      "bytes": 5388,
+      "sha256": "163291fea2d04b4f743f94e62ff3beaecfd57a1e75780d556de1dbe21bb42a82"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/manifest.json",
+      "bytes": 3967,
+      "sha256": "50ed381f702a72e66c7ec8b292399c4351ce32723926128e22bfffcf8d5d3948"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/monster-paths.js",
+      "bytes": 788,
+      "sha256": "34316c275a0f12cbd025413cf5d841aa30ac5815c8d1757cf9d8a21c26a6c77f"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/player-movement.js",
+      "bytes": 490,
+      "sha256": "d2173ec7f77dd9400f623247378c7b4e7d4bdf57ea823497ff078da9f944afc6"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/reachable.js",
+      "bytes": 295,
+      "sha256": "00637f2ea51d4562fcecbaa825412b5154d14a192f0cc1a40a75bac194135863"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/README.md",
+      "bytes": 1525,
+      "sha256": "1f49819703a8151b739e2a9c04098d58eafb89c357884df50e003dc0f9e951e9"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/trajectory-overlay.js",
+      "bytes": 1110,
+      "sha256": "19582cf93336454dc5bc407c6a236258b79e9df5700f1938684e1e0700bb6505"
+    },
+    {
+      "path": "history/retired-code/2026-11-04/turn-end.js",
+      "bytes": 1431,
+      "sha256": "0744f5823fc8713f5ed833cc62ffe644f0761c7f938f64afb0549c3f46602aef"
+    },
+    {
+      "path": "history/retired-code/weapon-trial-items.json",
+      "bytes": 3861,
+      "sha256": "88254af119390fef10294b8a470d2f442ff487dcbb534091eea849e916d077db"
+    },
+    {
+      "path": "history/sprite-tools/sprite-debug.html",
+      "bytes": 4605,
+      "sha256": "84c2079c7fbf962ccba80da86c966b78a68ec1896e42453862831ef8d87bacc3"
+    },
+    {
+      "path": "history/sprite-tools/walk-preview.html",
+      "bytes": 4579,
+      "sha256": "af003c4de7ed5667592ea4343aa248d802c91e1b0700493b5f7bffc465bc3d1f"
+    },
+    {
+      "path": "project-plan.json",
+      "bytes": 40764,
+      "sha256": "e68d80f4f3d15bd4017fb716095d8ab21dfe38e04a0c6389fd98efe7bdaa1d21"
+    },
+    {
+      "path": "src/combat/actions.js",
+      "bytes": 11465,
+      "sha256": "361c64ed7901d8abb1f6f361178d6234202665cf75e204387b8d15bfd04c8663"
+    },
+    {
+      "path": "src/combat/after-effects.js",
+      "bytes": 3539,
+      "sha256": "abd9b8edc46eb416abfa57ee99bc372cc4328f6937917e5943fb8b20422a72a0"
+    },
+    {
+      "path": "src/combat/boss-duke.js",
+      "bytes": 15398,
+      "sha256": "2c524cc5090c56f6fc28d0421fc60a3f8fea9771624a3eb4dc7fceb284710cce"
+    },
+    {
+      "path": "src/combat/boss-jumper.js",
+      "bytes": 5697,
+      "sha256": "f9b17962d18e1d4499ef10852dfc64a740754b9b1073006c0d07cd1f8c2e6db4"
+    },
+    {
+      "path": "src/combat/charge-path.js",
+      "bytes": 440,
+      "sha256": "8786be9cf3a2a857246b074ff877dd78f6f1645baecca35c7297c008743f8f54"
+    },
+    {
+      "path": "src/combat/danger-prediction.js",
+      "bytes": 12351,
+      "sha256": "1b8e22047d94a5613f82107f68258364eeb3e83e912a83bfc0f6bbc36db46b8a"
+    },
+    {
+      "path": "src/combat/monster-paths.js",
+      "bytes": 11060,
+      "sha256": "baf7ab84012425aa39867e4be4b849d97e5288d8943f1485d19d4f3306d34e9a"
+    },
+    {
+      "path": "src/combat/movement-events.js",
+      "bytes": 919,
+      "sha256": "3caf41336216810b7762976be2985ee241f1799bc8f6aecc7a43c3c2720340ab"
+    },
+    {
+      "path": "src/combat/player-health.js",
+      "bytes": 7176,
+      "sha256": "f5653b78ba76a60801c5700eb6a08120dff250f4e46e50af936203fe96b92970"
+    },
+    {
+      "path": "src/combat/player-movement.js",
+      "bytes": 858,
+      "sha256": "82536f27ca0995df439fa63c1d39e10e3c82963b38acfdfbabce7b84a28c0323"
+    },
+    {
+      "path": "src/combat/prediction-rules.js",
+      "bytes": 1266,
+      "sha256": "9618ded9333be956c381a6703fec2c36a4754c5d92875994840f10eb02d24616"
+    },
+    {
+      "path": "src/combat/projectiles.js",
+      "bytes": 3017,
+      "sha256": "bf8a76667e2f7dd02ac9cd17ca657541c445d7e3df4506e146320fe0e7d8d444"
+    },
+    {
+      "path": "src/combat/reachable.js",
+      "bytes": 2361,
+      "sha256": "8bafdd9f30d75bae86d8cabe5a1637f70bd31e14145e5a23a90cba47683a27fb"
+    },
+    {
+      "path": "src/combat/single-step-attack-variants.js",
+      "bytes": 10278,
+      "sha256": "a8e4c490174fe146983f6bee054e4263e411cf771f1e2484a60dddcdfbf006fd"
+    },
+    {
+      "path": "src/combat/single-step-bosses.js",
+      "bytes": 13060,
+      "sha256": "66f0afde30ff00932f29b16d22ec06ff7743f3446123319cbe2ee3ac65004d08"
+    },
+    {
+      "path": "src/combat/single-step-enemies.js",
+      "bytes": 11565,
+      "sha256": "7bc4f30ef3545e5f731ef08d24699810810cb12f3a4db09ba002e6386cd4121b"
+    },
+    {
+      "path": "src/combat/single-step-item-effects.js",
+      "bytes": 26233,
+      "sha256": "716a62ad897ad3f010553cb25304c476fb0ed21934584afa9d79c973dac237d5"
+    },
+    {
+      "path": "src/combat/single-step-mode.js",
+      "bytes": 39616,
+      "sha256": "1fdd58ecdf6d47d41581954dc4c35619f5c51786c0a2b7665ed35eb9ab092662"
+    },
+    {
+      "path": "src/combat/turn-end.js",
+      "bytes": 587,
+      "sha256": "8614d9aae429b28e15476c2b88e1685cd34866031526db8841d62d222d7caa27"
+    },
+    {
+      "path": "src/combat/turn-execution.js",
+      "bytes": 9612,
+      "sha256": "c757c7565a8447243fb119866e3b00b7b80262915ec2162b012342da53076f93"
+    },
+    {
+      "path": "src/combat/turn-start.js",
+      "bytes": 1264,
+      "sha256": "61816e8f5fe5620769bfe50a92345b69fcffaa45a62c9ab623a2fd43b54a428a"
+    },
+    {
+      "path": "src/combat/weapon-upgrades.js",
+      "bytes": 16915,
+      "sha256": "c6c2ea4f3a99c73f73d7999e6665c2b0c672f5184cddcf8e63f784fd25009963"
+    },
+    {
+      "path": "src/data/databases.js",
+      "bytes": 6319,
+      "sha256": "58ba43e2625bd1f4d01ce24baaf61e43b17b7b7bbeb7ea6c84300a4d9ac5784a"
+    },
+    {
+      "path": "src/game.html",
+      "bytes": 31664,
+      "sha256": "93f2b88e20330812e1b19817c29fc5eadff865bccb1251faae1f91018d0e7310"
+    },
+    {
+      "path": "src/input/debug.js",
+      "bytes": 574,
+      "sha256": "1fc42beede10181196b6b03a5bfa1663a4c0cc067284f5cb1478ffb88ba37dac"
+    },
+    {
+      "path": "src/input/keyboard.js",
+      "bytes": 9759,
+      "sha256": "fdaa6cd629d160ff342a1ad053a54f4be62f11f374ba59a0148d03ce7804e1f3"
+    },
+    {
+      "path": "src/input/menus.js",
+      "bytes": 1991,
+      "sha256": "edf5f39ba9347bb6da2f6550535919b927428356675f8707604be8abf0d7f232"
+    },
+    {
+      "path": "src/items/bombs-and-upgrades.js",
+      "bytes": 13457,
+      "sha256": "461474690ade6352f0aec140a34e0ad02275597f371507b583603bd0d8a25811"
+    },
+    {
+      "path": "src/items/drop-dispatch.js",
+      "bytes": 9169,
+      "sha256": "01fb7fcd56eb8a30b5bce21ead3427df3d88c5f1e12dc2ae0b9574811e374d26"
+    },
+    {
+      "path": "src/items/kill-drops.js",
+      "bytes": 5011,
+      "sha256": "179da8abb4ca1f626f728d3d1f3abd89700a4120065c966b77e172d0c657ec43"
+    },
+    {
+      "path": "src/items/pickups.js",
+      "bytes": 5687,
+      "sha256": "d307089e6b425dc648f237cb73f1026428764a72c02bec2caa2e673995e372d0"
+    },
+    {
+      "path": "src/items/resource-drops.js",
+      "bytes": 7595,
+      "sha256": "12d899bdce1ef830349ff988d960491c22adf387df080297d5c7fb5a40246c6e"
+    },
+    {
+      "path": "src/items/shop.js",
+      "bytes": 6576,
+      "sha256": "14bceb3cc7b285e7b6d5fea3aba9f376d4883e289fdb72a0616a87ebe9fcbd3d"
+    },
+    {
+      "path": "src/modules.cjs",
+      "bytes": 1504,
+      "sha256": "7781dcbe92d0f865662772a5743fa21df5939f1a7af9b894dc54cafd7c5e6f47"
+    },
+    {
+      "path": "src/playtest/bullet-time-art.js",
+      "bytes": 5395,
+      "sha256": "2c7926cfc1ea21fa9231f310f4347868146156d59902c4a4a91c2ceafac5449d"
+    },
+    {
+      "path": "src/playtest/bullet-time-presentation.js",
+      "bytes": 8618,
+      "sha256": "df82209f60a395a6b9921d8c17362259aab3c930939246980e73537495de47d1"
+    },
+    {
+      "path": "src/playtest/bullet-time-rooms.js",
+      "bytes": 10813,
+      "sha256": "ddfa1f04456d0e8f6e5f1a6d14341367ef81e2cf18dc51ce95dc0cb5bf020a47"
+    },
+    {
+      "path": "src/playtest/bullet-time.html",
+      "bytes": 3724,
+      "sha256": "7df7065b379b2b60b51ac3e0ccbb5241f02594f9ddba2354ec789daa9770d58d"
+    },
+    {
+      "path": "src/playtest/bullet-time.js",
+      "bytes": 17002,
+      "sha256": "ba513eb1f0405b3cd7a5d9169015f951489ae888788447be0c6eb9061121da19"
+    },
+    {
+      "path": "src/playtest/custom-arena-bosses.js",
+      "bytes": 14444,
+      "sha256": "47c0e489c6fcd7c080485a5bebb4028ea7a4b042ad915480724111708c0ad7eb"
+    },
+    {
+      "path": "src/playtest/custom-arena-enemies.js",
+      "bytes": 6200,
+      "sha256": "3bc7a594a55c853dc7f726889872991647c7fbf8a9cfaa3e60b3071f6964f103"
+    },
+    {
+      "path": "src/playtest/custom-arena-rules.js",
+      "bytes": 259,
+      "sha256": "b0082bb6e2d51fd5a6ed76554a25c17b311d7644fb04812fe07e736aee3e19df"
+    },
+    {
+      "path": "src/playtest/custom-arena.css",
+      "bytes": 1952,
+      "sha256": "9716cd48209e688dda48ce2c198226dc769e8df826fe83155c351743b0226a66"
+    },
+    {
+      "path": "src/playtest/custom-arena.js",
+      "bytes": 17638,
+      "sha256": "2cafd2d0bc25d6d9f5f54a7cf8a82626f749c0d2a028ba858d56b347fb6e6a73"
+    },
+    {
+      "path": "src/playtest/profile.js",
+      "bytes": 147,
+      "sha256": "f03209b13b386ba76ed7d27f0f6f29e311111d0fc415ad07f551858979663daa"
+    },
+    {
+      "path": "src/playtest/scenarios.js",
+      "bytes": 9285,
+      "sha256": "fc0b39fcf8fad17f53deeae0ba1e015555a5dcf5d78d915452196b5961446f8a"
+    },
+    {
+      "path": "src/presentation/combat-effects-hooks.js",
+      "bytes": 1443,
+      "sha256": "8b02aae43736ef71739ee192473e035da07cf8482d88c34e06143352c72ead1b"
+    },
+    {
+      "path": "src/presentation/combat-effects-state.js",
+      "bytes": 918,
+      "sha256": "6dca5f77173cb206dd5fb4fcf10fac0593645f5ebe5ad74432282ab61de42087"
+    },
+    {
+      "path": "src/presentation/danger-overlay.js",
+      "bytes": 1815,
+      "sha256": "0e1212cc83de7cebab09d81f9c906b6b0cb47c841c341e0dc34d9f91837af768"
+    },
+    {
+      "path": "src/presentation/legacy-effects.js",
+      "bytes": 6299,
+      "sha256": "db0f5c2d926c5a78882cac5dbb0c7d4a6dcab7b2c0d98f9c8406bc3f93f96e6d"
+    },
+    {
+      "path": "src/presentation/legacy-hud.js",
+      "bytes": 10124,
+      "sha256": "56f04649af95bf3d4c4f8ce327f42bb8365bef2bb39b612b5ea74f656ac34d38"
+    },
+    {
+      "path": "src/presentation/legacy-monster-renderer.js",
+      "bytes": 9863,
+      "sha256": "dd44bcf8a6da3bf6616ed28ce64f909459776c95aaad8c27cf8f2f98f3d76c0d"
+    },
+    {
+      "path": "src/presentation/legacy-room-renderer.js",
+      "bytes": 23349,
+      "sha256": "de602eb010f2c1a808b8bfc52ccd19f9c96eab68491b232120888ff54d423bfd"
+    },
+    {
+      "path": "src/presentation/minimap.js",
+      "bytes": 5071,
+      "sha256": "dcb6a3c01bec592a33bc6578b1e7e1eb36d3d678d8f9a4acee6c1dad6491d886"
+    },
+    {
+      "path": "src/presentation/monster-animation.js",
+      "bytes": 1297,
+      "sha256": "2ef4857a6e8e57f047a0b1b0d813fee054ab4d661fd6d59398068f9f29bfe8b8"
+    },
+    {
+      "path": "src/presentation/README.md",
+      "bytes": 1196,
+      "sha256": "8bb2eccf1b870dcc75cb041693a6eb76895cfc144dd807e05d93d7da4a07ad96"
+    },
+    {
+      "path": "src/presentation/resource-hud.js",
+      "bytes": 926,
+      "sha256": "1d5d5c80614b5ea4a29225c68a0df7108afa298b1122cc8affb32f652cacfaa2"
+    },
+    {
+      "path": "src/presentation/run-history.js",
+      "bytes": 5577,
+      "sha256": "2dd1fdbb449ee23dd6e67728aa7d7062ad7357b0e8cd5fc011e4991042c0e3c8"
+    },
+    {
+      "path": "src/presentation/scrap-star-game-runtime.js",
+      "bytes": 2354,
+      "sha256": "e90666d271d937d5f254056c95fc571ad8796235f512d19a66c3c5461f8339e1"
+    },
+    {
+      "path": "src/presentation/scrap-star.css",
+      "bytes": 15768,
+      "sha256": "2f8c511e4e47134e1bd05af479cbdef594e3d11a8263099a306359d1de0f72b3"
+    },
+    {
+      "path": "src/presentation/scrap-star.js",
+      "bytes": 13284,
+      "sha256": "b0b78d6c6a62587da5e7dd4b65ef69ae37a4f7f821e1aaf28e3d28e6b50e3738"
+    },
+    {
+      "path": "src/presentation/single-step-presentation.js",
+      "bytes": 22401,
+      "sha256": "9dc0df7699f7c9c4c953c189462318baf9f33da809f5150563383628d60fb65c"
+    },
+    {
+      "path": "src/presentation/trajectory-overlay.js",
+      "bytes": 764,
+      "sha256": "8a39d15e48b4cb726db1ab9eec1983802b1c1f63425049ebdb7b72c2c54c9805"
+    },
+    {
+      "path": "src/presentation/world-art.js",
+      "bytes": 6502,
+      "sha256": "424204edd19aca88e23eb98d932459154579a90b1fe097f3c3f7fe5dd1a003fa"
+    },
+    {
+      "path": "src/presentation/world-feedback.js",
+      "bytes": 3247,
+      "sha256": "4cef56b2b1d491a1aa56d8dd5779597bc597db0db700f9ea34192e4941734846"
+    },
+    {
+      "path": "src/runtime/boot.js",
+      "bytes": 2819,
+      "sha256": "946db2044555ce5f6452603e70f8e6ac193bb7d6a98e5d0e0291c045a6e26964"
+    },
+    {
+      "path": "src/runtime/environment.js",
+      "bytes": 8223,
+      "sha256": "e757cce75dfce1d99f832a4d51d07ed968691087f30c5174e2e2cdf93a7c1cbc"
+    },
+    {
+      "path": "src/runtime/game-loop.js",
+      "bytes": 5469,
+      "sha256": "c8f2ba8cb6bca5eb97dc9d4e663351efb0757353010a8923787e16353187a40d"
+    },
+    {
+      "path": "src/runtime/spawning.js",
+      "bytes": 9785,
+      "sha256": "fea006e022ec417770ff43c69807dc2d0978b5142b95218d8542650145d799b6"
+    },
+    {
+      "path": "src/runtime/start.js",
+      "bytes": 13,
+      "sha256": "53fbc3d2eeee9c5934692388eaa52771344245be881b2478be972cfe1806eb94"
+    },
+    {
+      "path": "src/state/action-history.js",
+      "bytes": 10944,
+      "sha256": "38f527ebef439e3b82a0dfbb83ba38118b2f632b3da491d5af7d44bd7868bbec"
+    },
+    {
+      "path": "src/state/checkpoint-simulation.js",
+      "bytes": 4554,
+      "sha256": "53ce8521f6cb2837dada56e228a6b2ed95f48acc36a6053b57f5a6ab2649d0f4"
+    },
+    {
+      "path": "src/state/inventory.js",
+      "bytes": 1036,
+      "sha256": "158711d53e73a2f11d05b2742d61ea885965e1b07c79dd06275fafe3c47acc7e"
+    },
+    {
+      "path": "src/state/runtime.js",
+      "bytes": 2069,
+      "sha256": "cd075cb844983d248623e277bdad9bbf70695ec49ee9c87aad0d965f654c10d5"
+    },
+    {
+      "path": "src/state/snapshots.js",
+      "bytes": 17572,
+      "sha256": "2515a84a24bbce40c83fff038d88998b270703bee34dde0ebea786c4d5e99c7b"
+    },
+    {
+      "path": "src/world/coordinates.js",
+      "bytes": 1668,
+      "sha256": "1f1919cef7401b8cc8d8c1619f6d1634554d24841b05f2f0b71ed54fc99eee24"
+    },
+    {
+      "path": "src/world/grid.js",
+      "bytes": 2416,
+      "sha256": "896b6d542297a6188d052dd2485c7212b769c971a5d3d5f9e14ebb0298ec14f1"
+    },
+    {
+      "path": "src/world/rooms.js",
+      "bytes": 19671,
+      "sha256": "892fc416a43d0c332697d9d01f00739e105cedbcb0b9980562d63596d53a8a01"
+    },
+    {
+      "path": "tests/.gitignore",
+      "bytes": 12,
+      "sha256": "61ecd80c1c585de0ca18605e6ecdfde2ad603356bbbda856d87653c83f0a36e7"
+    },
+    {
+      "path": "tests/action-history.test.cjs",
+      "bytes": 8311,
+      "sha256": "8bb522128bcfee3c38104d533717bdaf4ddbf806e5007ee42d1b2b35eb8a115c"
+    },
+    {
+      "path": "tests/attack-conditions.browser.cjs",
+      "bytes": 3620,
+      "sha256": "5bef5172f3877351db0f5d3395d1978d23e56b8e4c22a50eee58333de4058fb7"
+    },
+    {
+      "path": "tests/boss-actions.browser.cjs",
+      "bytes": 9642,
+      "sha256": "4d60178a2d04ea3244a544267de60e3054194a05103b9091b8832b7dc1b681c5"
+    },
+    {
+      "path": "tests/bullet-time.browser.cjs",
+      "bytes": 20695,
+      "sha256": "f3087fffd706385b251c11d7eae7e68ac26c1528f01fd0ff7eace98dc698250b"
+    },
+    {
+      "path": "tests/combat-effects-state.test.cjs",
+      "bytes": 1390,
+      "sha256": "5ca740d982d910d51bd2fb345d7ff71681815447387733b17909cccbc267d7e1"
+    },
+    {
+      "path": "tests/custom-arena.browser.cjs",
+      "bytes": 52753,
+      "sha256": "aae89125d570415e45ac506d0530ee751b71522508725235fe5e187836806ce1"
+    },
+    {
+      "path": "tests/danger-forecast.test.js",
+      "bytes": 8390,
+      "sha256": "d6ef853e7e5c2601edd5be72e95be48dc9a56d97660ab9f7d9f997fd53949aa9"
+    },
+    {
+      "path": "tests/inline-resources.test.cjs",
+      "bytes": 1214,
+      "sha256": "fc8286890422e367667d058058040801d87c006727704242a24c5f1fbb7a716f"
+    },
+    {
+      "path": "tests/item-fixes.browser.cjs",
+      "bytes": 6491,
+      "sha256": "6763396d5aaba4345dabb585e3b23d36592ecde60c97e7859ca88f073972adc5"
+    },
+    {
+      "path": "tests/map-editor.test.cjs",
+      "bytes": 4500,
+      "sha256": "45cd5a88ce882928cdb1b5ae4e3b85542f533a275070a4c98342f178146be4bf"
+    },
+    {
+      "path": "tests/playtest-scenes.test.cjs",
+      "bytes": 3203,
+      "sha256": "ea4778c3c926043d49b524b2c73464d1ab23c9ca8224974d63f53d01e27f5db0"
+    },
+    {
+      "path": "tests/prediction-guard.test.cjs",
+      "bytes": 1363,
+      "sha256": "10c8214126591d472e3f6b36264085d5f2c081c0dbbc7190a7dabe9f7b210614"
+    },
+    {
+      "path": "tests/rewind-hud-regression.test.cjs",
+      "bytes": 6897,
+      "sha256": "b53ea4b8e50a99c3daa084f20d1b5220ef65c728574db6e569b33a521a17d163"
+    },
+    {
+      "path": "tests/scrap-star-art.test.cjs",
+      "bytes": 6831,
+      "sha256": "78ecabdb6803c77fdb5bc3a5ddcfa90400bd1c1a5c74090ce7aa334d5ffd1267"
+    },
+    {
+      "path": "tests/single-step-formal.browser.cjs",
+      "bytes": 44870,
+      "sha256": "aad778c928b09be6332a50204bc95ad295e038e19bc4045b8d33fcca6ea58f5a"
+    },
+    {
+      "path": "tests/snapshot-codec.test.cjs",
+      "bytes": 3170,
+      "sha256": "71b57c0d0b53ae116f613096329e56b12a22cebe72be9a45d0eaed37b339d161"
+    },
+    {
+      "path": "tests/STATE-COVERAGE.md",
+      "bytes": 2846,
+      "sha256": "94cf03f9f63b1599655ea7c80f0270efdb3b4625e8dd181969f00395a88d6365"
+    },
+    {
+      "path": "tests/state-prediction-regression.test.cjs",
+      "bytes": 7617,
+      "sha256": "2962f56e6846e151a4a0769cf4b56a1c8f2c55878a639dd77d9a5ed2d92da7fc"
+    },
+    {
+      "path": "tests/verify.cjs",
+      "bytes": 1972,
+      "sha256": "55c9be48f825c81556c5db659a83c8491fa519121e6f30da2ebab3559651c565"
+    },
+    {
+      "path": "tests/weapon-growth.browser.cjs",
+      "bytes": 4432,
+      "sha256": "be69ff47d9f9bca56e1eb48e56aa8ecf5f20b067484c4de239cd2e45ec915303"
+    },
+    {
+      "path": "tests/world-ui.browser.cjs",
+      "bytes": 15154,
+      "sha256": "d4091ce448dc2f7c0e23df0f182e0a2e8072145a0dff70c085f240c36b251577"
+    },
+    {
+      "path": "tools/assemble-game.cjs",
+      "bytes": 3751,
+      "sha256": "8e520c7851d77accc496db5112b3c159da34797d462ed411ea69a12a2388bb54"
+    },
+    {
+      "path": "tools/build-scrap-assets.cjs",
+      "bytes": 7297,
+      "sha256": "3c0cbcd62cb7778b3128a09776557af9eeb7e712572fe0e51176ac890dfd90d9"
+    },
+    {
+      "path": "tools/build-single-step-art.cjs",
+      "bytes": 3153,
+      "sha256": "d6c38462b479fe178eeed4695545629318f9cd136d5d1916700fd6d3d7361de7"
+    },
+    {
+      "path": "tools/build.cjs",
+      "bytes": 2537,
+      "sha256": "3c76e7db45a98ad0d2406c85e9ab56841a0ed92d823f587fc255b01a64921451"
+    },
+    {
+      "path": "tools/inline-resources.cjs",
+      "bytes": 4921,
+      "sha256": "8a5b5be29a4d4e8019f5c19a130f84ae7049a7879f055c91a40a52a9a2314742"
+    },
+    {
+      "path": "tools/package-lock.json",
+      "bytes": 29973,
+      "sha256": "5834b821835219c3015a482646cbb86de3c4a5455d71cc28b09649406c615655"
+    },
+    {
+      "path": "tools/package.json",
+      "bytes": 242,
+      "sha256": "e5930673650989a347b281a9d5320e96b6e70ce8dd3339f0b12f32dc5b4a9669"
+    },
+    {
+      "path": "tools/runtime-deps.cjs",
+      "bytes": 615,
+      "sha256": "e948c362031b83f1baf7fe11a9c86868258f4fb0dcc0e013f5c1d4e0cc2fb3ef"
+    },
+    {
+      "path": "turnbased-shoot-demo-pack.html",
+      "bytes": 11314183,
+      "sha256": "3a0232babd7ca244f623b12944fa809c54c7977e2ce3507bc4476eb5e270503c"
+    },
+    {
+      "path": "turnbased-shoot-map-viewer.html",
+      "bytes": 81541,
+      "sha256": "21aab7051dc0082272319c1e30efdc6ba6acc0ee848a9d851cae1b6e92f7699d"
+    }
+  ]
+}

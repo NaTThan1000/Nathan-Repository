@@ -95,7 +95,7 @@ function registerArenaBossEncounters() {
 function openArenaBossEncounter(id) {
   arenaBossEncounter=arenaBossPresets[id] || null;
   arenaControl('boss').value=id;
-  stepAttackVariantsEnabled=Boolean(arenaBossEncounter) || arenaControl('rules').value==='interrupt';
+  stepAttackVariantsEnabled=Boolean(arenaBossEncounter) || ['interrupt','realtime'].includes(arenaControl('rules').value);
   updateStepCombatHelp(stepAttackVariantsEnabled);
   arenaLoad(!arenaBossEncounter);
 }

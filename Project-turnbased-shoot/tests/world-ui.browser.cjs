@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 const {pathToFileURL}=require('url');
-(async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{const page=await browser.newPage({viewport:{width:1280,height:1000},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);await page.waitForFunction(()=>Object.keys(MONSTER_DB).length>=14&&currentFloor?.layout);
+(async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{const page=await browser.newPage({viewport:{width:1280,height:1000},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=interrupt');await page.waitForFunction(()=>Object.keys(MONSTER_DB).length>=14&&currentFloor?.layout);
 const intro=await page.locator('#start-menu-modal').innerText();
 const attackHelp=await page.evaluate(()=>STEP_ATTACK_REWARDS_ENABLED)
  ? ['可打断这次攻击','两次额外行动'] : ['射击命中无法打断','躲开怪物红招不触发子弹时间'];

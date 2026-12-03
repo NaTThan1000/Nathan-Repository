@@ -1,0 +1,29 @@
+{
+  "stages": [
+    {"order":["normal","normal","treasure","normal","shop","normal","normal","boss"],"boss":"boss_jumper_i","shopMultiplier":2.4,
+     "rosters":[["fixed","fixed"],["fighter","fighter","fighter","fighter"],["fixed","fighter","fixed","fighter"],["fixed","fighter","fixed","fighter","fighter"],["fixed","fighter","fixed","fighter","fixed","fighter"]]},
+    {"order":["normal","treasure","normal","shop","normal","treasure","normal","normal","boss"],"boss":"duke_fly","shopMultiplier":4,
+     "rosters":[["mobile","mobile","mobile","mobile"],["fixed","mobile","fixed","mobile","fixed","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","mobile"]]},
+    {"order":["normal","normal","shop","normal","treasure","normal","normal","boss"],"boss":"boss_jumper_iii","shopMultiplier":6,
+     "rosters":[["big","big"],["fixed","mobile","fixed","mobile","fixed","mobile"],["big","fixed","fixed","big","fixed"],["fighter","mobile","fighter","mobile","fighter","mobile","fighter","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","fighter","mobile","fighter"]]}
+  ],
+  "spawnWarningSeconds":0.6,
+  "spawnStaggerSeconds":0.2,
+  "waveGapSeconds":1,
+  "stairsDelaySeconds":2,
+  "coinLimit":999,
+  "coins":{
+    "normal":{"chance":0.6,"min":1,"max":4},
+    "heavy":{"chance":0.75,"min":2,"max":7},
+    "small":{"chance":0.45,"min":1,"max":2},
+    "crate":{"chance":0.8,"min":1,"max":5},
+    "boss":{"chance":1,"min":18,"max":30}
+  },
+  "templates":[
+    {"id":"compact","name":"紧凑场地","tiles":["XXXXXXXXXXXXX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XXXXXXXXXXXXX"]},
+    {"id":"wide","name":"宽阔场地","tiles":[".............",".............","...P.....P...",".............","...P.....P...",".............","............."]},
+    {"id":"cover","name":"中央掩体","tiles":["X...........X",".............","....#...#....",".............","....#...#....",".............","X...........X"]},
+    {"id":"offset","name":"不对称场地","tiles":["XXX..........","XXX..........",".......#.....",".............","....#........","..........XXX","..........XXX"]},
+    {"id":"lane","name":"宽走廊","tiles":["XXXXXXXXXXXXX","X...........X","X...P...P...X","X...........X","X...P...P...X","X...........X","XXXXXXXXXXXXX"]}
+  ]
+}

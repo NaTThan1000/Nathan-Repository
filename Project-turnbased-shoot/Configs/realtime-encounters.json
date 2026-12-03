@@ -1,0 +1,23 @@
+{
+  "hp": {"fixed":18,"fighter":24,"mobile":18,"big":20,"small":6},
+  "summonLimit": 2,
+  "rooms": {
+    "f1_r3":[["fixed",3,3]],
+    "f1_r4":[["fighter",6,1]],
+    "f1_r1":[["fixed",3,1],["fighter",9,5]],
+    "f1_r6":[["fighter",6,1]],
+    "f1_r8":[["fixed",3,1],["fighter",9,5]],
+    "f2_r8":[["mobile",6,5]],
+    "f2_r6":[["fixed",3,1],["mobile",9,5]],
+    "f2_r2":[["fighter",3,1],["mobile",9,5]],
+    "f2_r0":[["fighter",3,1],["mobile",9,5]],
+    "f2_r1":[["fighter",3,5],["mobile",9,1],["mobile",10,5]],
+    "f3_r10":[["big",3,3]],
+    "f3_r5":[["fixed",3,1],["mobile",9,5]],
+    "f3_r9":[["fighter",3,1],["mobile",9,5]],
+    "f3_r8":[["big",3,1],["fixed",9,5]],
+    "f3_r11":[["fighter",3,5],["mobile",9,1],["mobile",10,5]],
+    "f3_r0":[["big",3,1],["mobile",9,5]],
+    "f3_r4":[["fighter",3,1],["fighter",9,5],["fixed",10,2]]
+  }
+}

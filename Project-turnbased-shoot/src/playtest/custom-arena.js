@@ -15,7 +15,9 @@ arenaPanel.innerHTML = `
     <label>玩法<select id="arena-rules" disabled>
       <option value="classic">红格闪避版</option>
       <option value="interrupt" selected>黄格打断红格闪避版</option>
+      <option value="realtime">即时走格版</option>
     </select></label>
+    <label>新版枪械<select id="arena-gun"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option></select></label>
     <label>类别<select id="arena-kind" disabled>
       <option value="dummy">无限生命木桩</option><option value="item">道具</option><option value="terrain">地形／障碍</option>
       <option value="monster">怪物</option><option value="resource">补给</option><option value="start">玩家起点</option>
@@ -222,6 +224,7 @@ function arenaLoad(editing, advance) {
   inCombat = monsters.some(m => !m.arenaDummy);
   resetItemRoomEffects();
   singleStepReset();
+  if(RT.enabled){RT.clock=0;RT.moveReady=RT.reload=RT.recharge=RT.charge=0;RT.ammo=RT_CONFIG.magazine;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
   updateUI();
   updateActionBar();
   arenaResetDamage();
@@ -305,6 +308,7 @@ for (const key of Object.keys(arenaSetupLabels)) {
   });
 }
 arenaControl('rules').addEventListener('change', selectArenaAttackRules);
+arenaControl('gun').addEventListener('change',event=>{RT.gun=event.target.value;arenaLoad(arena.editing);});
 arenaControl('kind').addEventListener('change', arenaOptions);
 arenaControl('entry').addEventListener('change', arenaDescribe);
 arenaControl('start').addEventListener('click', () => arenaLoad(false));
@@ -327,6 +331,7 @@ function arenaBoardClick(event, remove) {
 canvas.addEventListener('click', event => arenaBoardClick(event, false));
 canvas.addEventListener('contextmenu', event => arenaBoardClick(event, true));
 window.addEventListener('keydown', event => {
+  if(RT.enabled&&!arena.editing)return;
   if (stepSettings.open || stepHistoryDialog.open || document.getElementById('help-modal').classList.contains('open')) return;
   if (event.target.closest?.('input,select,textarea')) return;
   const gameplayKey = /^(Key[WASDERM]|Arrow(Up|Down|Left|Right))$/.test(event.code);

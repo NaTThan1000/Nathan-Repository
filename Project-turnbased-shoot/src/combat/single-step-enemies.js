@@ -106,7 +106,7 @@ function singleStepEnsurePursuit(turn){
  const candidates=active.filter(m=>{
   const saved=SINGLE_STEP.plans.get(m.id);
   const canTakeOver=saved?.type==='wander'||(saved?.type==='chase'&&!saved.path?.length);
-  return stepEnemyDefinition(m)?.chase>0&&canTakeOver&&!m.arenaDelayedMove&&
+  return stepEnemyDefinition(m)?.chase>0&&canTakeOver&&!saved._rtFear&&!m.arenaDelayedMove&&
    preview(m,saved).type===saved.type;
  });
  while(candidates.length){
