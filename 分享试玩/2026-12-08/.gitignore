@@ -1,0 +1,5 @@
+# 部署仓库独立保存Git历史；临时检查与历史上传包保留本地。
+website/
+线上检查/
+site-deploy*.tar.gz
+游戏试玩站-上传包.zip

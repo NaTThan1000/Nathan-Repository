@@ -174,6 +174,7 @@ function updateTextOverlay() {
   let exclaimIdx = 0;
   const existingExclaims = overlay.querySelectorAll('.txt-exclaim');
   for (const m of monsters) {
+    if (typeof RT!=='undefined'&&RT.enabled) continue;
     if (m.hp <= 0 || m.jumperVanished || m.id!==currentThreatId()||scrapCoveredMonster(m)) continue;
     const sz = m.size || 1;
     const centerPx = sz > 1 ? m.px + CELL * (sz - 1) / 2 : m.px;

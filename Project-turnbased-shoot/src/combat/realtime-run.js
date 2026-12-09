@@ -7,6 +7,7 @@ function rtRunRandom(min,max){return min+Math.floor(Math.random()*(max-min+1));}
 TILE.BOUNDARY=6;TILE_WALKABLE[6]=false;TILE_BLOCKS_BULLET[6]=true;
 function rtRunGrid(template){return Array.from({length:COLS},(_,c)=>Array.from({length:ROWS},(_,r)=>template.tiles[r][c]==='X'?TILE.BOUNDARY:TILE_CHAR[template.tiles[r][c]]??TILE.FLOOR));}
 function rtRunBuild(){
+ RT_RUN.statRooms=0;
  const floors={};let index=0;
  for(const [stageIndex,stage]of RT_RUN_CONFIG.stages.entries()){
   let encounter=0;
@@ -107,7 +108,7 @@ function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
  const cfg=MONSTER_DB[id],size=cfg?.size||1,cells=[];
  for(let col=0;col<=COLS-size;col++)for(let row=0;row<=ROWS-size;row++){
   const footprint=Array.from({length:size*size},(_,i)=>({col:col+i%size,row:row+Math.floor(i/size)}));
-  if(!rtCellAvailable(col,row,{size,ignoreEntry}))continue;
+  if(!rtCellAvailable(col,row,{size,ignoreEntry,allowResources:true}))continue;
   if(footprint.some(p=>currentRoomGrid[p.col][p.row]===TILE.BOUNDARY||currentRoomGrid[p.col][p.row]===TILE.SPIKE||
    !TILE_WALKABLE[currentRoomGrid[p.col][p.row]]||Math.abs(p.col-player.col)+Math.abs(p.row-player.row)<=4||
    monsters.some(m=>m.hp>0&&isInMonsterFootprint(m,p.col,p.row))||reserved.some(x=>x.col===p.col&&x.row===p.row)))continue;
@@ -127,7 +128,7 @@ function rtRunMonsterCoin(m){return rtRunCoinAmount(m.aiType?.startsWith('boss_'
 function rtRunSpawn(entry){
  const cfg=MONSTER_DB[entry.id];
  // 安全距离只用于第一次选点。预告后玩家靠近不构成占格冲突，不能因此取消或延期。
- const valid=entry.cell&&rtCellAvailable(entry.cell.col,entry.cell.row,{size:cfg.size||1,ignoreEntry:entry});
+ const valid=entry.cell&&rtCellAvailable(entry.cell.col,entry.cell.row,{size:cfg.size||1,ignoreEntry:entry,allowResources:true});
  if(!valid){entry.cell=rtRunChooseSpawn(entry.id,[],entry);entry.start=RT.world;entry.due=RT.world+RT_RUN_CONFIG.spawnWarningSeconds;return false;}
  // 预告格已完成实体占格校验；不要让公共生成器再按首次进房的距离规则拒绝它。
  const tags=cfg.movementTags||(cfg.aiType==='boss_duke'?['飞行']:['地面']),before=new Set(monsters.map(m=>m.id));
@@ -164,11 +165,17 @@ function rtRunBankCoins(){
  }
  resourcesOnGround=resourcesOnGround.filter(r=>!r._rtBanked);rtRunRoom()._groundResources=resourcesOnGround;
 }
+function rtRunStatDrop(){
+ const weights=RT_RUN_CONFIG.statDrops.weights,entries=Object.entries(weights).filter(([id,w])=>w>0&&ITEMS_DB[id]&&isEligibleItemDrop(id)&&!(RT.gun==='pistol'&&['single_step_fire_rate','realtime_magazine'].includes(id)));
+ if(!entries.length)return null;let roll=Math.random()*entries.reduce((n,[,w])=>n+w,0);const id=(entries.find(([,w])=>(roll-=w)<0)||entries.at(-1))[0];
+ spawnItemOnGrid(player.col,player.row,id);const state=rtRunState();if(state)state.statReward=id;return id;
+}
 function rtRunClear(){
  const room=rtRunRoom(),state=room?._rtRun;if(!state||state.cleared||stepSplitting)return;
  state.cleared=true;state.stairsAt=RT.clock+RT_RUN_CONFIG.stairsDelaySeconds;inCombat=false;rtEndFreeze();stepClearedRooms.add(room);
  turnState.phase='player_select';rollRoomClearDrop();
  if(room.type==='boss')spawnBossRoomItem();
+ if(room.type==='normal'){RT_RUN.statRooms=(RT_RUN.statRooms||0)+1;if(RT_RUN.statRooms%RT_RUN_CONFIG.statDrops.everyNormalRooms===0)rtRunStatDrop();}
  arenaRoomCleared();updateUI();updateFloorUI();SFX.door();
 }
 const rtRunCombat=updateRoomCombatState;
@@ -213,19 +220,19 @@ stepBossPlace=function(m,to,stomp){
 const rtRunResourceRoll=rollResourceDrop;
 rollResourceDrop=function(table){const drops=rtRunResourceRoll(table);if(!RT.enabled)return drops;return drops.filter(id=>!['bomb','key'].includes(RESOURCE_DB[id]?.type)&&(!rtRunActive()||table==='resource_drop_shop_stock'||RESOURCE_DB[id]?.type!=='coin'));};
 const rtRunResourceSpawn=spawnResourceOnGrid;
-function rtCellAvailable(col,row,{size=1,ignoreEntry=null,ignoreMonster=null}={}){
+function rtCellAvailable(col,row,{size=1,ignoreEntry=null,ignoreMonster=null,allowResources=false}={}){
  for(let dc=0;dc<size;dc++)for(let dr=0;dr<size;dr++){
   const c=col+dc,r=row+dr;if(currentRoomGrid?.[c]?.[r]!==TILE.FLOOR||player.col===c&&player.row===r)return false;
   if(RT_RUN.placementReserve?.has(c+','+r)||RT.enemyMotions.some(x=>x.m.hp>0&&singleStepFootprint(x.m,x.to.col,x.to.row).some(p=>p.col===c&&p.row===r)))return false;
-  if(itemsOnGround.some(o=>o.col===c&&o.row===r)||resourcesOnGround.some(o=>o.col===c&&o.row===r)||monsters.some(o=>o!==ignoreMonster&&o.hp>0&&isInMonsterFootprint(o,c,r)))return false;
+  if(itemsOnGround.some(o=>o.col===c&&o.row===r)||!allowResources&&resourcesOnGround.some(o=>o.col===c&&o.row===r)||monsters.some(o=>o!==ignoreMonster&&o.hp>0&&isInMonsterFootprint(o,c,r)))return false;
   if((rtRunState()?.pending||[]).some(e=>e!==ignoreEntry&&e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(p=>p.col===c&&p.row===r)))return false;
  }return true;
 }
 function rtFindSpawnCell(col,row,options){const choices=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,options))choices.push({col:c,row:r});choices.sort((a,b)=>Math.abs(a.col-col)+Math.abs(a.row-row)-Math.abs(b.col-col)-Math.abs(b.row-row));return choices[0]||null;}
-// 掉落避让已经落位的怪物，不把金币和道具变成可阻挡敌人的掩体。
+// 怪物可踩在金币／补给上；道具仍避让，资源不再被移动中的怪物挤走。
 function rtRehomeGroundObjects(m){
  if(!RT.enabled||m.jumperVanished)return;
- for(const [kind,list]of [['item',itemsOnGround],['resource',resourcesOnGround]])for(const object of [...list]){
+ for(const [kind,list]of [['item',itemsOnGround]])for(const object of [...list]){
   if(!isInMonsterFootprint(m,object.col,object.row))continue;
   const cell=rtFindSpawnCell(object.col,object.row);
   if(cell){const p=gridToPixel(cell.col,cell.row);Object.assign(object,cell,{px:p.x,py:p.y});}
@@ -247,7 +254,7 @@ spawnItemOnGrid=function(col,row,id){
 function rtFlushDeferred(){
  if(!RT.enabled)return;
  for(const drop of [...RT_RUN.deferred]){
-  const cell=rtFindSpawnCell(drop.col,drop.row,{size:drop.entity?.size||1});if(!cell)continue;
+  const cell=rtFindSpawnCell(drop.col,drop.row,{size:drop.entity?.size||1,allowResources:drop.kind==='monster'});if(!cell)continue;
   RT_RUN.deferred.splice(RT_RUN.deferred.indexOf(drop),1);
   if(drop.kind==='monster'){Object.assign(drop.entity,cell);rtAlignMonster(drop.entity);monsters.push(drop.entity);}
   else if(drop.kind==='item')rtRunItemSpawn(cell.col,cell.row,drop.cfgId);
@@ -257,7 +264,7 @@ function rtFlushDeferred(){
 const rtSafeChildSpawn=stepSpawnChild;
 stepSpawnChild=function(parent,col,row){
  if(!RT.enabled)return rtSafeChildSpawn(parent,col,row);
- const cell=rtFindSpawnCell(col,row),child=rtSafeChildSpawn(parent,cell?.col??col,cell?.row??row);rtAlignMonster(child);
+ const cell=rtFindSpawnCell(col,row,{allowResources:true}),child=rtSafeChildSpawn(parent,cell?.col??col,cell?.row??row);rtAlignMonster(child);
  if(!cell){monsters.splice(monsters.indexOf(child),1);RT_RUN.deferred.push({kind:'monster',entity:child,col,row});}
  return child;
 };
@@ -265,9 +272,9 @@ const rtSafeMonsterSpawn=spawnMonsterAtRandomPos;
 spawnMonsterAtRandomPos=function(id,tags,anchor,exact){
  if(!RT.enabled)return rtSafeMonsterSpawn(id,tags,anchor,exact);
  const mapped=stepEnemyAlias(id),size=MONSTER_DB[mapped]?.size||1;
- if(exact&&!rtCellAvailable(exact.col,exact.row,{size}))return false;
+ if(exact&&!rtCellAvailable(exact.col,exact.row,{size,allowResources:true}))return false;
  if(exact)return rtSafeMonsterSpawn(id,tags,anchor,exact);
- const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,{size})&&Math.abs(c-player.col)+Math.abs(r-player.row)>4&&(!anchor||Math.abs(c-anchor.col)+Math.abs(r-anchor.row)===1))cells.push({col:c,row:r});
+ const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,{size,allowResources:true})&&Math.abs(c-player.col)+Math.abs(r-player.row)>4&&(!anchor||Math.abs(c-anchor.col)+Math.abs(r-anchor.row)===1))cells.push({col:c,row:r});
  return cells.length?rtSafeMonsterSpawn(id,tags,null,cells[rtRunRandom(0,cells.length-1)]):false;
 };
 const rtShopRoll=rollShopSlots;

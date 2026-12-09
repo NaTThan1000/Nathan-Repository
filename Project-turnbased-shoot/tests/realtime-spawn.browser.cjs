@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);
+ page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=realtime');
  await page.waitForFunction(()=>rtRunState()&&MONSTER_DB.step_fixed);await page.clock.install({time:new Date(0)});await page.clock.pauseAt(new Date(60000));await page.click('#btn-start-game');
  const report=await page.evaluate(()=>{
   const check=(v,m)=>{if(!v)throw Error(m);};

@@ -6,7 +6,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
  try{
   const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href);
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href+'?rules=realtime');
   await page.waitForFunction(()=>!document.querySelector('#arena-start').disabled);
   await page.selectOption('#arena-rules','realtime');
   await page.clock.install({time:new Date(0)});await page.clock.pauseAt(new Date(60000));
@@ -99,17 +99,12 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    fakePad.axes[0]=0;rtPollGamepad();fakePad.axes[0]=1;rtPollGamepad();check(RT.motion,'摇杆回中后可再次移动');
    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:oldPads});
    scene('monster');const m=monsters[0];m.hp=m.maxHp=100;
-   RT.world=.75;RT.nextBeat=1;
-   const yellow={type:'shot',attackColor:'yellow',cells:[{col:2,row:3}],dir:{dx:-1,dy:0},origin:{col:8,row:3}};
-   // 使用目标格打断规则，避免把这个调度测试耦合到固定射手的最近一格条件。
-   const previous=stepInterruptCells;stepInterruptCells=()=>[{col:2,row:3}];
-   SINGLE_STEP.plans.set(m.id,yellow);RT.plans.set(m.id,{plan:yellow,start:0,due:1,early:false});
-   stepTestHooks.onDirectWeaponHit(m,performance.now());stepInterruptCells=previous;
-   check(RT.plans.get(m.id).until===2,'打断为剩余预告0.25秒加恢复1秒');
-   rtSyncPlans();check(RT.plans.get(m.id).until===2,'同步不丢失打断计时');
-   stepTestHooks.onDirectWeaponHit(m,performance.now());check(RT.plans.get(m.id).until===2,'重复命中不延长');
-   rtPlayerTick(.25);check(RT.plans.get(m.id).until===2,'原出手节点不执行被打断攻击');
-   rtPlayerTick(1);check(!RT.plans.get(m.id).until,'原第2秒恢复并选择新行动');
+   RT.world=.5;RT.nextBeat=1;
+   const yellow={type:'shot',attackColor:'yellow',breakCapacity:4,cells:[{col:2,row:3}],dir:{dx:-1,dy:0},origin:{col:8,row:3}};
+   SINGLE_STEP.plans.set(m.id,yellow);RT.plans.set(m.id,rtPlanState(yellow,0,m));damageMonster(m,4);
+   check(RT.plans.get(m.id).until===2.5&&m.hp===100,'破条不扣生命，硬直首测2秒');rtSyncPlans();check(RT.plans.get(m.id).until===2.5,'同步不丢失硬直计时');
+   damageMonster(m,2);check(RT.plans.get(m.id).until===2.5&&m.hp===97,'破绽期间1.5倍伤害，不延长硬直');
+   rtPlayerTick(.5);check(RT.plans.get(m.id).until===2.5,'原出手节点不执行被打断攻击');rtPlayerTick(1.5);check(!RT.plans.get(m.id).until,'硬直结束恢复行动');
    scene('monster');const enemy=monsters[0],red={type:'shot',attackColor:'red',cells:[{col:2,row:3}],dir:{dx:-1,dy:0}};
    SINGLE_STEP.plans.set(enemy.id,red);RT.plans.set(enemy.id,{plan:red,start:0,due:2,early:false});
    let calls=0;const apply=singleStepApplyPlan;singleStepApplyPlan=(m,p)=>{calls++;return apply(m,p);};
@@ -124,13 +119,13 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    Object.assign(player,{col:2,row:4});rtDodge({col:2,row:3});RT.freeze=1;
    const second={type:'shot',attackColor:'red',cells:[{col:2,row:4}],dir:{dx:-1,dy:0}};
    SINGLE_STEP.plans.set(a.id,second);RT.plans.set(a.id,{plan:second,start:0,due:2,early:false});
-   Object.assign(player,{col:2,row:5});rtDodge({col:2,row:4});check(RT.freeze===2,'冻结中再次闪避立即出招并刷新为2秒');
+   Object.assign(player,{col:2,row:5});rtDodge({col:2,row:4});check(RT.freeze===1&&!RT.plans.get(a.id).early,'冻结中移动不触发其他怪提前出招，也不刷新子弹时间');
    RT.freeze=1;damagePlayer(1);check(RT.freeze===0,'受伤中断子弹时间');
    scene('monster');const alertEnemy=monsters[0];
    spawnMonsterAtRandomPos('step_fixed',['地面'],null,{col:10,row:1});rtSyncPlans();const unrelated=monsters.find(o=>o!==alertEnemy),unrelatedDue=RT.plans.get(unrelated.id).due;
    RT.world=RT.clock=.8;RT.moveReady=0;Object.assign(player,{col:4,row:3,...(()=>{const p=gridToPixel(4,3);return {px:p.x,py:p.y};})()});
    check(rtMove('right'),'移动进入射程');rtPlayerTick(.026);
-   const warning=RT.plans.get(alertEnemy.id);check(singleStepIsAttackPlan(warning.plan)&&near(warning.due-warning.start,1),'进入射程立即准备攻击且有完整1秒前摇');
+   const warning=RT.plans.get(alertEnemy.id);check(singleStepIsAttackPlan(warning.plan)&&near(warning.due-warning.start,rtPlanDuration(warning.plan)),'进入射程立即准备攻击且按招式颜色与范围计完整前摇');
    check(warning.start>.8&&near(RT.plans.get(unrelated.id).due,unrelatedDue),'只重计这只怪的时间轴');
    let attacks=0;const beforeApply=singleStepApplyPlan;
    singleStepApplyPlan=(monster,plan)=>{if(monster===alertEnemy)attacks++;return beforeApply(monster,plan);};
@@ -146,13 +141,13 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   assert.deepEqual(errors,[]);
   await page.close();
   const main=await browser.newPage({viewport:{width:600,height:1000}});main.on('pageerror',e=>errors.push(e.message));
-  await main.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);
+  await main.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=realtime');
   await main.waitForFunction(()=>currentFloor&&MONSTER_DB.step_fixed);
   assert.equal(await main.locator('#rt-mode').inputValue(),'realtime');
   await main.selectOption('#rt-weapon','charge');await main.evaluate(()=>startGameFromMenu());
   assert.deepEqual(await main.evaluate(()=>[RT.enabled,RT.gun,rtCapacity()]),[true,'charge',1]);
   assert.equal(await main.locator('#step-fire-rate').evaluate(e=>e.parentElement.querySelector('.scrap-stat-name').textContent),'装填速度');
-  assert.ok((await main.locator('#start-menu-subtitle').textContent()).includes('每1秒'));
+  assert.ok((await main.locator('#start-menu-subtitle').textContent()).includes('无限弹药手枪'));
   await main.keyboard.down('ArrowUp');await main.waitForTimeout(150);await main.keyboard.up('ArrowUp');
   assert.equal(await main.evaluate(()=>RT.charge),0,'实际键盘松开不足一圈时清空');
   await main.evaluate(()=>{RT.gun='magazine';RT.ammo=6;RT.reload=0;});

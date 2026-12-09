@@ -1,7 +1,7 @@
 // 即时走格适配层。仅 realtime 模式运行；旧版调度、配置和测试入口继续保留。
 const RT={enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')!=='interrupt',
  gun:'magazine',clock:0,world:0,nextBeat:RT_CONFIG.beatSeconds,freeze:0,moveReady:0,
- ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,held:new Set(),motion:null,enemyMotions:[],traces:[],
+ ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,pistolCharge:1,held:new Set(),motion:null,enemyMotions:[],traces:[],
  plans:new Map(),room:null,lastFrame:null,padHeld:new Set(),healthUntil:0};
 const RT_DIRS={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right'};
 const rtOriginalDescriptions=new Map();
@@ -53,19 +53,32 @@ singleStepReset=function(){
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
  RT.charge=charge;SINGLE_STEP.bonus=0;arenaEffects.moveCredit=arenaEffects.shootCredit=0;
 };
+function rtPlanDuration(p){
+ if(Number.isFinite(p.windupSeconds))return p.windupSeconds;
+ if(!singleStepIsAttackPlan(p))return RT_CONFIG.beatSeconds;
+ if(p.attackColor==='red')return RT_CONFIG.redWindupSeconds;
+ if(p.attackColor!=='yellow'||!p.cells?.length)return RT_CONFIG.beatSeconds;
+ const span=Math.max(Math.max(...p.cells.map(c=>c.col))-Math.min(...p.cells.map(c=>c.col))+1,Math.max(...p.cells.map(c=>c.row))-Math.min(...p.cells.map(c=>c.row))+1);
+ return Math.min(RT_CONFIG.yellowWindupMaxSeconds,RT_CONFIG.yellowWindupMinSeconds+(span-1)*RT_CONFIG.yellowWindupPerCellSeconds);
+}
+function rtPlanState(plan,start,m){
+ const capacity=plan.attackColor==='yellow'&&singleStepIsAttackPlan(plan)?plan.breakCapacity??RT_CONFIG.breakGauge.targets[m?.cfgId]??RT_CONFIG.breakGauge.targets[m?.aiType]??RT_CONFIG.breakGauge.targets['*']:0;
+ return {plan,start,due:start+(capacity>0&&!Number.isFinite(plan.windupSeconds)?RT_CONFIG.breakGauge.windupSeconds:rtPlanDuration(plan)),early:false,...(capacity>0?{breakMax:capacity,breakHp:capacity,breakActive:true}:{})};
+}
 function rtSyncPlans(){
  for(const id of RT.plans.keys())if(!monsters.some(m=>m.id===id&&m.hp>0))RT.plans.delete(id);
+ if(RT.freeze>0)return;
  singleStepPlan();
  for(const m of monsters){rtRefreshMovePlan(m);const plan=SINGLE_STEP.plans.get(m.id);if(!plan||m.hp<=0)continue;
   if(RT.plans.get(m.id)?.until&&plan.type==='interrupted')continue;
-  if(RT.plans.get(m.id)?.plan!==plan){const start=m._rtNextAt??RT.world;delete m._rtNextAt;RT.plans.set(m.id,{plan,start,due:start+RT_CONFIG.beatSeconds,early:false});}
+  if(RT.plans.get(m.id)?.plan!==plan){const start=m._rtNextAt??RT.world;delete m._rtNextAt;RT.plans.set(m.id,rtPlanState(plan,start,m));}
   const state=RT.plans.get(m.id);
   if(!state.until&&!state.early&&['chase','wander','legacy-move'].includes(plan.type)&&!RT.enemyMotions.some(x=>x.m===m&&singleStepIsAttackPlan(x.p))){
    const attack=plan._rtFear?null:stepEnemyAttackPlan(m,player);
    if(attack){
     // 已起步的默认移动也按当前实际占格停止，不允许旧移动回调覆盖新的攻击。
     RT.enemyMotions=RT.enemyMotions.filter(x=>x.m!==m);const q=gridToPixel(m.col,m.row);m.px=q.x;m.py=q.y;delete m._stepJump;
-    SINGLE_STEP.plans.set(m.id,attack);RT.plans.set(m.id,{plan:attack,start:RT.world,due:RT.world+RT_CONFIG.beatSeconds,early:false});
+    SINGLE_STEP.plans.set(m.id,attack);RT.plans.set(m.id,rtPlanState(attack,RT.world,m));
    }
   }
  }
@@ -154,7 +167,7 @@ function rtApply(m,p){
 }
 function rtExecute(m,p,after){
  const to=p.path?.at(-1)||p.to||(p.type==='charge'||p.shape==='long-charge'?p.cells?.at(-1):p.shape==='teleport'?p.cells?.[0]:null);
- if(to&&(to.col!==m.col||to.row!==m.row)&&!m.arenaDummy){
+ if(to&&(to.col!==m.col||to.row!==m.row||p.forceMotion)&&!m.arenaDummy){
   RT.enemyMotions.push({m,p,from:{col:m.col,row:m.row},to:{...to},start:RT.world,applied:false,after,jump:p.jump||['jump','slam'].includes(p.stage)});
  }else {rtApply(m,p);after?.();}
 }
@@ -166,6 +179,8 @@ function rtBeat(){
  rtEnemyTick();
 }
 function rtEnemyTick(){
+ if(RT.freeze>0)return;
+ if(typeof rtEnemyActionTick==='function')rtEnemyActionTick();
  for(const m of [...monsters]){
   const state=RT.plans.get(m.id);if(!state||m.arenaDummy||m.hp<=0)continue;
   if(state.until>RT.world)continue;
@@ -173,20 +188,24 @@ function rtEnemyTick(){
   if(RT.world+1e-8<state.due||RT.enemyMotions.some(x=>x.m===m))continue;
   const p=singleStepResolvePlan(m,state.plan);
   if(state.early)rtNext(m,state.plan,state.due);
-  else rtExecute(m,p,()=>rtNext(m,state.plan,state.due));
+  else {state.breakActive=false;rtExecute(m,p,()=>rtNext(m,state.plan,state.due));}
   if(m.hp>0&&!m.movementTags?.includes('飞行')&&singleStepFootprint(m).some(c=>singleStepSpikeAt(c.col,c.row)==='extended'))damageMonster(m,5);
  }
  rtSyncPlans();
 }
 stepTestHooks.onDirectWeaponHit=function(m,at){
  if(!RT.enabled)return rtLegacy.direct?.(m,at);
- if(m.hp<=0)return;const state=RT.plans.get(m.id),p=state?.plan;
- if(!state||state.until||state.early||p?.attackColor!=='yellow'||!singleStepIsAttackPlan(p)||!rtReadyInterruptCells(m,p,state).some(c=>stepVariantCellMatches(c,player)))return;
- state.until=state.due+RT_CONFIG.beatSeconds;state.interruptedAt=RT.world;
+ // 即时版统一由伤害入口扣打断条；普通黄招不再一击打断。
+};
+function rtBreakMonster(m,state){
+ state.breakHp=0;state.breakActive=false;state.broken=true;
+ state.until=RT.world+RT_CONFIG.breakGauge.stunSeconds;state.interruptedAt=RT.world;
+ delete m.arenaDelayedMove;
  SINGLE_STEP.plans.set(m.id,{type:'interrupted',cells:[]});
  recordRunStat('interrupts');damageNumbers.push({x:m.px,y:m.py-12,text:'打断',life:.65,maxLife:.65,vx:0,vy:-14,color:'#ffe382'});
-};
+}
 function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
+ if(RT.freeze>0)return;
  const avoided=[],shots=SINGLE_STEP.shots.length;
  for(const m of [...monsters]){const s=RT.plans.get(m.id),p=s?.plan;
   if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p))continue;
@@ -250,9 +269,10 @@ function rtReload(){
  RT.reload=RT_CONFIG.reloadSeconds;RT.reloadFailed=false;return true;
 }
 function rtShoot(dir,scale=1){
- if(RT.reload||RT.gun!=='charge'&&RT.ammo<1)return false;
+ if(RT.gun==='pistol' ? RT.pistolCharge<1-1e-8 : RT.reload||RT.gun!=='charge'&&RT.ammo<1)return false;
  const shot={repetitions:1,scale,shotsPerFire:1};
- if(RT.gun!=='charge')RT.ammo--;
+ if(RT.gun==='pistol')RT.pistolCharge=0;
+ else if(RT.gun!=='charge')RT.ammo--;
  player.facing=dir;player.shootTimer=.15;SFX.shoot();totalShots++;stepTestHooks.beginAction?.();
  stepWeaponDamageTotals=new Map();
  try{fireSingleStepWeapon({...player},DIR_VEC[dir],shot);stepTestHooks.onShot?.({...player},DIR_VEC[dir],shot);}finally{stepWeaponDamageTotals=null;}
@@ -275,10 +295,19 @@ damagePlayer=function(amount,id){
  const before=playerStats.hp+playerResources.blueHearts;rtLegacy.damage(amount,id);
  if(RT.enabled&&playerStats.hp+playerResources.blueHearts<before){rtEndFreeze();RT.healthUntil=RT.clock+player.invincibleSteps*RT_CONFIG.beatSeconds;}
 };
+function rtPistolRecovery(dt,boosted){return (dt+boosted*(1/RT_CONFIG.pistolBulletTimeIntervalScale-1))/RT_CONFIG.pistolIntervalSeconds;}
+function rtPistolTick(dt,boosted){RT.pistolCharge=Math.min(1,RT.pistolCharge+rtPistolRecovery(dt,boosted));}
 function rtPlayerTick(dt){
  RT.clock+=dt;
  if(player.invincibleSteps>0&&RT.clock>=RT.healthUntil)player.invincibleSteps=0;
  rtMoveTick();
+ if(!hasMonstersAlive()&&RT.freeze)rtEndFreeze();
+ if(RT.gun==='pistol'){
+  // 冷却保存为完成比例；跨入／退出子弹时间时保留进度，仅改变剩余部分的恢复速度。
+  const boosted=Math.min(Math.max(0,dt-(RT.freezeLead||0)),RT.freeze);
+  rtPistolTick(dt,boosted);
+  const code=[...RT.held].at(-1);if(code&&gameStarted&&!gameOver)rtShoot(RT_DIRS[code]);
+ }
  const recovery=rtRecoverySpeed();
  if(RT.reload){RT.reload=Math.max(0,RT.reload-dt*recovery);if(RT.reload===0)RT.ammo=rtCapacity();}
  if(RT.gun==='recharge'&&RT.ammo<rtCapacity()){RT.recharge+=dt*RT_CONFIG.rechargePerSecond*recovery;while(RT.recharge>=1&&RT.ammo<rtCapacity()){RT.ammo++;RT.recharge--;}if(RT.ammo>=rtCapacity())RT.recharge=0;}
@@ -293,7 +322,9 @@ function rtPlayerTick(dt){
   if(lead>0&&RT.freezeLead===0)stepSetTimeEffect(true);
   RT.freeze=Math.max(0,RT.freeze-Math.max(0,dt-lead));if(RT.freeze===0)rtEndFreeze();return;
  }
+ if(stepTestHooks.beforeRealtimeWorld?.(dt)===false)return;
  RT.world+=dt;
+ if(typeof rtEnemyActionTick==='function')rtEnemyActionTick();
  for(const motion of [...RT.enemyMotions]){
   const t=Math.min(1,(RT.world-motion.start)/RT_CONFIG.enemyMoveDuration);
   if(t>=.5&&!motion.applied){motion.applied=true;rtApply(motion.m,motion.p);motion.to={col:motion.m.col,row:motion.m.row};motion.after?.();}
@@ -320,6 +351,10 @@ function rtKey(code,down){
  if(code==='KeyR'){if(down)rtReload();return;}
  const dir=RT_DIRS[code];if(!dir){if(down&&code==='KeyE'){const handled=stepTestHooks.bombAction?.(player.facing);if(handled===undefined&&playerResources.bombs>0)placeBomb(player.col,player.row);}return;}
  if(code.startsWith('Key')){if(down)rtMove(dir);return;}
+ if(RT.gun==='pistol'){
+  if(down){RT.held.delete(code);RT.held.add(code);rtShoot(dir);}else RT.held.delete(code);
+  return;
+ }
  if(RT.gun!=='charge'){if(down)rtShoot(dir);return;}
  if(down)RT.held.add(code);
  else {const was=RT.held.delete(code);if(was&&RT.held.size===0){const circles=Math.floor(RT.charge+1e-7);if(circles>0)rtShoot(dir,circles);RT.charge=0;}}
@@ -365,13 +400,13 @@ const rtStyle=document.createElement('style');rtStyle.textContent=`
 .rt-skill{position:relative;width:48px;height:48px;border:2px solid #79c7d6;background:#20313d;overflow:hidden;flex:none}.rt-skill i{position:absolute;bottom:0;left:0;width:100%;background:#438d9f;transition:none}.rt-skill span{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:12px}.rt-skill.ready{border-color:#c0ffe8}.rt-skill.ready i{background:#277b63}
 #rt-state{min-width:130px}.realtime-grid #step-benefit{display:none}.rt-choice{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}.rt-choice select{background:#142c36;color:#e5f7ff;padding:7px;border:1px solid #558794}.rt-choice label{font-size:14px}
 `;document.head.append(rtStyle);
-const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option></select></label>';
+const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>';
 document.getElementById('start-menu-controls').before(rtChoices);document.getElementById('rt-mode').value=RT.enabled?'realtime':'interrupt';
 document.getElementById('rt-mode').onchange=event=>rtSetMode(event.target.value==='realtime');
 document.getElementById('rt-weapon').onchange=event=>{RT.gun=event.target.value;};
 function rtUpdateHUD(){
  if(!RT.enabled)return;
- const move=Math.max(0,RT.moveReady-RT.clock),gun=RT.reload?1-RT.reload/RT_CONFIG.reloadSeconds:RT.gun==='charge'?RT.charge/rtCapacity():RT.gun==='recharge'?RT.ammo>=rtCapacity()?1:RT.recharge:1;
+ const move=Math.max(0,RT.moveReady-RT.clock),gun=RT.gun==='pistol'?RT.pistolCharge:RT.reload?1-RT.reload/RT_CONFIG.reloadSeconds:RT.gun==='charge'?RT.charge/rtCapacity():RT.gun==='recharge'?RT.ammo>=rtCapacity()?1:RT.recharge:1;
  for(const [id,value]of [['rt-move',1-move/RT_CONFIG.moveCooldown],['rt-gun',gun]]){const e=document.getElementById(id),p=Math.min(1,Math.max(0,value));e.firstElementChild.style.height=p*100+'%';e.classList.toggle('ready',p>=1);}
  document.querySelector('#rt-gun span').textContent=RT.reload?'换弹':RT.gun==='charge'?'蓄力':'射击';
  document.getElementById('rt-state').textContent=RT.freeze>0?'子弹时间 '+RT.freeze.toFixed(1)+'s':'下一节拍 '+Math.max(0,RT.nextBeat-RT.world).toFixed(1)+'s';
@@ -379,20 +414,21 @@ function rtUpdateHUD(){
  rtRecoveryStat();
 }
 startGameFromMenu=function(){
- if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value==='realtime');RT.gun=document.getElementById('rt-weapon').value;}
- if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
+ if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value!=='interrupt');RT.gun=document.getElementById('rt-weapon').value;}
+ if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.pistolCharge=1;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
  rtLegacy.start();
 };
 updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)return;
  const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
- document.getElementById('start-menu-subtitle').textContent='即时走格 · 敌人每'+RT_CONFIG.beatSeconds+'秒推进 · 可选三类枪械';
+ document.getElementById('start-menu-subtitle').textContent='即时走格 · 可选弹匣枪／回充枪／蓄力枪／无限弹药手枪';
  document.getElementById('start-menu-controls').textContent=text;
- document.getElementById('help-details').textContent=text+'。长按不连续移动或普通射击。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
+ document.getElementById('help-details').textContent=text+'。手枪长按方向连续射击；其他枪械保持原输入。长按不连续移动。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
 };
 const rtActionBar=updateActionBar;
 updateActionBar=function(){if(!RT.enabled)return rtActionBar();document.getElementById('action-bar').textContent='WASD移动 · 方向键射击／按住蓄力 · R换弹 · E炸弹 · M地图';};
 stepDrawChargeRing=function(){if(!RT.enabled)return rtLegacy.chargeRing();if(RT.gun!=='charge')return;const q=cellRect(player.col,player.row);ctx.save();ctx.strokeStyle='#78efff';ctx.lineWidth=2;for(let i=0;i<rtCapacity();i++){ctx.beginPath();ctx.arc(q.cx,q.cy,5+i*3,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,Math.max(0,RT.charge-i)));ctx.stroke();}ctx.restore();};
 function rtAmmoCells(){
+ if(RT.gun==='pistol')return [];
  const count=rtCapacity();
  return Array.from({length:count},(_,i)=>{
   if(RT.gun==='charge')return Math.min(1,Math.max(0,RT.charge-i));
@@ -403,6 +439,7 @@ function rtAmmoCells(){
 function rtDrawAmmo(){
  if(!RT.enabled||!gameStarted||gameOver||playerStats.hp<=0)return;
  const cells=rtAmmoCells(),p=project(player.px,player.py);
+ if(!cells.length){rtDrawReloadTrack(p);return;}
  const gap=cells.length>20?.15:.25,height=Math.min(1.5,Math.max(.35,(CELL-gap*(cells.length-1))/cells.length)),width=2;
  const total=cells.length*(height+gap)-gap;
  const x=Math.max(2,Math.min(GAME_W-width-3,p.x+CELL*.38));
@@ -419,6 +456,7 @@ function rtDrawAmmo(){
  rtDrawReloadTrack(p);
 }
 function rtReloadProgress(){
+ if(RT.gun==='pistol')return RT.pistolCharge;
  if(RT.reload>0)return Math.min(1,Math.max(0,1-RT.reload/RT_CONFIG.reloadSeconds));
  if(RT.gun==='recharge'&&RT.ammo<rtCapacity())return Math.min(1,Math.max(0,RT.recharge));
  return null;
@@ -443,60 +481,25 @@ function rtActionFill(p,cells,progress){
  if(dy)return {left,top:dy>0?top:top+height*(1-progress),width,height:height*progress};
  return {left:left+width*(1-progress)/2,top:top+height*(1-progress)/2,width:width*progress,height:height*progress};
 }
-function rtReadyInterruptCells(m,p,s=RT.plans.get(m.id)){
- if(!s||!p.cells?.length||rtPlanProgress(s)<=0||rtPlanProgress(s)>=1)return [];
- const fill=rtActionFill(p,p.cells,rtPlanProgress(s)),dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
- return stepInterruptCells(m,p).filter(c=>{
-  if(Math.abs(dx)>=Math.abs(dy)&&dx){const front=dx>0?fill.left+fill.width:fill.left;return dx>0?front>=c.col&&front<c.col+1:front>c.col&&front<=c.col+1;}
-  if(dy){const front=dy>0?fill.top+fill.height:fill.top;return dy>0?front>=c.row&&front<c.row+1:front>c.row&&front<=c.row+1;}
-  const intersects=c.col+1>fill.left&&c.col<fill.left+fill.width&&c.row+1>fill.top&&c.row<fill.top+fill.height;
-  const inside=c.col>=fill.left&&c.col+1<=fill.left+fill.width&&c.row>=fill.top&&c.row+1<=fill.top+fill.height;return intersects&&!inside;
- });
-}
+function rtVisualProgress(m,p,s){return rtPlanProgress(s);}
 // 一个行动范围只计算一份进度，再裁剪到该行动实际覆盖的全部格子。
 drawDangerOverlay=function(){
- if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen||RT.freeze>0)return;ctx.save();
+ if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen)return;ctx.save();
  for(const m of monsters){const s=RT.plans.get(m.id);if(!s||m.hp<=0||s.early||s.until)continue;const p=singleStepResolvePlan(m,s.plan,{preview:true,turn:arenaEffects.turn});
   let cells=singleStepIsAttackPlan(p)?p.cells:[];let color=p.attackColor==='yellow'?'#ffcd48':'#ff7474';
-  if(!cells.length&&p.path?.length){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#74bdff';}
+  if(!cells.length&&p.path?.length&&RT.freeze<=0){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#ffcd48';}
   if(!cells.length)continue;
-  const fill=rtActionFill(p,cells,rtPlanProgress(s));
+  const progress=rtVisualProgress(m,p,s),fill=rtActionFill(p,cells,progress);
   ctx.save();ctx.beginPath();for(const c of cells){const q=cellRect(c.col,c.row);ctx.rect(q.xL+1,q.yT+1,q.w-2,q.h-2);}ctx.clip();
   ctx.globalAlpha=.48;ctx.fillStyle=color;ctx.beginPath();
-  for(const [i,[x,y]]of [[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]].entries()){
+  const polygon=typeof rtEnemyFillPolygon==='function'?rtEnemyFillPolygon(p,cells,progress):null;
+  for(const [i,[x,y]]of (polygon||[[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]]).entries()){
    const q=project(FLOOR_L+x*CELL,FLOOR_T+y*CELL);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);
   }ctx.closePath();ctx.fill();ctx.restore();
   for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
-  if(p.attackColor==='yellow'){
-   const ready=rtReadyInterruptCells(m,p,s);
-   rtInterruptPulse(s,ready,p);
-   for(const c of stepInterruptCells(m,p)){const q=cellRect(c.col,c.row),active=ready.some(x=>stepVariantCellMatches(x,c));ctx.strokeStyle=active?'rgba(255,255,255,'+(.55+.45*Math.sin(performance.now()/90)**2)+')':'#83909a';ctx.lineWidth=active?2:1;ctx.shadowColor='#fff';ctx.shadowBlur=active?5:0;ctx.strokeRect(q.xL+4,q.yT+4,q.w-8,q.h-8);}ctx.shadowBlur=0;
-  }
  }
  ctx.restore();
 };
-function rtInterruptWindow(p,cell){
- const left=Math.min(...p.cells.map(c=>c.col)),right=Math.max(...p.cells.map(c=>c.col+1)),top=Math.min(...p.cells.map(c=>c.row)),bottom=Math.max(...p.cells.map(c=>c.row+1));
- const dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
- let start,end;
- if(Math.abs(dx)>=Math.abs(dy)&&dx){start=dx>0?(cell.col-left)/(right-left):(right-cell.col-1)/(right-left);end=dx>0?(cell.col+1-left)/(right-left):(right-cell.col)/(right-left);}
- else if(dy){start=dy>0?(cell.row-top)/(bottom-top):(bottom-cell.row-1)/(bottom-top);end=dy>0?(cell.row+1-top)/(bottom-top):(bottom-cell.row)/(bottom-top);}
- else{
-  const cx=(left+right)/2,cy=(top+bottom)/2,hw=(right-left)/2,hh=(bottom-top)/2;
-  start=Math.max(Math.max(cell.col-cx,cx-cell.col-1,0)/hw,Math.max(cell.row-cy,cy-cell.row-1,0)/hh);
-  end=Math.max(Math.abs(cell.col-cx)/hw,Math.abs(cell.col+1-cx)/hw,Math.abs(cell.row-cy)/hh,Math.abs(cell.row+1-cy)/hh);
- }return {start:Math.max(0,start),end:Math.min(1,end)};
-}
-function rtInterruptPulse(state,ready,plan=state.plan){
- // 每个白格的动画覆盖它自己的有效窗口；离开窗口就没有残留动画。
- state.interruptKeys=new Set(ready.map(c=>c.col+','+c.row));state.interruptPulses=ready;
- ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.shadowColor='#fff';ctx.shadowBlur=7;
- for(const cell of ready){const window=rtInterruptWindow(plan,cell),t=Math.max(0,Math.min(1,(rtPlanProgress(state)-window.start)/(window.end-window.start||1))),q=cellRect(cell.col,cell.row);
-  const pulse=t<.3?1-(1-t/.3)**3:(1-(t-.3)/.7)**2,expand=-4+(CELL*.65+4)*pulse;
-  ctx.globalAlpha=.95;ctx.strokeRect(q.xL-expand,q.yT-expand,q.w+expand*2,q.h+expand*2);
- }
- ctx.restore();
-}
 const rtStatusUntil=arenaStatusUntil;
 arenaStatusUntil=function(m,key,steps){const result=rtStatusUntil(m,key,steps);if(RT.enabled&&key==='fear')m._rtFearFlash=RT.world;return result;};
 // 打断后由下向上恢复怪物颜色，不改变实际碰撞体。
@@ -506,6 +509,21 @@ drawMonsters=function(){if(!RT.enabled)return rtDrawMonsters();
  try{scrapDraw=function(key,x,y,w,h,alpha=1){const m=monsters.find(m=>RT.plans.get(m.id)?.until>RT.world&&Math.abs(project(m.px,m.py).x-(x+w/2))<w*.3&&Math.abs(project(m.px,m.py).y-(y+h*.66))<h*.3);
    if(!m)return original(key,x,y,w,h,alpha);const s=RT.plans.get(m.id),p=Math.min(1,(RT.world-s.interruptedAt)/(s.until-s.interruptedAt));
    original(key,x,y,w,h,alpha*.25);ctx.save();ctx.beginPath();ctx.rect(x,y+h*(1-p),w,h*p);ctx.clip();original(key,x,y,w,h,alpha);ctx.restore();};rtDrawMonsters();}finally{scrapDraw=original;}
+ for(const m of monsters){
+  const s=RT.plans.get(m.id),p=s?.plan,age=RT.world-(s?.start??-10);
+  if(m.hp<=0||!s||s.until||s.early||!singleStepIsAttackPlan(p)||!['red','yellow'].includes(p.attackColor))continue;
+  if(!singleStepIsAttackPlan(singleStepResolvePlan(m,p,{preview:true,turn:arenaEffects.turn})))continue;
+  const q=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*.9),color=p.attackColor==='red'?'#ff5353':'#ffcd48';
+  ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=8;ctx.font='bold 20px Microsoft YaHei UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',q.x,q.y);
+  if(p.attackColor==='red'&&age>=0&&age<RT_CONFIG.attackAlertSeconds){const t=age/RT_CONFIG.attackAlertSeconds,pulse=Math.sin(Math.PI*t),r=CELL*(.2+1.6*pulse),origin=project(m.px+CELL*((m.size||1)-1)/2,m.py+CELL*((m.size||1)-1)/2);
+   ctx.globalAlpha=.9*pulse;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(origin.x,origin.y,r,0,Math.PI*2);ctx.stroke();ctx.font='bold '+(20+24*pulse)+'px Microsoft YaHei UI';ctx.fillText('!',q.x,q.y);
+  }ctx.restore();
+ }
+ for(const m of monsters){if(m.hp<=0||m.jumperVanished)continue;
+  const tags=[['petrify','石化：停动停攻'],['ink','失明：默认行动'],['short','短路：停攻'],['rooted','束缚：停动']].filter(([key])=>arenaStatusActive(m,key)).map(([,label])=>label);
+  if(!tags.length)continue;const p=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*1.25);
+  ctx.save();ctx.font='bold 7px Microsoft YaHei UI';ctx.textAlign='center';ctx.fillStyle='#fff2c4';ctx.shadowColor='#18252d';ctx.shadowBlur=3;ctx.fillText(tags.join(' · '),p.x,p.y);ctx.restore();
+ }
  for(const m of monsters){if(m.hp<=0||m.jumperVanished||!arenaStatusActive(m,'fear'))continue;
   const p=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*.9),age=RT.world-(m._rtFearFlash??-10);
   ctx.save();ctx.fillStyle='#3d205c';ctx.strokeStyle='#e9bdff';ctx.lineWidth=1.2;ctx.fillRect(p.x-16,p.y-6,32,12);ctx.strokeRect(p.x-16,p.y-6,32,12);
@@ -530,7 +548,37 @@ drawBullets=function(){
  ctx.restore();
 };
 const rtMonsterDamage=damageMonster;
-damageMonster=function(m,amount,...args){const hp=m.hp,result=rtMonsterDamage(m,amount,...args);if(RT.enabled){if(amount>0&&(m.hp<hp||m.arenaDummy))m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;if(!hasMonstersAlive())rtEndFreeze();}return result;};
+function rtActiveBreakGauge(m){const s=RT.enabled&&RT.plans.get(m.id);return m.hp>0&&s?.breakActive&&s.breakHp>0&&!s.until&&!s.early?s:null;}
+damageMonster=function(m,amount,...args){
+ const gauge=rtActiveBreakGauge(m),damage=Math.round(amount);
+ if(gauge&&damage>0){
+  const taken=Math.min(gauge.breakHp,damage);gauge.breakHp-=taken;m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;SFX.hit();
+  damageNumbers.push({x:m.px,y:m.py-10,text:'破招 -'+taken,life:.65,maxLife:.65,vx:0,vy:-18,color:'#ffe15d',showAt:args[0]?.at??performance.now()});
+  // 破条这一击全部用于打断条，不将溢出量穿透到生命。
+  if(gauge.breakHp<=0)rtBreakMonster(m,gauge);return;
+ }
+ const state=RT.enabled&&RT.plans.get(m.id),hp=m.hp;
+ if(state?.broken&&state.until>RT.world)amount*=RT_CONFIG.breakGauge.damageMultiplier;
+ const result=rtMonsterDamage(m,amount,...args);
+ if(RT.enabled){if(amount>0&&(m.hp<hp||m.arenaDummy))m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;if(!hasMonstersAlive())rtEndFreeze();}return result;
+};
+const rtMonsterHealth=drawStepMonsterHealth;
+drawStepMonsterHealth=function(m,...args){
+ const s=rtActiveBreakGauge(m);if(!s||m.aiType?.startsWith('boss_'))return rtMonsterHealth(m,...args);
+ if(m.jumperVanished)return;const {x,y}=project(m.px,m.py),width=Math.min(24,CELL*.8),left=x-width/2,top=y+CELL*.25;
+ ctx.save();ctx.fillStyle='#30270c';ctx.fillRect(left-1,top-1,width+2,7);ctx.fillStyle='#ffe15d';ctx.shadowColor='#ffd43b';ctx.shadowBlur=5;ctx.fillRect(left,top,width*s.breakHp/s.breakMax,5);ctx.restore();
+};
+const rtBossHealth=drawStepBossHealth;
+drawStepBossHealth=function(now){
+ rtBossHealth(now);if(!RT.enabled)return;
+ const bosses=[...monsters.filter(m=>m.hp>0&&m.aiType?.startsWith('boss_')),...stepBossDefeats].sort((a,b)=>a.id-b.id);
+ for(const [i,row]of [...document.querySelectorAll('#boss-health > div')].entries()){
+  const m=bosses[i],bar=row.querySelector('progress');if(!m||!bar)continue;const s=rtActiveBreakGauge(m);
+  bar.classList.toggle('rt-break-gauge',!!s);bar.max=s?s.breakMax:m.maxHp;bar.value=s?s.breakHp:displayedStepMonsterHp(m,now);
+  bar.setAttribute('aria-label',m.name+(s?'的打断条':'的生命'));row.firstElementChild.textContent=m.name+(s?' · 破招':'');
+ }
+};
+const rtBreakStyle=document.createElement('style');rtBreakStyle.textContent='#boss-health progress.rt-break-gauge{height:26px;accent-color:#ffe15d;filter:drop-shadow(0 0 3px #ffd43b)}#boss-health progress.rt-break-gauge::-webkit-progress-value{background:#ffe15d}#boss-health progress.rt-break-gauge::-moz-progress-bar{background:#ffe15d}';document.head.append(rtBreakStyle);
 const rtMonsterSprite=stepDrawMonsterSprite;
 stepDrawMonsterSprite=function(key,x,y,w,h,alpha,m){ctx.save();try{if(RT.enabled&&m?._rtWhiteUntil>performance.now())ctx.filter='brightness(0) invert(1)';return rtMonsterSprite(key,x,y,w,h,alpha);}finally{ctx.restore();}};
 const rtStaticMonster=drawStaticWorldMonster;

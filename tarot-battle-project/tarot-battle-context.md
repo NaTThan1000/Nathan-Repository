@@ -358,6 +358,7 @@ tarot-battle-project/
 
 | 日期 | 分支/提交 | 修改内容 |
 |------|-----------|----------|
+| 2026-12-09 | `main`；独立Sites仓库发布 | 将现有单文件原样打包为[Tarot-Battle.html](../分享试玩/2026-12-08/Tarot-Battle.html)，与源码SHA-256一致；本地离线启动检查已通过，未修改卡牌或规则。公开试玩入口为[塔罗对决](https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/tarot/)，发布与验证边界见[分享记录](../分享试玩/2026-12-08/README.md)。 |
 | 2026-07-13 | `dev/tarot-update` | **大牌平衡性审查 v4→v5**：①新增 `tarot-battle-optimizing1.csv` 优化审查表，覆盖 18 条建议（🔴4条严重过强需削、🟡2条偏强可选微调、🔵8条严重过弱需加强、🟢4条设计优化）；②同步到上下文文档新增 3.3 节"大牌平衡性优化建议"，逐牌列出问题、建议与优先级；③更新项目文件清单 |
 | 2026-07-11 | `dev/tarot-update` | **卡牌飞行动效**：①新增 CSS `.card-fly` 飞行卡牌样式（固定定位、金色边框、阴影），大牌变体 `.major-fly`；②`processFlyAnimations()` 动效队列处理函数，双重 RAF 确保 DOM 就绪后执行，多动画 80ms 间隔依次播放；③`executeFlyAnimation()` 创建 overlay 元素从源位置 CSS transition 飞向目标位置（0.52s cubic-bezier 缓动），到达后 `highlightTargetZone()` 目标阵金色光晕闪烁 0.4s；④集成点：`startTurn()` 抽牌动效（牌堆→抽牌区）、`playMinorToElement()` 小牌打出动效（抽牌区→目标阵）、`majorDecision()` 大牌打出动效（抽牌区→目标阵）；⑤修复 `renderDrawArea()` 宫廷牌打出后 `drawnMinor=null` 时落空显示"等待抽牌"的渲染分支缺失 |
 | 2026-07-11 | `dev/tarot-update` | **宫廷牌双牌出牌流程统一**：①简化 `courtSelectElement()`，移除冗余的双选/正常双模式分支，统一为单一流程：`startTurn()` 中宫廷牌立即抽大牌预览，玩家可任选先打宫廷牌或大牌；②`playMinorToElement` 中的大牌触发逻辑降级为安全网兜底；③`_courtDualActive` / `_courtPendingMinor` / `_courtSkipTrigger` 三个状态变量配合"先打大牌后补打宫廷牌"流程；④清理过时注释，删除"正常模式""非双选模式"等误导性描述 |

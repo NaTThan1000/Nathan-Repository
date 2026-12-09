@@ -6940,6 +6940,7 @@ function updateTextOverlay() {
   let exclaimIdx = 0;
   const existingExclaims = overlay.querySelectorAll('.txt-exclaim');
   for (const m of monsters) {
+    if (typeof RT!=='undefined'&&RT.enabled) continue;
     if (m.hp <= 0 || m.jumperVanished || m.id!==currentThreatId()||scrapCoveredMonster(m)) continue;
     const sz = m.size || 1;
     const centerPx = sz > 1 ? m.px + CELL * (sz - 1) / 2 : m.px;
@@ -8624,7 +8625,7 @@ console.log(`  资源库: ${Object.keys(RESOURCE_DB).length} 种资源 (金币/�
 console.log(`  AP=${playerStats.fireRate}  MP=${playerStats.moveSpeed}  HP=${playerStats.hp}/${playerStats.maxHp}`);
 
 // SINGLE_STEP_FORMAL_START
-const RUN_BUILD_UPDATED_AT="2026-12-03T03:06:15.001Z";
+const RUN_BUILD_UPDATED_AT="2026-12-08T15:22:41.884Z";
 const STEP_DIFFICULTY_TEST=false;
 const STEP_FULL_RECOVERY_ENABLED=false;
 const STEP_ATTACK_REWARDS_ENABLED=!STEP_DIFFICULTY_TEST;
@@ -9585,7 +9586,7 @@ for(const [id,label,icon] of [['fire-rate','射速','ap'],['agility','敏捷','m
 function stepMoveSidebarControls(sidebar){
  const resources=document.getElementById('scrap-res'),hud=document.getElementById('scrap-hud');
  const placeResources=width=>{
-  const fits=width>=850;
+  const fits=width>=850||document.body.classList.contains('timed-onslaught');
   hud.classList.toggle('step-hud-resources',fits);
   const destination=fits?hud:sidebar;
   if(resources.parentElement!==destination)destination.prepend(resources);
@@ -11649,10 +11650,23 @@ drawDangerOverlay=function(){stepMoveOverlayBase();if(gameStarted&&!worldMapOpen
 const RT_IS_ARENA=true;
 const RT_CONFIG={
   "beatSeconds": 1,
+  "redWindupSeconds": 0.6,
+  "yellowWindupMinSeconds": 1,
+  "yellowWindupMaxSeconds": 1.8,
+  "yellowWindupPerCellSeconds": 0.15,
+  "attackAlertSeconds": 0.6,
+  "breakGauge": {
+    "targets": {},
+    "windupSeconds": 2.5,
+    "stunSeconds": 2,
+    "damageMultiplier": 1.5
+  },
   "moveCooldown": 0.05,
   "moveDuration": 0.05,
   "enemyMoveDuration": 0.1,
   "magazine": 6,
+  "pistolIntervalSeconds": 0.5,
+  "pistolBulletTimeIntervalScale": 0.5,
   "reloadSeconds": 2,
   "rechargePerSecond": 1,
   "chargeSeconds": 0.75,
@@ -11663,13 +11677,64 @@ const RT_CONFIG={
   "projectileVisualSeconds": 0.06,
   "projectileTrailSeconds": 0.16,
   "hitFlashSeconds": 0.08,
-  "activeReloadWindowSeconds": 0.2
+  "activeReloadWindowSeconds": 0.2,
+  "enemyBehaviors": {
+    "attackModes": {
+      "normalYellow": {
+        "id": "normal-yellow",
+        "color": "yellow"
+      },
+      "red": {
+        "id": "red",
+        "color": "red"
+      },
+      "breakYellow": {
+        "id": "break-yellow",
+        "color": "yellow"
+      }
+    },
+    "fixed": {
+      "range": 5,
+      "diagonal": true
+    },
+    "mobile": {
+      "meleeRange": 3
+    },
+    "slime": {
+      "cloneChance": 0.25,
+      "cloneWindup": 2,
+      "cloneCapacity": 6,
+      "aliveLimit": 4
+    },
+    "jumper": {
+      "weights": {
+        "move": 300,
+        "slam": 200,
+        "shot": 100
+      },
+      "lobCount": 4,
+      "lobWindup": 3,
+      "lobInterval": 1,
+      "lockSeconds": 0.5,
+      "lobCapacity": 10,
+      "repeatCapacity": 4
+    },
+    "fly": {
+      "stepSeconds": 1,
+      "summonWindup": 3,
+      "summonCount": 3,
+      "summonLimit": 6,
+      "summonCapacity": 12,
+      "retryWarning": 0.6
+    },
+    "diagonalRangeScale": 0.7
+  }
 }
 ;
 // 即时走格适配层。仅 realtime 模式运行；旧版调度、配置和测试入口继续保留。
 const RT={enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')!=='interrupt',
  gun:'magazine',clock:0,world:0,nextBeat:RT_CONFIG.beatSeconds,freeze:0,moveReady:0,
- ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,held:new Set(),motion:null,enemyMotions:[],traces:[],
+ ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,pistolCharge:1,held:new Set(),motion:null,enemyMotions:[],traces:[],
  plans:new Map(),room:null,lastFrame:null,padHeld:new Set(),healthUntil:0};
 const RT_DIRS={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right'};
 const rtOriginalDescriptions=new Map();
@@ -11721,19 +11786,32 @@ singleStepReset=function(){
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
  RT.charge=charge;SINGLE_STEP.bonus=0;arenaEffects.moveCredit=arenaEffects.shootCredit=0;
 };
+function rtPlanDuration(p){
+ if(Number.isFinite(p.windupSeconds))return p.windupSeconds;
+ if(!singleStepIsAttackPlan(p))return RT_CONFIG.beatSeconds;
+ if(p.attackColor==='red')return RT_CONFIG.redWindupSeconds;
+ if(p.attackColor!=='yellow'||!p.cells?.length)return RT_CONFIG.beatSeconds;
+ const span=Math.max(Math.max(...p.cells.map(c=>c.col))-Math.min(...p.cells.map(c=>c.col))+1,Math.max(...p.cells.map(c=>c.row))-Math.min(...p.cells.map(c=>c.row))+1);
+ return Math.min(RT_CONFIG.yellowWindupMaxSeconds,RT_CONFIG.yellowWindupMinSeconds+(span-1)*RT_CONFIG.yellowWindupPerCellSeconds);
+}
+function rtPlanState(plan,start,m){
+ const capacity=plan.attackColor==='yellow'&&singleStepIsAttackPlan(plan)?plan.breakCapacity??RT_CONFIG.breakGauge.targets[m?.cfgId]??RT_CONFIG.breakGauge.targets[m?.aiType]??RT_CONFIG.breakGauge.targets['*']:0;
+ return {plan,start,due:start+(capacity>0&&!Number.isFinite(plan.windupSeconds)?RT_CONFIG.breakGauge.windupSeconds:rtPlanDuration(plan)),early:false,...(capacity>0?{breakMax:capacity,breakHp:capacity,breakActive:true}:{})};
+}
 function rtSyncPlans(){
  for(const id of RT.plans.keys())if(!monsters.some(m=>m.id===id&&m.hp>0))RT.plans.delete(id);
+ if(RT.freeze>0)return;
  singleStepPlan();
  for(const m of monsters){rtRefreshMovePlan(m);const plan=SINGLE_STEP.plans.get(m.id);if(!plan||m.hp<=0)continue;
   if(RT.plans.get(m.id)?.until&&plan.type==='interrupted')continue;
-  if(RT.plans.get(m.id)?.plan!==plan){const start=m._rtNextAt??RT.world;delete m._rtNextAt;RT.plans.set(m.id,{plan,start,due:start+RT_CONFIG.beatSeconds,early:false});}
+  if(RT.plans.get(m.id)?.plan!==plan){const start=m._rtNextAt??RT.world;delete m._rtNextAt;RT.plans.set(m.id,rtPlanState(plan,start,m));}
   const state=RT.plans.get(m.id);
   if(!state.until&&!state.early&&['chase','wander','legacy-move'].includes(plan.type)&&!RT.enemyMotions.some(x=>x.m===m&&singleStepIsAttackPlan(x.p))){
    const attack=plan._rtFear?null:stepEnemyAttackPlan(m,player);
    if(attack){
     // 已起步的默认移动也按当前实际占格停止，不允许旧移动回调覆盖新的攻击。
     RT.enemyMotions=RT.enemyMotions.filter(x=>x.m!==m);const q=gridToPixel(m.col,m.row);m.px=q.x;m.py=q.y;delete m._stepJump;
-    SINGLE_STEP.plans.set(m.id,attack);RT.plans.set(m.id,{plan:attack,start:RT.world,due:RT.world+RT_CONFIG.beatSeconds,early:false});
+    SINGLE_STEP.plans.set(m.id,attack);RT.plans.set(m.id,rtPlanState(attack,RT.world,m));
    }
   }
  }
@@ -11822,7 +11900,7 @@ function rtApply(m,p){
 }
 function rtExecute(m,p,after){
  const to=p.path?.at(-1)||p.to||(p.type==='charge'||p.shape==='long-charge'?p.cells?.at(-1):p.shape==='teleport'?p.cells?.[0]:null);
- if(to&&(to.col!==m.col||to.row!==m.row)&&!m.arenaDummy){
+ if(to&&(to.col!==m.col||to.row!==m.row||p.forceMotion)&&!m.arenaDummy){
   RT.enemyMotions.push({m,p,from:{col:m.col,row:m.row},to:{...to},start:RT.world,applied:false,after,jump:p.jump||['jump','slam'].includes(p.stage)});
  }else {rtApply(m,p);after?.();}
 }
@@ -11834,6 +11912,8 @@ function rtBeat(){
  rtEnemyTick();
 }
 function rtEnemyTick(){
+ if(RT.freeze>0)return;
+ if(typeof rtEnemyActionTick==='function')rtEnemyActionTick();
  for(const m of [...monsters]){
   const state=RT.plans.get(m.id);if(!state||m.arenaDummy||m.hp<=0)continue;
   if(state.until>RT.world)continue;
@@ -11841,20 +11921,24 @@ function rtEnemyTick(){
   if(RT.world+1e-8<state.due||RT.enemyMotions.some(x=>x.m===m))continue;
   const p=singleStepResolvePlan(m,state.plan);
   if(state.early)rtNext(m,state.plan,state.due);
-  else rtExecute(m,p,()=>rtNext(m,state.plan,state.due));
+  else {state.breakActive=false;rtExecute(m,p,()=>rtNext(m,state.plan,state.due));}
   if(m.hp>0&&!m.movementTags?.includes('飞行')&&singleStepFootprint(m).some(c=>singleStepSpikeAt(c.col,c.row)==='extended'))damageMonster(m,5);
  }
  rtSyncPlans();
 }
 stepTestHooks.onDirectWeaponHit=function(m,at){
  if(!RT.enabled)return rtLegacy.direct?.(m,at);
- if(m.hp<=0)return;const state=RT.plans.get(m.id),p=state?.plan;
- if(!state||state.until||state.early||p?.attackColor!=='yellow'||!singleStepIsAttackPlan(p)||!rtReadyInterruptCells(m,p,state).some(c=>stepVariantCellMatches(c,player)))return;
- state.until=state.due+RT_CONFIG.beatSeconds;state.interruptedAt=RT.world;
+ // 即时版统一由伤害入口扣打断条；普通黄招不再一击打断。
+};
+function rtBreakMonster(m,state){
+ state.breakHp=0;state.breakActive=false;state.broken=true;
+ state.until=RT.world+RT_CONFIG.breakGauge.stunSeconds;state.interruptedAt=RT.world;
+ delete m.arenaDelayedMove;
  SINGLE_STEP.plans.set(m.id,{type:'interrupted',cells:[]});
  recordRunStat('interrupts');damageNumbers.push({x:m.px,y:m.py-12,text:'打断',life:.65,maxLife:.65,vx:0,vy:-14,color:'#ffe382'});
-};
+}
 function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
+ if(RT.freeze>0)return;
  const avoided=[],shots=SINGLE_STEP.shots.length;
  for(const m of [...monsters]){const s=RT.plans.get(m.id),p=s?.plan;
   if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p))continue;
@@ -11918,9 +12002,10 @@ function rtReload(){
  RT.reload=RT_CONFIG.reloadSeconds;RT.reloadFailed=false;return true;
 }
 function rtShoot(dir,scale=1){
- if(RT.reload||RT.gun!=='charge'&&RT.ammo<1)return false;
+ if(RT.gun==='pistol' ? RT.pistolCharge<1-1e-8 : RT.reload||RT.gun!=='charge'&&RT.ammo<1)return false;
  const shot={repetitions:1,scale,shotsPerFire:1};
- if(RT.gun!=='charge')RT.ammo--;
+ if(RT.gun==='pistol')RT.pistolCharge=0;
+ else if(RT.gun!=='charge')RT.ammo--;
  player.facing=dir;player.shootTimer=.15;SFX.shoot();totalShots++;stepTestHooks.beginAction?.();
  stepWeaponDamageTotals=new Map();
  try{fireSingleStepWeapon({...player},DIR_VEC[dir],shot);stepTestHooks.onShot?.({...player},DIR_VEC[dir],shot);}finally{stepWeaponDamageTotals=null;}
@@ -11943,10 +12028,19 @@ damagePlayer=function(amount,id){
  const before=playerStats.hp+playerResources.blueHearts;rtLegacy.damage(amount,id);
  if(RT.enabled&&playerStats.hp+playerResources.blueHearts<before){rtEndFreeze();RT.healthUntil=RT.clock+player.invincibleSteps*RT_CONFIG.beatSeconds;}
 };
+function rtPistolRecovery(dt,boosted){return (dt+boosted*(1/RT_CONFIG.pistolBulletTimeIntervalScale-1))/RT_CONFIG.pistolIntervalSeconds;}
+function rtPistolTick(dt,boosted){RT.pistolCharge=Math.min(1,RT.pistolCharge+rtPistolRecovery(dt,boosted));}
 function rtPlayerTick(dt){
  RT.clock+=dt;
  if(player.invincibleSteps>0&&RT.clock>=RT.healthUntil)player.invincibleSteps=0;
  rtMoveTick();
+ if(!hasMonstersAlive()&&RT.freeze)rtEndFreeze();
+ if(RT.gun==='pistol'){
+  // 冷却保存为完成比例；跨入／退出子弹时间时保留进度，仅改变剩余部分的恢复速度。
+  const boosted=Math.min(Math.max(0,dt-(RT.freezeLead||0)),RT.freeze);
+  rtPistolTick(dt,boosted);
+  const code=[...RT.held].at(-1);if(code&&gameStarted&&!gameOver)rtShoot(RT_DIRS[code]);
+ }
  const recovery=rtRecoverySpeed();
  if(RT.reload){RT.reload=Math.max(0,RT.reload-dt*recovery);if(RT.reload===0)RT.ammo=rtCapacity();}
  if(RT.gun==='recharge'&&RT.ammo<rtCapacity()){RT.recharge+=dt*RT_CONFIG.rechargePerSecond*recovery;while(RT.recharge>=1&&RT.ammo<rtCapacity()){RT.ammo++;RT.recharge--;}if(RT.ammo>=rtCapacity())RT.recharge=0;}
@@ -11961,7 +12055,9 @@ function rtPlayerTick(dt){
   if(lead>0&&RT.freezeLead===0)stepSetTimeEffect(true);
   RT.freeze=Math.max(0,RT.freeze-Math.max(0,dt-lead));if(RT.freeze===0)rtEndFreeze();return;
  }
+ if(stepTestHooks.beforeRealtimeWorld?.(dt)===false)return;
  RT.world+=dt;
+ if(typeof rtEnemyActionTick==='function')rtEnemyActionTick();
  for(const motion of [...RT.enemyMotions]){
   const t=Math.min(1,(RT.world-motion.start)/RT_CONFIG.enemyMoveDuration);
   if(t>=.5&&!motion.applied){motion.applied=true;rtApply(motion.m,motion.p);motion.to={col:motion.m.col,row:motion.m.row};motion.after?.();}
@@ -11988,6 +12084,10 @@ function rtKey(code,down){
  if(code==='KeyR'){if(down)rtReload();return;}
  const dir=RT_DIRS[code];if(!dir){if(down&&code==='KeyE'){const handled=stepTestHooks.bombAction?.(player.facing);if(handled===undefined&&playerResources.bombs>0)placeBomb(player.col,player.row);}return;}
  if(code.startsWith('Key')){if(down)rtMove(dir);return;}
+ if(RT.gun==='pistol'){
+  if(down){RT.held.delete(code);RT.held.add(code);rtShoot(dir);}else RT.held.delete(code);
+  return;
+ }
  if(RT.gun!=='charge'){if(down)rtShoot(dir);return;}
  if(down)RT.held.add(code);
  else {const was=RT.held.delete(code);if(was&&RT.held.size===0){const circles=Math.floor(RT.charge+1e-7);if(circles>0)rtShoot(dir,circles);RT.charge=0;}}
@@ -12033,13 +12133,13 @@ const rtStyle=document.createElement('style');rtStyle.textContent=`
 .rt-skill{position:relative;width:48px;height:48px;border:2px solid #79c7d6;background:#20313d;overflow:hidden;flex:none}.rt-skill i{position:absolute;bottom:0;left:0;width:100%;background:#438d9f;transition:none}.rt-skill span{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:12px}.rt-skill.ready{border-color:#c0ffe8}.rt-skill.ready i{background:#277b63}
 #rt-state{min-width:130px}.realtime-grid #step-benefit{display:none}.rt-choice{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}.rt-choice select{background:#142c36;color:#e5f7ff;padding:7px;border:1px solid #558794}.rt-choice label{font-size:14px}
 `;document.head.append(rtStyle);
-const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option></select></label>';
+const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>';
 document.getElementById('start-menu-controls').before(rtChoices);document.getElementById('rt-mode').value=RT.enabled?'realtime':'interrupt';
 document.getElementById('rt-mode').onchange=event=>rtSetMode(event.target.value==='realtime');
 document.getElementById('rt-weapon').onchange=event=>{RT.gun=event.target.value;};
 function rtUpdateHUD(){
  if(!RT.enabled)return;
- const move=Math.max(0,RT.moveReady-RT.clock),gun=RT.reload?1-RT.reload/RT_CONFIG.reloadSeconds:RT.gun==='charge'?RT.charge/rtCapacity():RT.gun==='recharge'?RT.ammo>=rtCapacity()?1:RT.recharge:1;
+ const move=Math.max(0,RT.moveReady-RT.clock),gun=RT.gun==='pistol'?RT.pistolCharge:RT.reload?1-RT.reload/RT_CONFIG.reloadSeconds:RT.gun==='charge'?RT.charge/rtCapacity():RT.gun==='recharge'?RT.ammo>=rtCapacity()?1:RT.recharge:1;
  for(const [id,value]of [['rt-move',1-move/RT_CONFIG.moveCooldown],['rt-gun',gun]]){const e=document.getElementById(id),p=Math.min(1,Math.max(0,value));e.firstElementChild.style.height=p*100+'%';e.classList.toggle('ready',p>=1);}
  document.querySelector('#rt-gun span').textContent=RT.reload?'换弹':RT.gun==='charge'?'蓄力':'射击';
  document.getElementById('rt-state').textContent=RT.freeze>0?'子弹时间 '+RT.freeze.toFixed(1)+'s':'下一节拍 '+Math.max(0,RT.nextBeat-RT.world).toFixed(1)+'s';
@@ -12047,20 +12147,21 @@ function rtUpdateHUD(){
  rtRecoveryStat();
 }
 startGameFromMenu=function(){
- if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value==='realtime');RT.gun=document.getElementById('rt-weapon').value;}
- if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
+ if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value!=='interrupt');RT.gun=document.getElementById('rt-weapon').value;}
+ if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.pistolCharge=1;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
  rtLegacy.start();
 };
 updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)return;
  const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
- document.getElementById('start-menu-subtitle').textContent='即时走格 · 敌人每'+RT_CONFIG.beatSeconds+'秒推进 · 可选三类枪械';
+ document.getElementById('start-menu-subtitle').textContent='即时走格 · 可选弹匣枪／回充枪／蓄力枪／无限弹药手枪';
  document.getElementById('start-menu-controls').textContent=text;
- document.getElementById('help-details').textContent=text+'。长按不连续移动或普通射击。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
+ document.getElementById('help-details').textContent=text+'。手枪长按方向连续射击；其他枪械保持原输入。长按不连续移动。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
 };
 const rtActionBar=updateActionBar;
 updateActionBar=function(){if(!RT.enabled)return rtActionBar();document.getElementById('action-bar').textContent='WASD移动 · 方向键射击／按住蓄力 · R换弹 · E炸弹 · M地图';};
 stepDrawChargeRing=function(){if(!RT.enabled)return rtLegacy.chargeRing();if(RT.gun!=='charge')return;const q=cellRect(player.col,player.row);ctx.save();ctx.strokeStyle='#78efff';ctx.lineWidth=2;for(let i=0;i<rtCapacity();i++){ctx.beginPath();ctx.arc(q.cx,q.cy,5+i*3,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,Math.max(0,RT.charge-i)));ctx.stroke();}ctx.restore();};
 function rtAmmoCells(){
+ if(RT.gun==='pistol')return [];
  const count=rtCapacity();
  return Array.from({length:count},(_,i)=>{
   if(RT.gun==='charge')return Math.min(1,Math.max(0,RT.charge-i));
@@ -12071,6 +12172,7 @@ function rtAmmoCells(){
 function rtDrawAmmo(){
  if(!RT.enabled||!gameStarted||gameOver||playerStats.hp<=0)return;
  const cells=rtAmmoCells(),p=project(player.px,player.py);
+ if(!cells.length){rtDrawReloadTrack(p);return;}
  const gap=cells.length>20?.15:.25,height=Math.min(1.5,Math.max(.35,(CELL-gap*(cells.length-1))/cells.length)),width=2;
  const total=cells.length*(height+gap)-gap;
  const x=Math.max(2,Math.min(GAME_W-width-3,p.x+CELL*.38));
@@ -12087,6 +12189,7 @@ function rtDrawAmmo(){
  rtDrawReloadTrack(p);
 }
 function rtReloadProgress(){
+ if(RT.gun==='pistol')return RT.pistolCharge;
  if(RT.reload>0)return Math.min(1,Math.max(0,1-RT.reload/RT_CONFIG.reloadSeconds));
  if(RT.gun==='recharge'&&RT.ammo<rtCapacity())return Math.min(1,Math.max(0,RT.recharge));
  return null;
@@ -12111,60 +12214,25 @@ function rtActionFill(p,cells,progress){
  if(dy)return {left,top:dy>0?top:top+height*(1-progress),width,height:height*progress};
  return {left:left+width*(1-progress)/2,top:top+height*(1-progress)/2,width:width*progress,height:height*progress};
 }
-function rtReadyInterruptCells(m,p,s=RT.plans.get(m.id)){
- if(!s||!p.cells?.length||rtPlanProgress(s)<=0||rtPlanProgress(s)>=1)return [];
- const fill=rtActionFill(p,p.cells,rtPlanProgress(s)),dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
- return stepInterruptCells(m,p).filter(c=>{
-  if(Math.abs(dx)>=Math.abs(dy)&&dx){const front=dx>0?fill.left+fill.width:fill.left;return dx>0?front>=c.col&&front<c.col+1:front>c.col&&front<=c.col+1;}
-  if(dy){const front=dy>0?fill.top+fill.height:fill.top;return dy>0?front>=c.row&&front<c.row+1:front>c.row&&front<=c.row+1;}
-  const intersects=c.col+1>fill.left&&c.col<fill.left+fill.width&&c.row+1>fill.top&&c.row<fill.top+fill.height;
-  const inside=c.col>=fill.left&&c.col+1<=fill.left+fill.width&&c.row>=fill.top&&c.row+1<=fill.top+fill.height;return intersects&&!inside;
- });
-}
+function rtVisualProgress(m,p,s){return rtPlanProgress(s);}
 // 一个行动范围只计算一份进度，再裁剪到该行动实际覆盖的全部格子。
 drawDangerOverlay=function(){
- if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen||RT.freeze>0)return;ctx.save();
+ if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen)return;ctx.save();
  for(const m of monsters){const s=RT.plans.get(m.id);if(!s||m.hp<=0||s.early||s.until)continue;const p=singleStepResolvePlan(m,s.plan,{preview:true,turn:arenaEffects.turn});
   let cells=singleStepIsAttackPlan(p)?p.cells:[];let color=p.attackColor==='yellow'?'#ffcd48':'#ff7474';
-  if(!cells.length&&p.path?.length){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#74bdff';}
+  if(!cells.length&&p.path?.length&&RT.freeze<=0){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#ffcd48';}
   if(!cells.length)continue;
-  const fill=rtActionFill(p,cells,rtPlanProgress(s));
+  const progress=rtVisualProgress(m,p,s),fill=rtActionFill(p,cells,progress);
   ctx.save();ctx.beginPath();for(const c of cells){const q=cellRect(c.col,c.row);ctx.rect(q.xL+1,q.yT+1,q.w-2,q.h-2);}ctx.clip();
   ctx.globalAlpha=.48;ctx.fillStyle=color;ctx.beginPath();
-  for(const [i,[x,y]]of [[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]].entries()){
+  const polygon=typeof rtEnemyFillPolygon==='function'?rtEnemyFillPolygon(p,cells,progress):null;
+  for(const [i,[x,y]]of (polygon||[[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]]).entries()){
    const q=project(FLOOR_L+x*CELL,FLOOR_T+y*CELL);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);
   }ctx.closePath();ctx.fill();ctx.restore();
   for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
-  if(p.attackColor==='yellow'){
-   const ready=rtReadyInterruptCells(m,p,s);
-   rtInterruptPulse(s,ready,p);
-   for(const c of stepInterruptCells(m,p)){const q=cellRect(c.col,c.row),active=ready.some(x=>stepVariantCellMatches(x,c));ctx.strokeStyle=active?'rgba(255,255,255,'+(.55+.45*Math.sin(performance.now()/90)**2)+')':'#83909a';ctx.lineWidth=active?2:1;ctx.shadowColor='#fff';ctx.shadowBlur=active?5:0;ctx.strokeRect(q.xL+4,q.yT+4,q.w-8,q.h-8);}ctx.shadowBlur=0;
-  }
  }
  ctx.restore();
 };
-function rtInterruptWindow(p,cell){
- const left=Math.min(...p.cells.map(c=>c.col)),right=Math.max(...p.cells.map(c=>c.col+1)),top=Math.min(...p.cells.map(c=>c.row)),bottom=Math.max(...p.cells.map(c=>c.row+1));
- const dx=['fan','blast'].includes(p.type)?0:p.dir?.dx??p.dir?.dCol??0,dy=['fan','blast'].includes(p.type)?0:p.dir?.dy??p.dir?.dRow??0;
- let start,end;
- if(Math.abs(dx)>=Math.abs(dy)&&dx){start=dx>0?(cell.col-left)/(right-left):(right-cell.col-1)/(right-left);end=dx>0?(cell.col+1-left)/(right-left):(right-cell.col)/(right-left);}
- else if(dy){start=dy>0?(cell.row-top)/(bottom-top):(bottom-cell.row-1)/(bottom-top);end=dy>0?(cell.row+1-top)/(bottom-top):(bottom-cell.row)/(bottom-top);}
- else{
-  const cx=(left+right)/2,cy=(top+bottom)/2,hw=(right-left)/2,hh=(bottom-top)/2;
-  start=Math.max(Math.max(cell.col-cx,cx-cell.col-1,0)/hw,Math.max(cell.row-cy,cy-cell.row-1,0)/hh);
-  end=Math.max(Math.abs(cell.col-cx)/hw,Math.abs(cell.col+1-cx)/hw,Math.abs(cell.row-cy)/hh,Math.abs(cell.row+1-cy)/hh);
- }return {start:Math.max(0,start),end:Math.min(1,end)};
-}
-function rtInterruptPulse(state,ready,plan=state.plan){
- // 每个白格的动画覆盖它自己的有效窗口；离开窗口就没有残留动画。
- state.interruptKeys=new Set(ready.map(c=>c.col+','+c.row));state.interruptPulses=ready;
- ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.shadowColor='#fff';ctx.shadowBlur=7;
- for(const cell of ready){const window=rtInterruptWindow(plan,cell),t=Math.max(0,Math.min(1,(rtPlanProgress(state)-window.start)/(window.end-window.start||1))),q=cellRect(cell.col,cell.row);
-  const pulse=t<.3?1-(1-t/.3)**3:(1-(t-.3)/.7)**2,expand=-4+(CELL*.65+4)*pulse;
-  ctx.globalAlpha=.95;ctx.strokeRect(q.xL-expand,q.yT-expand,q.w+expand*2,q.h+expand*2);
- }
- ctx.restore();
-}
 const rtStatusUntil=arenaStatusUntil;
 arenaStatusUntil=function(m,key,steps){const result=rtStatusUntil(m,key,steps);if(RT.enabled&&key==='fear')m._rtFearFlash=RT.world;return result;};
 // 打断后由下向上恢复怪物颜色，不改变实际碰撞体。
@@ -12174,6 +12242,21 @@ drawMonsters=function(){if(!RT.enabled)return rtDrawMonsters();
  try{scrapDraw=function(key,x,y,w,h,alpha=1){const m=monsters.find(m=>RT.plans.get(m.id)?.until>RT.world&&Math.abs(project(m.px,m.py).x-(x+w/2))<w*.3&&Math.abs(project(m.px,m.py).y-(y+h*.66))<h*.3);
    if(!m)return original(key,x,y,w,h,alpha);const s=RT.plans.get(m.id),p=Math.min(1,(RT.world-s.interruptedAt)/(s.until-s.interruptedAt));
    original(key,x,y,w,h,alpha*.25);ctx.save();ctx.beginPath();ctx.rect(x,y+h*(1-p),w,h*p);ctx.clip();original(key,x,y,w,h,alpha);ctx.restore();};rtDrawMonsters();}finally{scrapDraw=original;}
+ for(const m of monsters){
+  const s=RT.plans.get(m.id),p=s?.plan,age=RT.world-(s?.start??-10);
+  if(m.hp<=0||!s||s.until||s.early||!singleStepIsAttackPlan(p)||!['red','yellow'].includes(p.attackColor))continue;
+  if(!singleStepIsAttackPlan(singleStepResolvePlan(m,p,{preview:true,turn:arenaEffects.turn})))continue;
+  const q=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*.9),color=p.attackColor==='red'?'#ff5353':'#ffcd48';
+  ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=8;ctx.font='bold 20px Microsoft YaHei UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',q.x,q.y);
+  if(p.attackColor==='red'&&age>=0&&age<RT_CONFIG.attackAlertSeconds){const t=age/RT_CONFIG.attackAlertSeconds,pulse=Math.sin(Math.PI*t),r=CELL*(.2+1.6*pulse),origin=project(m.px+CELL*((m.size||1)-1)/2,m.py+CELL*((m.size||1)-1)/2);
+   ctx.globalAlpha=.9*pulse;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(origin.x,origin.y,r,0,Math.PI*2);ctx.stroke();ctx.font='bold '+(20+24*pulse)+'px Microsoft YaHei UI';ctx.fillText('!',q.x,q.y);
+  }ctx.restore();
+ }
+ for(const m of monsters){if(m.hp<=0||m.jumperVanished)continue;
+  const tags=[['petrify','石化：停动停攻'],['ink','失明：默认行动'],['short','短路：停攻'],['rooted','束缚：停动']].filter(([key])=>arenaStatusActive(m,key)).map(([,label])=>label);
+  if(!tags.length)continue;const p=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*1.25);
+  ctx.save();ctx.font='bold 7px Microsoft YaHei UI';ctx.textAlign='center';ctx.fillStyle='#fff2c4';ctx.shadowColor='#18252d';ctx.shadowBlur=3;ctx.fillText(tags.join(' · '),p.x,p.y);ctx.restore();
+ }
  for(const m of monsters){if(m.hp<=0||m.jumperVanished||!arenaStatusActive(m,'fear'))continue;
   const p=project(m.px+CELL*((m.size||1)-1)/2,m.py-CELL*.9),age=RT.world-(m._rtFearFlash??-10);
   ctx.save();ctx.fillStyle='#3d205c';ctx.strokeStyle='#e9bdff';ctx.lineWidth=1.2;ctx.fillRect(p.x-16,p.y-6,32,12);ctx.strokeRect(p.x-16,p.y-6,32,12);
@@ -12198,7 +12281,37 @@ drawBullets=function(){
  ctx.restore();
 };
 const rtMonsterDamage=damageMonster;
-damageMonster=function(m,amount,...args){const hp=m.hp,result=rtMonsterDamage(m,amount,...args);if(RT.enabled){if(amount>0&&(m.hp<hp||m.arenaDummy))m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;if(!hasMonstersAlive())rtEndFreeze();}return result;};
+function rtActiveBreakGauge(m){const s=RT.enabled&&RT.plans.get(m.id);return m.hp>0&&s?.breakActive&&s.breakHp>0&&!s.until&&!s.early?s:null;}
+damageMonster=function(m,amount,...args){
+ const gauge=rtActiveBreakGauge(m),damage=Math.round(amount);
+ if(gauge&&damage>0){
+  const taken=Math.min(gauge.breakHp,damage);gauge.breakHp-=taken;m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;SFX.hit();
+  damageNumbers.push({x:m.px,y:m.py-10,text:'破招 -'+taken,life:.65,maxLife:.65,vx:0,vy:-18,color:'#ffe15d',showAt:args[0]?.at??performance.now()});
+  // 破条这一击全部用于打断条，不将溢出量穿透到生命。
+  if(gauge.breakHp<=0)rtBreakMonster(m,gauge);return;
+ }
+ const state=RT.enabled&&RT.plans.get(m.id),hp=m.hp;
+ if(state?.broken&&state.until>RT.world)amount*=RT_CONFIG.breakGauge.damageMultiplier;
+ const result=rtMonsterDamage(m,amount,...args);
+ if(RT.enabled){if(amount>0&&(m.hp<hp||m.arenaDummy))m._rtWhiteUntil=performance.now()+RT_CONFIG.hitFlashSeconds*1000;if(!hasMonstersAlive())rtEndFreeze();}return result;
+};
+const rtMonsterHealth=drawStepMonsterHealth;
+drawStepMonsterHealth=function(m,...args){
+ const s=rtActiveBreakGauge(m);if(!s||m.aiType?.startsWith('boss_'))return rtMonsterHealth(m,...args);
+ if(m.jumperVanished)return;const {x,y}=project(m.px,m.py),width=Math.min(24,CELL*.8),left=x-width/2,top=y+CELL*.25;
+ ctx.save();ctx.fillStyle='#30270c';ctx.fillRect(left-1,top-1,width+2,7);ctx.fillStyle='#ffe15d';ctx.shadowColor='#ffd43b';ctx.shadowBlur=5;ctx.fillRect(left,top,width*s.breakHp/s.breakMax,5);ctx.restore();
+};
+const rtBossHealth=drawStepBossHealth;
+drawStepBossHealth=function(now){
+ rtBossHealth(now);if(!RT.enabled)return;
+ const bosses=[...monsters.filter(m=>m.hp>0&&m.aiType?.startsWith('boss_')),...stepBossDefeats].sort((a,b)=>a.id-b.id);
+ for(const [i,row]of [...document.querySelectorAll('#boss-health > div')].entries()){
+  const m=bosses[i],bar=row.querySelector('progress');if(!m||!bar)continue;const s=rtActiveBreakGauge(m);
+  bar.classList.toggle('rt-break-gauge',!!s);bar.max=s?s.breakMax:m.maxHp;bar.value=s?s.breakHp:displayedStepMonsterHp(m,now);
+  bar.setAttribute('aria-label',m.name+(s?'的打断条':'的生命'));row.firstElementChild.textContent=m.name+(s?' · 破招':'');
+ }
+};
+const rtBreakStyle=document.createElement('style');rtBreakStyle.textContent='#boss-health progress.rt-break-gauge{height:26px;accent-color:#ffe15d;filter:drop-shadow(0 0 3px #ffd43b)}#boss-health progress.rt-break-gauge::-webkit-progress-value{background:#ffe15d}#boss-health progress.rt-break-gauge::-moz-progress-bar{background:#ffe15d}';document.head.append(rtBreakStyle);
 const rtMonsterSprite=stepDrawMonsterSprite;
 stepDrawMonsterSprite=function(key,x,y,w,h,alpha,m){ctx.save();try{if(RT.enabled&&m?._rtWhiteUntil>performance.now())ctx.filter='brightness(0) invert(1)';return rtMonsterSprite(key,x,y,w,h,alpha);}finally{ctx.restore();}};
 const rtStaticMonster=drawStaticWorldMonster;
@@ -12328,32 +12441,277 @@ resetGameToFloor1=function(...args){for(const floor of Object.values(allFloors))
 
 const RT_RUN_CONFIG={
   "stages": [
-    {"order":["normal","normal","treasure","normal","shop","normal","normal","boss"],"boss":"boss_jumper_i","shopMultiplier":2.4,
-     "rosters":[["fixed","fixed"],["fighter","fighter","fighter","fighter"],["fixed","fighter","fixed","fighter"],["fixed","fighter","fixed","fighter","fighter"],["fixed","fighter","fixed","fighter","fixed","fighter"]]},
-    {"order":["normal","treasure","normal","shop","normal","treasure","normal","normal","boss"],"boss":"duke_fly","shopMultiplier":4,
-     "rosters":[["mobile","mobile","mobile","mobile"],["fixed","mobile","fixed","mobile","fixed","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","mobile"]]},
-    {"order":["normal","normal","shop","normal","treasure","normal","normal","boss"],"boss":"boss_jumper_iii","shopMultiplier":6,
-     "rosters":[["big","big"],["fixed","mobile","fixed","mobile","fixed","mobile"],["big","fixed","fixed","big","fixed"],["fighter","mobile","fighter","mobile","fighter","mobile","fighter","mobile"],["fighter","mobile","fighter","mobile","fighter","mobile","fighter","mobile","fighter"]]}
+    {
+      "order": [
+        "normal",
+        "normal",
+        "treasure",
+        "normal",
+        "shop",
+        "normal",
+        "normal",
+        "boss"
+      ],
+      "boss": "boss_jumper_i",
+      "shopMultiplier": 2.4,
+      "rosters": [
+        [
+          "fixed",
+          "fixed"
+        ],
+        [
+          "fighter",
+          "fighter",
+          "fighter",
+          "fighter"
+        ],
+        [
+          "fixed",
+          "fighter",
+          "fixed",
+          "fighter"
+        ],
+        [
+          "fixed",
+          "fighter",
+          "fixed",
+          "fighter",
+          "fighter"
+        ],
+        [
+          "fixed",
+          "fighter",
+          "fixed",
+          "fighter",
+          "fixed",
+          "fighter"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "normal",
+        "treasure",
+        "normal",
+        "shop",
+        "normal",
+        "treasure",
+        "normal",
+        "normal",
+        "boss"
+      ],
+      "boss": "duke_fly",
+      "shopMultiplier": 4,
+      "rosters": [
+        [
+          "mobile",
+          "mobile",
+          "mobile",
+          "mobile"
+        ],
+        [
+          "fixed",
+          "mobile",
+          "fixed",
+          "mobile",
+          "fixed",
+          "mobile"
+        ],
+        [
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile"
+        ],
+        [
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "mobile"
+        ],
+        [
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "mobile"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "normal",
+        "normal",
+        "shop",
+        "normal",
+        "treasure",
+        "normal",
+        "normal",
+        "boss"
+      ],
+      "boss": "boss_jumper_iii",
+      "shopMultiplier": 6,
+      "rosters": [
+        [
+          "big",
+          "big"
+        ],
+        [
+          "fixed",
+          "mobile",
+          "fixed",
+          "mobile",
+          "fixed",
+          "mobile"
+        ],
+        [
+          "big",
+          "fixed",
+          "fixed",
+          "big",
+          "fixed"
+        ],
+        [
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile"
+        ],
+        [
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter",
+          "mobile",
+          "fighter"
+        ]
+      ]
+    }
   ],
-  "spawnWarningSeconds":0.6,
-  "spawnStaggerSeconds":0.2,
-  "waveGapSeconds":1,
-  "stairsDelaySeconds":2,
-  "coinLimit":999,
-  "coins":{
-    "normal":{"chance":0.6,"min":1,"max":4},
-    "heavy":{"chance":0.75,"min":2,"max":7},
-    "small":{"chance":0.45,"min":1,"max":2},
-    "crate":{"chance":0.8,"min":1,"max":5},
-    "boss":{"chance":1,"min":18,"max":30}
+  "spawnWarningSeconds": 0.6,
+  "spawnStaggerSeconds": 0.2,
+  "waveGapSeconds": 1,
+  "stairsDelaySeconds": 2,
+  "coinLimit": 999,
+  "coins": {
+    "normal": {
+      "chance": 0.6,
+      "min": 1,
+      "max": 4
+    },
+    "heavy": {
+      "chance": 0.75,
+      "min": 2,
+      "max": 7
+    },
+    "small": {
+      "chance": 0.45,
+      "min": 1,
+      "max": 2
+    },
+    "crate": {
+      "chance": 0.8,
+      "min": 1,
+      "max": 5
+    },
+    "boss": {
+      "chance": 1,
+      "min": 18,
+      "max": 30
+    }
   },
-  "templates":[
-    {"id":"compact","name":"紧凑场地","tiles":["XXXXXXXXXXXXX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XXXXXXXXXXXXX"]},
-    {"id":"wide","name":"宽阔场地","tiles":[".............",".............","...P.....P...",".............","...P.....P...",".............","............."]},
-    {"id":"cover","name":"中央掩体","tiles":["X...........X",".............","....#...#....",".............","....#...#....",".............","X...........X"]},
-    {"id":"offset","name":"不对称场地","tiles":["XXX..........","XXX..........",".......#.....",".............","....#........","..........XXX","..........XXX"]},
-    {"id":"lane","name":"宽走廊","tiles":["XXXXXXXXXXXXX","X...........X","X...P...P...X","X...........X","X...P...P...X","X...........X","XXXXXXXXXXXXX"]}
-  ]
+  "templates": [
+    {
+      "id": "compact",
+      "name": "紧凑场地",
+      "tiles": [
+        "XXXXXXXXXXXXX",
+        "XX.........XX",
+        "XX.........XX",
+        "XX.........XX",
+        "XX.........XX",
+        "XX.........XX",
+        "XXXXXXXXXXXXX"
+      ]
+    },
+    {
+      "id": "wide",
+      "name": "宽阔场地",
+      "tiles": [
+        ".............",
+        ".............",
+        "...P.....P...",
+        ".............",
+        "...P.....P...",
+        ".............",
+        "............."
+      ]
+    },
+    {
+      "id": "cover",
+      "name": "中央掩体",
+      "tiles": [
+        "X...........X",
+        ".............",
+        "....#...#....",
+        ".............",
+        "....#...#....",
+        ".............",
+        "X...........X"
+      ]
+    },
+    {
+      "id": "offset",
+      "name": "不对称场地",
+      "tiles": [
+        "XXX..........",
+        "XXX..........",
+        ".......#.....",
+        ".............",
+        "....#........",
+        "..........XXX",
+        "..........XXX"
+      ]
+    },
+    {
+      "id": "lane",
+      "name": "宽走廊",
+      "tiles": [
+        "XXXXXXXXXXXXX",
+        "X...........X",
+        "X...P...P...X",
+        "X...........X",
+        "X...P...P...X",
+        "X...........X",
+        "XXXXXXXXXXXXX"
+      ]
+    }
+  ],
+  "statDrops": {
+    "everyNormalRooms": 2,
+    "weights": {
+      "single_step_attack": 4,
+      "single_step_health": 3,
+      "single_step_range": 2,
+      "single_step_fire_rate": 3,
+      "realtime_magazine": 2,
+      "single_step_agility": 1
+    }
+  }
 }
 ;
 // 新版单线单局。旧版楼层对象保持原引用，切换规则时完整恢复。
@@ -12365,6 +12723,7 @@ function rtRunRandom(min,max){return min+Math.floor(Math.random()*(max-min+1));}
 TILE.BOUNDARY=6;TILE_WALKABLE[6]=false;TILE_BLOCKS_BULLET[6]=true;
 function rtRunGrid(template){return Array.from({length:COLS},(_,c)=>Array.from({length:ROWS},(_,r)=>template.tiles[r][c]==='X'?TILE.BOUNDARY:TILE_CHAR[template.tiles[r][c]]??TILE.FLOOR));}
 function rtRunBuild(){
+ RT_RUN.statRooms=0;
  const floors={};let index=0;
  for(const [stageIndex,stage]of RT_RUN_CONFIG.stages.entries()){
   let encounter=0;
@@ -12465,7 +12824,7 @@ function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
  const cfg=MONSTER_DB[id],size=cfg?.size||1,cells=[];
  for(let col=0;col<=COLS-size;col++)for(let row=0;row<=ROWS-size;row++){
   const footprint=Array.from({length:size*size},(_,i)=>({col:col+i%size,row:row+Math.floor(i/size)}));
-  if(!rtCellAvailable(col,row,{size,ignoreEntry}))continue;
+  if(!rtCellAvailable(col,row,{size,ignoreEntry,allowResources:true}))continue;
   if(footprint.some(p=>currentRoomGrid[p.col][p.row]===TILE.BOUNDARY||currentRoomGrid[p.col][p.row]===TILE.SPIKE||
    !TILE_WALKABLE[currentRoomGrid[p.col][p.row]]||Math.abs(p.col-player.col)+Math.abs(p.row-player.row)<=4||
    monsters.some(m=>m.hp>0&&isInMonsterFootprint(m,p.col,p.row))||reserved.some(x=>x.col===p.col&&x.row===p.row)))continue;
@@ -12485,7 +12844,7 @@ function rtRunMonsterCoin(m){return rtRunCoinAmount(m.aiType?.startsWith('boss_'
 function rtRunSpawn(entry){
  const cfg=MONSTER_DB[entry.id];
  // 安全距离只用于第一次选点。预告后玩家靠近不构成占格冲突，不能因此取消或延期。
- const valid=entry.cell&&rtCellAvailable(entry.cell.col,entry.cell.row,{size:cfg.size||1,ignoreEntry:entry});
+ const valid=entry.cell&&rtCellAvailable(entry.cell.col,entry.cell.row,{size:cfg.size||1,ignoreEntry:entry,allowResources:true});
  if(!valid){entry.cell=rtRunChooseSpawn(entry.id,[],entry);entry.start=RT.world;entry.due=RT.world+RT_RUN_CONFIG.spawnWarningSeconds;return false;}
  // 预告格已完成实体占格校验；不要让公共生成器再按首次进房的距离规则拒绝它。
  const tags=cfg.movementTags||(cfg.aiType==='boss_duke'?['飞行']:['地面']),before=new Set(monsters.map(m=>m.id));
@@ -12522,11 +12881,17 @@ function rtRunBankCoins(){
  }
  resourcesOnGround=resourcesOnGround.filter(r=>!r._rtBanked);rtRunRoom()._groundResources=resourcesOnGround;
 }
+function rtRunStatDrop(){
+ const weights=RT_RUN_CONFIG.statDrops.weights,entries=Object.entries(weights).filter(([id,w])=>w>0&&ITEMS_DB[id]&&isEligibleItemDrop(id)&&!(RT.gun==='pistol'&&['single_step_fire_rate','realtime_magazine'].includes(id)));
+ if(!entries.length)return null;let roll=Math.random()*entries.reduce((n,[,w])=>n+w,0);const id=(entries.find(([,w])=>(roll-=w)<0)||entries.at(-1))[0];
+ spawnItemOnGrid(player.col,player.row,id);const state=rtRunState();if(state)state.statReward=id;return id;
+}
 function rtRunClear(){
  const room=rtRunRoom(),state=room?._rtRun;if(!state||state.cleared||stepSplitting)return;
  state.cleared=true;state.stairsAt=RT.clock+RT_RUN_CONFIG.stairsDelaySeconds;inCombat=false;rtEndFreeze();stepClearedRooms.add(room);
  turnState.phase='player_select';rollRoomClearDrop();
  if(room.type==='boss')spawnBossRoomItem();
+ if(room.type==='normal'){RT_RUN.statRooms=(RT_RUN.statRooms||0)+1;if(RT_RUN.statRooms%RT_RUN_CONFIG.statDrops.everyNormalRooms===0)rtRunStatDrop();}
  arenaRoomCleared();updateUI();updateFloorUI();SFX.door();
 }
 const rtRunCombat=updateRoomCombatState;
@@ -12571,19 +12936,19 @@ stepBossPlace=function(m,to,stomp){
 const rtRunResourceRoll=rollResourceDrop;
 rollResourceDrop=function(table){const drops=rtRunResourceRoll(table);if(!RT.enabled)return drops;return drops.filter(id=>!['bomb','key'].includes(RESOURCE_DB[id]?.type)&&(!rtRunActive()||table==='resource_drop_shop_stock'||RESOURCE_DB[id]?.type!=='coin'));};
 const rtRunResourceSpawn=spawnResourceOnGrid;
-function rtCellAvailable(col,row,{size=1,ignoreEntry=null,ignoreMonster=null}={}){
+function rtCellAvailable(col,row,{size=1,ignoreEntry=null,ignoreMonster=null,allowResources=false}={}){
  for(let dc=0;dc<size;dc++)for(let dr=0;dr<size;dr++){
   const c=col+dc,r=row+dr;if(currentRoomGrid?.[c]?.[r]!==TILE.FLOOR||player.col===c&&player.row===r)return false;
   if(RT_RUN.placementReserve?.has(c+','+r)||RT.enemyMotions.some(x=>x.m.hp>0&&singleStepFootprint(x.m,x.to.col,x.to.row).some(p=>p.col===c&&p.row===r)))return false;
-  if(itemsOnGround.some(o=>o.col===c&&o.row===r)||resourcesOnGround.some(o=>o.col===c&&o.row===r)||monsters.some(o=>o!==ignoreMonster&&o.hp>0&&isInMonsterFootprint(o,c,r)))return false;
+  if(itemsOnGround.some(o=>o.col===c&&o.row===r)||!allowResources&&resourcesOnGround.some(o=>o.col===c&&o.row===r)||monsters.some(o=>o!==ignoreMonster&&o.hp>0&&isInMonsterFootprint(o,c,r)))return false;
   if((rtRunState()?.pending||[]).some(e=>e!==ignoreEntry&&e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(p=>p.col===c&&p.row===r)))return false;
  }return true;
 }
 function rtFindSpawnCell(col,row,options){const choices=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,options))choices.push({col:c,row:r});choices.sort((a,b)=>Math.abs(a.col-col)+Math.abs(a.row-row)-Math.abs(b.col-col)-Math.abs(b.row-row));return choices[0]||null;}
-// 掉落避让已经落位的怪物，不把金币和道具变成可阻挡敌人的掩体。
+// 怪物可踩在金币／补给上；道具仍避让，资源不再被移动中的怪物挤走。
 function rtRehomeGroundObjects(m){
  if(!RT.enabled||m.jumperVanished)return;
- for(const [kind,list]of [['item',itemsOnGround],['resource',resourcesOnGround]])for(const object of [...list]){
+ for(const [kind,list]of [['item',itemsOnGround]])for(const object of [...list]){
   if(!isInMonsterFootprint(m,object.col,object.row))continue;
   const cell=rtFindSpawnCell(object.col,object.row);
   if(cell){const p=gridToPixel(cell.col,cell.row);Object.assign(object,cell,{px:p.x,py:p.y});}
@@ -12605,7 +12970,7 @@ spawnItemOnGrid=function(col,row,id){
 function rtFlushDeferred(){
  if(!RT.enabled)return;
  for(const drop of [...RT_RUN.deferred]){
-  const cell=rtFindSpawnCell(drop.col,drop.row,{size:drop.entity?.size||1});if(!cell)continue;
+  const cell=rtFindSpawnCell(drop.col,drop.row,{size:drop.entity?.size||1,allowResources:drop.kind==='monster'});if(!cell)continue;
   RT_RUN.deferred.splice(RT_RUN.deferred.indexOf(drop),1);
   if(drop.kind==='monster'){Object.assign(drop.entity,cell);rtAlignMonster(drop.entity);monsters.push(drop.entity);}
   else if(drop.kind==='item')rtRunItemSpawn(cell.col,cell.row,drop.cfgId);
@@ -12615,7 +12980,7 @@ function rtFlushDeferred(){
 const rtSafeChildSpawn=stepSpawnChild;
 stepSpawnChild=function(parent,col,row){
  if(!RT.enabled)return rtSafeChildSpawn(parent,col,row);
- const cell=rtFindSpawnCell(col,row),child=rtSafeChildSpawn(parent,cell?.col??col,cell?.row??row);rtAlignMonster(child);
+ const cell=rtFindSpawnCell(col,row,{allowResources:true}),child=rtSafeChildSpawn(parent,cell?.col??col,cell?.row??row);rtAlignMonster(child);
  if(!cell){monsters.splice(monsters.indexOf(child),1);RT_RUN.deferred.push({kind:'monster',entity:child,col,row});}
  return child;
 };
@@ -12623,9 +12988,9 @@ const rtSafeMonsterSpawn=spawnMonsterAtRandomPos;
 spawnMonsterAtRandomPos=function(id,tags,anchor,exact){
  if(!RT.enabled)return rtSafeMonsterSpawn(id,tags,anchor,exact);
  const mapped=stepEnemyAlias(id),size=MONSTER_DB[mapped]?.size||1;
- if(exact&&!rtCellAvailable(exact.col,exact.row,{size}))return false;
+ if(exact&&!rtCellAvailable(exact.col,exact.row,{size,allowResources:true}))return false;
  if(exact)return rtSafeMonsterSpawn(id,tags,anchor,exact);
- const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,{size})&&Math.abs(c-player.col)+Math.abs(r-player.row)>4&&(!anchor||Math.abs(c-anchor.col)+Math.abs(r-anchor.row)===1))cells.push({col:c,row:r});
+ const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(rtCellAvailable(c,r,{size,allowResources:true})&&Math.abs(c-player.col)+Math.abs(r-player.row)>4&&(!anchor||Math.abs(c-anchor.col)+Math.abs(r-anchor.row)===1))cells.push({col:c,row:r});
  return cells.length?rtSafeMonsterSpawn(id,tags,null,cells[rtRunRandom(0,cells.length-1)]):false;
 };
 const rtShopRoll=rollShopSlots;
@@ -12724,9 +13089,9 @@ rtRunCatalog();
 
 // 切换正式规则与旧版对照，沿用当前场地布置。
 function selectArenaAttackRules() {
-  const realtime=arenaControl('rules').value==='realtime';
-  rtSetMode(realtime);
-  RT.gun=arenaControl('gun').value;
+  const mode=arenaControl('rules').value,realtime=['realtime','onslaught'].includes(mode);
+  toSetMode(mode);
+  RT.gun=mode==='onslaught'?'pistol':arenaControl('gun').value;
   arenaOptions();
   stepAttackVariantsEnabled = realtime || arenaControl('rules').value === 'interrupt';
   updateStepCombatHelp(stepAttackVariantsEnabled);
@@ -12752,7 +13117,7 @@ arenaPanel.innerHTML = `
       <option value="interrupt" selected>黄格打断红格闪避版</option>
       <option value="realtime">即时走格版</option>
     </select></label>
-    <label>新版枪械<select id="arena-gun"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option></select></label>
+    <label>新版枪械<select id="arena-gun"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>
     <label>类别<select id="arena-kind" disabled>
       <option value="dummy">无限生命木桩</option><option value="item">道具</option><option value="terrain">地形／障碍</option>
       <option value="monster">怪物</option><option value="resource">补给</option><option value="start">玩家起点</option>
@@ -12959,7 +13324,7 @@ function arenaLoad(editing, advance) {
   inCombat = monsters.some(m => !m.arenaDummy);
   resetItemRoomEffects();
   singleStepReset();
-  if(RT.enabled){RT.clock=0;RT.moveReady=RT.reload=RT.recharge=RT.charge=0;RT.ammo=RT_CONFIG.magazine;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
+  if(RT.enabled){RT.clock=0;RT.moveReady=RT.reload=RT.recharge=RT.charge=0;RT.pistolCharge=1;RT.ammo=RT_CONFIG.magazine;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
   updateUI();
   updateActionBar();
   arenaResetDamage();
@@ -13431,6 +13796,628 @@ document.getElementById('btn-retry-victory').addEventListener('click',event=>{
   event.stopImmediatePropagation();
   arenaLoad(false);
 },true);
+
+// 即时版招式定义与执行；旧单步版继续走原调度。attackMode区分两类黄色攻击。
+const RT_ENEMY=RT_CONFIG.enemyBehaviors;
+function rtTagAttack(p,mode='normal-yellow',extra={}){return {...p,attackMode:mode,attackColor:mode==='red'?'red':'yellow',breakCapacity:0,...extra};}
+function rtSquareTarget(){const cells=[];for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){const c={col:player.col+dc,row:player.row+dr};if(stepBossInRoom(c))cells.push(c);}return cells;}
+function rtSpecial(action,cells,seconds,capacity=0,extra={}){
+ return rtTagAttack({type:'rt-special',action,cells,windupSeconds:seconds},capacity>0?'break-yellow':'normal-yellow',{breakCapacity:capacity,...extra});
+}
+const rtActionAttackBase=stepEnemyAttackPlan;
+stepEnemyAttackPlan=function(m,target){
+ if(!RT.enabled)return rtActionAttackBase(m,target);
+ if(m.cfgId==='step_fixed'){
+  const dx=target.col-m.col,dy=target.row-m.row,range=dx&&dy?Math.ceil(RT_ENEMY.fixed.range*RT_ENEMY.diagonalRangeScale):RT_ENEMY.fixed.range;
+  if(!dx&&!dy||dx&&dy&&Math.abs(dx)!==Math.abs(dy)||Math.max(Math.abs(dx),Math.abs(dy))>range)return null;
+  const dir={dx:Math.sign(dx),dy:Math.sign(dy)},cells=singleStepRay(m,dir.dx,dir.dy,RT_ENEMY.fixed.range);
+  return cells.some(c=>stepVariantCellMatches(c,target))?rtTagAttack({type:'shot',cells,dir,origin:{col:m.col,row:m.row}}):null;
+ }
+ const p=rtActionAttackBase(m,target);if(!p)return p;
+ if(m.cfgId==='step_mobile'&&p.attackColor==='yellow'){
+  const cells=singleStepRay(m,p.dir.dx,p.dir.dy,RT_ENEMY.mobile.meleeRange);
+  return cells.some(c=>stepVariantCellMatches(c,target))?rtTagAttack({...p,type:'strike',cells}):null;
+ }
+ return rtTagAttack(p,p.attackColor==='red'?'red':'normal-yellow');
+};
+const rtActionIsAttack=stepTestHooks.isArenaAttack;
+stepTestHooks.isArenaAttack=p=>p?.type==='rt-special'||rtActionIsAttack?.(p);
+
+// 生成预告只选择最终可用的格子；移动召唤按完整路线的最终占格反推。
+const rtActionCellBase=rtCellAvailable;
+// 斜向射击按格数缩放；移动、冲刺和玩家射程不使用此系数。
+const rtActionRay=singleStepRay;
+singleStepRay=function(m,dx,dy,range,...args){return rtActionRay(m,dx,dy,RT.enabled&&dx&&dy?Math.ceil(range*RT_ENEMY.diagonalRangeScale):range,...args);};
+function rtCastReserves(col,row,ignore){return [...RT.plans.entries()].some(([id,s])=>id!==ignore?.id&&!s.until&&s.plan.spawnCells?.some(c=>c.col===col&&c.row===row))||(RT.enemySpawns||[]).some(e=>e.cell?.col===col&&e.cell?.row===row);}
+rtCellAvailable=function(col,row,options={}){
+ if(!rtActionCellBase(col,row,options))return false;
+ return !RT.enabled||!Array.from({length:options.size||1},(_,dc)=>Array.from({length:options.size||1},(_,dr)=>({col:col+dc,row:row+dr}))).flat().some(c=>rtCastReserves(c.col,c.row,options.ignoreCast));
+};
+function rtSpawnLegal(cell,m,final=m){
+ return rtActionCellBase(cell.col,cell.row,{ignoreMonster:m,allowResources:true})&&!singleStepFootprint(m,final.col,final.row).some(c=>stepVariantCellMatches(c,cell))&&!rtCastReserves(cell.col,cell.row,m);
+}
+function rtSpawnChoices(m,final=m,adjacent=false){
+ const out=[];for(let col=0;col<COLS;col++)for(let row=0;row<ROWS;row++){
+  if(adjacent&&Math.max(Math.abs(col-m.col),Math.abs(row-m.row))!==1)continue;
+  const c={col,row};if(rtSpawnLegal(c,m,final))out.push(c);
+ }return out;
+}
+function rtPickCells(choices,n){const out=[];while(choices.length&&out.length<n){const c=singleStepPick(choices);out.push(c);choices.splice(choices.indexOf(c),1);}return out;}
+const rtActionPlanBase=stepEnemyPlan;
+function rtReservedPopulation(id,action){return monsters.filter(o=>o.hp>0&&o.cfgId===id&&(id!=='step_mobile'||o._bossSummoned)).length+[...SINGLE_STEP.plans.entries()].reduce((n,[key,p])=>n+(p.action===action&&!RT.plans.get(key)?.until?(p.spawnCells?.length||0):0),0)+(RT.enemySpawns||[]).filter(e=>e.id===id).length;}
+stepEnemyPlan=function(m,...args){
+ if(RT.enabled&&m.cfgId==='step_big'&&Math.abs(m.col-player.col)+Math.abs(m.row-player.row)<=stepEnemyDefinition(m).chase&&rtReservedPopulation('step_big','slime-clone')<RT_ENEMY.slime.aliveLimit){
+  const cells=rtSpawnChoices(m,m,true);if(cells.length&&monsterActionRandom()<RT_ENEMY.slime.cloneChance){const spawnCells=rtPickCells(cells,1);return rtSpecial('slime-clone',spawnCells,RT_ENEMY.slime.cloneWindup,RT_ENEMY.slime.cloneCapacity,{spawnCells});}
+ }
+ return rtActionPlanBase(m,...args);
+};
+
+function rtDriftStep(m,from,dir){
+ const legal=(col,row)=>singleStepFootprint(m,col,row).every(c=>stepBossInRoom(c)&&currentRoomGrid[c.col][c.row]!==TILE.BOUNDARY)&&!monsters.some(o=>o!==m&&o.hp>0&&(o.size||1)>1&&singleStepFootprint(m,col,row).some(c=>isInMonsterFootprint(o,c.col,c.row)));
+ let {dCol:dx,dRow:dy}=dir;
+ if(!legal(from.col+dx,from.row))dx=-dx;if(!legal(from.col,from.row+dy))dy=-dy;
+ let to={col:from.col+dx,row:from.row+dy};if(!legal(to.col,to.row)){dx=-dx;dy=-dy;to={col:from.col+dx,row:from.row+dy};}
+ if(!legal(to.col,to.row))to={...from};return {from:{...from},to,dir:{dCol:dx,dRow:dy}};
+}
+function rtDriftRoute(m,seconds){
+ const route=[];let from={col:m.col,row:m.row},dir={...(m._diagDir||{dCol:m.col+.5>=(COLS-1)/2?-1:1,dRow:m.row+.5>=(ROWS-1)/2?-1:1})};
+ for(let time=0;time<seconds-1e-8;time+=RT_ENEMY.fly.stepSeconds){const step=rtDriftStep(m,from,dir);route.push({...step,offset:time,duration:Math.min(RT_ENEMY.fly.stepSeconds,seconds-time),applied:false});from=step.to;dir=step.dir;}return route;
+}
+function rtLobPlan(index=0){const c=RT_ENEMY.jumper;return rtSpecial('jumper-lob',rtSquareTarget(),index?c.lobInterval:c.lobWindup,index?c.repeatCapacity:c.lobCapacity,{index,targetLocked:false,centerFill:true});}
+const rtActionBossSequence=stepBossSequence;
+const rtActionBossPhase=stepBossMakePhase;
+stepBossMakePhase=function(m,sequence){const p=rtActionBossPhase(m,sequence);return RT.enabled&&p.attackColor&&singleStepIsAttackPlan(p)?rtTagAttack(p,p.attackColor==='red'?'red':'normal-yellow'):p;};
+stepBossSequence=function(m,action){
+ if(!RT.enabled)return rtActionBossSequence(m,action);
+ const kind=stepBossKind(m);
+ if(kind==='jumper'&&action==='shot'){m._shaking=true;return rtLobPlan();}
+ if(kind==='fly'&&action==='move'){
+  const route=rtDriftRoute(m,RT_ENEMY.fly.stepSeconds);return rtSpecial('fly-move',singleStepFootprint(m,route[0].to.col,route[0].to.row),RT_ENEMY.fly.stepSeconds,0,{driftRoute:route,fillDirection:{dx:route[0].dir.dCol,dy:route[0].dir.dRow},driftProgress:0});
+ }
+ if(kind==='fly'&&action==='summon'){
+  const route=rtDriftRoute(m,RT_ENEMY.fly.summonWindup),final=route.at(-1).to,spawnCells=rtPickCells(rtSpawnChoices(m,final),RT_ENEMY.fly.summonCount);
+  if(spawnCells.length<RT_ENEMY.fly.summonCount)return stepBossSequence(m,'move');
+  return rtSpecial('fly-summon',spawnCells,RT_ENEMY.fly.summonWindup,RT_ENEMY.fly.summonCapacity,{driftRoute:route,spawnCells});
+ }
+ const p=rtActionBossSequence(m,action),mode=kind==='fly'&&action==='shot'?'red':p.attackColor==='red'?'red':'normal-yellow';
+ return rtTagAttack(p,mode);
+};
+const rtActionBossChoose=stepBossChoose;
+stepBossChoose=function(m){
+ if(!RT.enabled)return rtActionBossChoose(m);
+ const kind=stepBossKind(m),strip=stepBossStrip(m),config=STEP_BOSSES[kind];
+ const choices=config.actions.filter(a=>(kind==='fly'&&a.id==='shot'||a.condition!=='in_range'||strip.cells.some(c=>stepVariantCellMatches(c,player)))&&(a.id!=='summon'||rtReservedPopulation('step_mobile','fly-summon')+RT_ENEMY.fly.summonCount<=RT_ENEMY.fly.summonLimit&&rtSpawnChoices(m,rtDriftRoute(m,RT_ENEMY.fly.summonWindup).at(-1).to).length>=RT_ENEMY.fly.summonCount));
+ const weight=a=>kind==='jumper'?RT_ENEMY.jumper.weights[a.id]:a.weight;let roll=monsterActionRandom()*choices.reduce((n,a)=>n+weight(a),0);
+ return stepBossSequence(m,(choices.find(a=>(roll-=weight(a))<0)||choices.at(-1)).id);
+};
+const rtActionNext=stepTestHooks.nextEnemyPlan;
+stepTestHooks.nextEnemyPlan=function(m,p){
+ if(RT.enabled&&p.type==='rt-special'){
+  m._shaking=false;
+  if(p.action==='jumper-lob'&&p.index+1<RT_ENEMY.jumper.lobCount){m._shaking=true;return rtLobPlan(p.index+1);}
+  if(stepBossKind(m))return p.action==='fly-move'?stepBossChoose(m):{type:'boss-phase',stage:'recover',cells:[]};
+  return {type:'recover',cells:[]};
+ }return rtActionNext?.(m,p);
+};
+function rtSpawnActor(m,id,cell){
+ const before=new Set(monsters.map(o=>o.id)),cfg=MONSTER_DB[id];
+ const created=stepSpawnOriginal(id,cfg.movementTags||(id==='step_mobile'?['飞行']:['地面']),null,cell,{roomSpawn:false});
+ const child=created&&monsters.find(o=>!before.has(o.id)&&o.col===cell.col&&o.row===cell.row&&o.cfgId===id);
+ if(child){delete child._stepJump;rtAlignMonster(child);if(id==='step_big')child.hp=child.maxHp=m.maxHp;else child._bossSummoned=true;if(rtRunActive())child._rtCoin=rtRunMonsterCoin(child);}
+ return child;
+}
+function rtReleaseSpawns(m,p){
+ const cells=[...p.spawnCells];p.spawnCells=[];
+ for(const cell of cells){if(rtSpawnLegal(cell,m)&&rtSpawnActor(m,p.action==='slime-clone'?'step_big':'step_mobile',cell))continue;
+  const next=rtPickCells(rtSpawnChoices(m,m,p.action==='slime-clone'),1)[0];(RT.enemySpawns||=[]).push({owner:m,id:p.action==='slime-clone'?'step_big':'step_mobile',cell:next,start:RT.world,due:RT.world+RT_ENEMY.fly.retryWarning,adjacent:p.action==='slime-clone'});
+ }
+}
+const rtActionApply=singleStepApplyPlan;
+singleStepApplyPlan=function(m,p){
+ if(!RT.enabled||p.type!=='rt-special')return rtActionApply(m,p);
+ m._shaking=false;
+ if(p.action==='jumper-lob'){
+  if(p.cells.some(c=>stepVariantCellMatches(c,player)))damagePlayer(1,m.id);
+  for(const to of p.cells){singleStepVisualShot({...m,col:to.col,row:to.row},to,false,{dx:0,dy:1});const shot=SINGLE_STEP.shots.at(-1);shot.from.y-=CELL*3;shot.travel=RT_CONFIG.projectileVisualSeconds*1000;}
+ }
+ if(p.action==='slime-clone'||p.action==='fly-summon')rtReleaseSpawns(m,p);
+};
+function rtUpdateDrift(m,s){
+ const p=s.plan;if(!p.driftRoute?.length||s.until)return;
+ if(arenaStatusActive(m,'petrify')||arenaStatusActive(m,'rooted')){p.driftSuppressed=true;rtAlignMonster(m);return;}
+ if(p.driftSuppressed){const elapsed=Math.max(0,RT.world-s.start);p.driftRoute=rtDriftRoute(m,Math.max(0,s.due-RT.world)).map(step=>({...step,offset:step.offset+elapsed}));p.driftSuppressed=false;if(!p.driftRoute.length)return;}
+ const elapsed=Math.min(s.due-s.start,Math.max(0,RT.world-s.start));let current=p.driftRoute.at(-1),t=1;
+ for(const segment of p.driftRoute){if(elapsed+1e-8<segment.offset)break;const fraction=Math.min(1,Math.max(0,(elapsed-segment.offset)/segment.duration));
+  if(fraction>=.5&&!segment.applied){const hit=singleStepFootprint(m,segment.to.col,segment.to.row).some(c=>stepVariantCellMatches(c,player));if(stepBossPlace(m,segment.to)){if(hit)damagePlayer(1,m.id);m._diagDir={...segment.dir};}else segment.to={col:m.col,row:m.row};segment.applied=true;}
+  if(fraction<1){current=segment;t=fraction;break;}
+ }
+ const a=gridToPixel(current.from.col,current.from.row),b=gridToPixel(current.to.col,current.to.row);m.px=a.x+(b.x-a.x)*t;m.py=a.y+(b.y-a.y)*t;delete m._stepJump;m._visualPath=[];
+ if(p.action==='fly-move'){p.cells=singleStepFootprint(m,current.to.col,current.to.row);p.fillDirection={dx:current.dir.dCol,dy:current.dir.dRow};p.driftProgress=t;}
+}
+function rtEnemyActionTick(){
+ if(!RT.enabled||RT.freeze>0)return;
+ for(const m of [...monsters]){const s=RT.plans.get(m.id);if(!s||s.until||s.early)continue;const p=s.plan;
+  if(p.action==='jumper-lob'&&!p.targetLocked){p.cells=rtSquareTarget();if(RT.world+1e-8>=s.due-RT_ENEMY.jumper.lockSeconds)p.targetLocked=true;}
+  rtUpdateDrift(m,s);
+ }
+ for(const entry of [...RT.enemySpawns||[]]){if(RT.world+1e-8<entry.due)continue;
+  const i=RT.enemySpawns.indexOf(entry);RT.enemySpawns.splice(i,1);
+  if(entry.cell&&rtSpawnLegal(entry.cell,entry.owner)&&rtSpawnActor(entry.owner,entry.id,entry.cell))continue;
+  entry.cell=rtPickCells(rtSpawnChoices(entry.owner,entry.owner,entry.adjacent),1)[0];entry.start=RT.world;entry.due=RT.world+RT_ENEMY.fly.retryWarning;RT.enemySpawns.push(entry);
+ }
+}
+const rtActionRoom=rtNewRoom;
+rtNewRoom=function(){RT.enemySpawns=[];return rtActionRoom();};
+const rtActionResolve=singleStepResolvePlan;
+singleStepResolvePlan=function(m,p,options){
+ if(RT.enabled&&p.action==='fly-move')return arenaStatusActive(m,'petrify')||arenaStatusActive(m,'rooted')?{type:'wait',cells:[]}:p;
+ return rtActionResolve(m,p,options);
+};
+const rtActionDisplace=singleStepDisplaceMonster;
+singleStepDisplaceMonster=function(m,col,row){
+ if(!RT.enabled)return rtActionDisplace(m,col,row);
+ const old=RT.plans.get(m.id),drifting=old?.plan.driftRoute;
+ rtActionDisplace(m,col,row);
+ if(old?.plan.action==='slime-clone')old.plan.spawnCells=old.plan.cells;
+ if(drifting&&old&&!old.until){
+  const elapsed=Math.max(0,RT.world-old.start),remaining=Math.max(0,old.due-RT.world);
+  const route=rtDriftRoute(m,remaining);old.plan.driftRoute=route.map(s=>({...s,offset:s.offset+elapsed}));
+  // 召唤点仍保留原预告；释放时若与改变后的终点冲突，则换点并重新完整预告。
+  if(old.plan.spawnCells)old.plan.cells=old.plan.spawnCells;
+ }
+};
+const rtActionFrozen=rtAlignFrozenWorld;
+rtAlignFrozenWorld=function(){rtActionFrozen();for(const m of monsters){const s=RT.plans.get(m.id);if(s?.plan.driftRoute)rtUpdateDrift(m,s);}};
+const rtActionBreak=rtBreakMonster;
+rtBreakMonster=function(m,state){rtActionBreak(m,state);m._shaking=false;rtAlignMonster(m);};
+const rtActionAnimate=animateMonsters;
+animateMonsters=function(dt){
+ if(!RT.enabled)return rtActionAnimate(dt);const all=monsters;
+ monsters=all.filter(m=>!RT.plans.get(m.id)?.plan.driftRoute);
+ try{return rtActionAnimate(dt);}finally{monsters=all;}
+};
+const rtActionProgress=rtVisualProgress;
+rtVisualProgress=function(m,p,s){return p.action==='fly-move'?p.driftProgress??rtPlanProgress(s):rtActionProgress(m,p,s);};
+function rtEnemyFillPolygon(p,cells,t){
+ if(!p.fillDirection)return null;const {dx,dy}=p.fillDirection;
+ const l=Math.min(...cells.map(c=>c.col)),r=Math.max(...cells.map(c=>c.col+1)),top=Math.min(...cells.map(c=>c.row)),b=Math.max(...cells.map(c=>c.row+1));
+ const corners=[[l,top],[r,top],[r,b],[l,b]],dot=([x,y])=>dx*x+dy*y,values=corners.map(dot),cut=Math.min(...values)+(Math.max(...values)-Math.min(...values))*t,out=[];
+ for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],da=dot(a)-cut,db=dot(b)-cut;if(da<=0)out.push(a);if((da<0&&db>0)||(da>0&&db<0)){const u=da/(da-db);out.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]);}}
+ return out;
+}
+const rtActionAlive=hasMonstersAlive;
+hasMonstersAlive=function(){return rtActionAlive()||RT.enabled&&Boolean(RT.enemySpawns?.length);};
+const rtActionOverlay=drawDangerOverlay;
+drawDangerOverlay=function(){rtActionOverlay();if(!RT.enabled)return;ctx.save();ctx.strokeStyle='#ffcd48';ctx.fillStyle='#ffcd48';ctx.lineWidth=1.5;
+ for(const entry of RT.enemySpawns||[]){if(!entry.cell)continue;const q=cellRect(entry.cell.col,entry.cell.row);ctx.globalAlpha=.45*Math.min(1,(RT.world-entry.start)/(entry.due-entry.start));ctx.fillRect(q.xL+1,q.yT+1,q.w-2,q.h-2);ctx.globalAlpha=1;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}ctx.restore();};
+// 抛射与召唤等待期间持续抖动；不改变逻辑占格。
+const rtActionMonsterSprite=stepDrawMonsterSprite;
+stepDrawMonsterSprite=function(key,x,y,w,h,alpha,m){const p=RT.enabled&&RT.plans.get(m?.id);const shake=p&&!p.until&&p.plan.action==='jumper-lob'?Math.sin(RT.world*70)*1.5:0;return rtActionMonsterSprite(key,x+shake,y,w,h,alpha,m);};
+
+const TO_CONFIG={
+  "id": "onslaught",
+  "name": "限时激战版",
+  "initialSeconds": 20,
+  "pressureStartsAt": 20,
+  "returnFadeSeconds": 60,
+  "enemyHp": {"fixed": 6, "fighter": 10, "mobile": 8, "big": 12, "small": 4},
+  "bossHp": {"boss_jumper_i": 180, "boss_jumper_ii": 260, "boss_jumper_iii": 500, "duke_fly": 320},
+  "jumperSlam": {"shakeSeconds": 0.5, "vanishSeconds": 0.5, "recoverSeconds": 0.5},
+  "ammoCapacity": 6,
+  "ammoRecoveryPerSecond": 2,
+  "recoveryItem": {"id":"onslaught_fire_rate","name":"回弹速度+","stackable":true,"icon":"➤","desc":"弹药恢复速度 +0.5发/秒，可重复获得并叠加。","quality":"common","effects":{"fireRate":0.5},"specials":[],"price":40},
+  "killSeconds": {"normal": 0.4, "heavy": 0.6, "small": 0.15, "boss": 3},
+  "breakSeconds": 4,
+  "killCoins": {"normal": 1, "heavy": 2, "small": 1, "boss": 15},
+  "coinGroundSeconds": 1,
+  "coinFlightSeconds": 0.35,
+  "combo": {"threshold": 20, "windowSeconds": 1, "damageMultiplier": 2},
+  "stream": {
+    "totals": [48, 64, 80],
+    "initialCount": 1,
+    "fastIntervalSeconds": 0.75,
+    "crowdThreshold": 3,
+    "crowdIntervalScale": 2,
+    "aliveLimit": 12,
+    "lateAliveLimit": 16,
+    "warningSeconds": 0.6
+  },
+  "clearBonusCoins": 12,
+  "eventShopPrices": [40, 75, 120],
+  "eventShopQualityMultipliers": {"common": 1, "rare": 1.5, "legendary": 2.2},
+  "events": ["treasure", "shop", "recovery", "curse"],
+  "guaranteedStats": ["single_step_attack", "single_step_health", "single_step_attack", "single_step_range"],
+  "templates": [
+    {"id":"onslaught_open","name":"激战场地","tiles":["XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX"]},
+    {"id":"onslaught_cover","name":"激战掩体","tiles":["XX.........XX","XX.........XX","XX..#...#..XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX"]},
+    {"id":"onslaught_corner","name":"激战缺角","tiles":["XXX.......XXX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XXX.......XXX"]}
+  ]
+}
+;
+// 限时激战：独立玩法层；复用走格、弹道、敌人招式及物品，旧即时版不进入本模块的分支。
+const TO={enabled:!RT_IS_ARENA&&!['realtime','interrupt'].includes(new URLSearchParams(location.search).get('rules')),room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
+function toActive(){return TO.enabled&&RT.enabled;}
+// 每个玩法重新应用各自生命配置；不修改旧即时版与单步版的配置对象。
+const toBaseEncounterStats=rtEncounterStats;
+rtEncounterStats=function(){
+ toBaseEncounterStats();
+ for(const [id,hp]of Object.entries(TO_CONFIG.bossHp)){const cfg=MONSTER_DB[id];if(cfg){if(!TO.originalBossHp.has(id))TO.originalBossHp.set(id,cfg.hp);cfg.hp=toActive()?hp:TO.originalBossHp.get(id);}}
+ if(!toActive())return;
+ for(const [kind,hp]of Object.entries(TO_CONFIG.enemyHp)){const d=STEP_ENEMIES[kind];if(d){d.hp=hp;if(MONSTER_DB[d.id])MONSTER_DB[d.id].hp=hp;}}
+};
+function toState(){return toActive()?TO.room:null;}
+function toReturnScale(s=toState()){return s?Math.max(0,1-Math.max(0,s.elapsed-TO_CONFIG.pressureStartsAt)/TO_CONFIG.returnFadeSeconds):0;}
+function toNotice(text,color='#ffe294'){damageNumbers.push({x:player.px,y:player.py-16,text,life:1,maxLife:1,vx:0,vy:-12,color});}
+function toCredit(seconds){const s=toState();if(!s||s.ended)return 0;const amount=seconds*toReturnScale(s);s.remaining+=amount;s.returned+=amount;return amount;}
+function toRecoveryRate(){return Math.max(1,TO_CONFIG.ammoRecoveryPerSecond+playerStats.fireRate-STEP_BASE_STATS.fireRate);}
+const toBaseCapacity=rtCapacity,toBasePistolTick=rtPistolTick;
+rtCapacity=function(){return toActive()?TO_CONFIG.ammoCapacity:toBaseCapacity();};
+function toResetAmmo(){RT.ammo=TO_CONFIG.ammoCapacity;RT.recharge=0;RT.reload=0;}
+rtPistolTick=function(dt,boosted){
+ if(!toActive())return toBasePistolTick(dt,boosted);
+ if(RT.ammo>=rtCapacity()){RT.ammo=rtCapacity();RT.recharge=0;return;}
+ RT.recharge+=(dt+boosted*(1/RT_CONFIG.pistolBulletTimeIntervalScale-1))*toRecoveryRate();
+ const recovered=Math.min(rtCapacity()-RT.ammo,Math.floor(RT.recharge+1e-8));
+ RT.ammo+=recovered;RT.recharge=Math.max(0,RT.recharge-recovered);
+ if(RT.ammo>=rtCapacity())RT.recharge=0;
+};
+const toBaseAmmoCells=rtAmmoCells,toBaseReloadProgress=rtReloadProgress;
+rtAmmoCells=function(){return toActive()?Array.from({length:rtCapacity()},(_,i)=>i<RT.ammo?1:0):toBaseAmmoCells();};
+rtReloadProgress=function(){return toActive()?(RT.ammo<rtCapacity()?Math.min(1,Math.max(0,RT.recharge)):null):toBaseReloadProgress();};
+function toCoins(amount){playerResources.coins=Math.min(RES_LIMITS.coinMax,playerResources.coins+amount);updateResourceUI();}
+function toDropCoins(amount,col,row){
+ const s=toState();if(!s||!Number.isFinite(amount)||amount<=0)return null;amount=Math.floor(amount);
+ const cfgId='rt_coin_'+amount;if(!RESOURCE_DB[cfgId])RESOURCE_DB[cfgId]={...RESOURCE_DB.coin_gold,id:cfgId,name:'金币 ×'+amount,value:amount};
+ const coin={cfgId,col,row,...gridToPixel(col,row),born:RT.clock};coin.px=coin.x;coin.py=coin.y;
+ s.coinDrops.push(coin);return coin;
+}
+function toTickCoins(){
+ const s=toState();if(!s)return;
+ for(const coin of [...s.coinDrops])if(RT.clock-coin.born+1e-8>=TO_CONFIG.coinGroundSeconds+TO_CONFIG.coinFlightSeconds){
+  s.coinDrops.splice(s.coinDrops.indexOf(coin),1);handleResourcePickup(coin);
+ }
+}
+const toBaseDropCoin=rtRunDropCoin;
+rtRunDropCoin=function(amount,col,row){return toActive()?toDropCoins(amount,col,row):toBaseDropCoin(amount,col,row);};
+function toShopPrice(id,stage=currentFloor?.stage||1){
+ const base=TO_CONFIG.eventShopPrices[stage-1],multiplier=TO_CONFIG.eventShopQualityMultipliers[ITEMS_DB[id]?.quality]||1;
+ return Math.ceil(base*multiplier/5)*5;
+}
+function toKind(m){return m.aiType?.startsWith('boss_')?'boss':m.cfgId==='step_small'?'small':['step_big','step_fighter'].includes(m.cfgId)?'heavy':'normal';}
+// 新大跳只有四个阶段；到正式红格时才锁定落点，目标不复制到恢复阶段。
+const toBaseBossPhase=stepBossMakePhase,toBaseBossSequence=stepBossSequence,toBaseNext=rtNext;
+stepBossMakePhase=function(m,sequence){
+ const phase=sequence.phases[sequence.index];
+ if(toActive()&&sequence.onslaughtSlam&&phase.stage==='slam'&&phase.deferSlam){
+  const target=stepBossSlam(m);sequence={...sequence,phases:sequence.phases.map((p,i)=>i===sequence.index?{...p,...target,deferSlam:false}:p)};
+ }
+ return toBaseBossPhase(m,sequence);
+};
+stepBossSequence=function(m,action){
+ if(!toActive()||stepBossKind(m)!=='jumper'||action!=='slam')return toBaseBossSequence(m,action);
+ const timing=TO_CONFIG.jumperSlam;
+ return stepBossMakePhase(m,{action,onslaughtSlam:true,index:0,phases:[
+  {stage:'shake',windupSeconds:timing.shakeSeconds},
+  {stage:'vanish',windupSeconds:timing.vanishSeconds},
+  {stage:'slam',deferSlam:true,attackColor:'red',hit:true,forceMotion:true},
+  {stage:'recover',windupSeconds:timing.recoverSeconds}
+ ]});
+};
+rtNext=function(m,p,at=RT.world){
+ if(toActive()&&p.sequence?.onslaughtSlam&&p.stage==='slam'){
+  const landing=RT.enemyMotions.find(x=>x.m===m&&x.p.stage==='slam');
+  // 位移在中点判伤，但恢复从落地动画结束后计满，不再与动画重叠。
+  if(landing)at=Math.max(at,landing.start+RT_CONFIG.enemyMoveDuration);
+ }
+ return toBaseNext(m,p,at);
+};
+function toCatalog(){
+ for(const id of ['single_step_fire_rate','realtime_magazine']){
+  if(toActive()&&ITEMS_DB[id]){TO.removed.set(id,cloneHistoryValue(ITEMS_DB[id]));delete ITEMS_DB[id];}
+  else if(!toActive()&&TO.removed.has(id)&&!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(TO.removed.get(id));
+ }
+ const speedItem=TO_CONFIG.recoveryItem;
+ if(toActive())ITEMS_DB[speedItem.id]=cloneHistoryValue(speedItem);else delete ITEMS_DB[speedItem.id];
+ _rebuildItemPools();
+ if(toActive()){
+  const text='限时激战 · WASD按次走格 · 方向键按次射击 · 射击不扣时 · 击杀续时 · 20 Combo双倍伤害 · G前进';
+  document.getElementById('start-menu-subtitle').textContent='限时激战 · 6发回弹手枪 · 射击无间隔';
+  document.getElementById('start-menu-controls').textContent=text;
+  document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒；累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
+ }
+ document.body.classList.toggle('timed-onslaught',toActive());
+ const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive();if(toActive())weapon.value='pistol';
+ if(RT_IS_ARENA){arenaControl('gun').disabled=toActive();if(toActive())arenaControl('gun').value='pistol';}
+ for(const select of [weapon,...(RT_IS_ARENA?[arenaControl('gun')]:[])]){const pistol=select.querySelector('option[value="pistol"]');if(pistol)pistol.textContent=toActive()?'手枪（6发自动回弹）':'手枪（无限弹药）';}
+ if(typeof toHUD!=='undefined')toLayout();
+}
+const toLoadItems=loadItemDB;
+loadItemDB=async function(...args){const r=await toLoadItems(...args);toCatalog();return r;};
+const toBaseSetMode=rtSetMode;
+rtSetMode=function(enabled){for(const [id,item]of TO.removed)if(!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(item);toBaseSetMode(enabled);toCatalog();};
+function toSetMode(mode){
+ const changed=TO.enabled!==(mode==='onslaught'),wasRealtime=RT.enabled;TO.enabled=mode==='onslaught';if(changed)TO.room=null;toCloseEvent();
+ rtSetMode(mode!=='interrupt'&&mode!=='classic');if(toActive())RT.gun='pistol';recalcAllStats();if(changed){RT.pistolCharge=1;if(toActive())toResetAmmo();}
+ if(changed&&wasRealtime&&RT.enabled&&!RT_IS_ARENA&&RT_RUN.legacyFloors){rtRunBuild();enterFloor(1);}
+}
+
+// 正式版沿用三大层的敌人学习顺序，固定整顿房改为每场后的随机事件。
+const toBaseBuild=rtRunBuild;
+rtRunBuild=function(){
+ if(!toActive())return toBaseBuild();
+ const stages=RT_RUN_CONFIG.stages,templates=RT_RUN_CONFIG.templates;
+ try{RT_RUN_CONFIG.stages=stages.map(s=>({...s,order:s.order.filter(t=>t==='normal'||t==='boss')}));RT_RUN_CONFIG.templates=[TO_CONFIG.templates[0],TO_CONFIG.templates[0],...TO_CONFIG.templates.slice(1)];toBaseBuild();}
+ finally{RT_RUN_CONFIG.stages=stages;RT_RUN_CONFIG.templates=templates;}
+ for(const floor of Object.values(allFloors))if(floor.rooms[0].type==='boss')floor.rooms[0].grid=rtRunGrid(templates[1]);
+};
+function toMakeState(roster,total,initial=0){
+ const kinds=[...new Set(roster)],offset=initial?(kinds.indexOf(roster.at(-1))+1)%kinds.length:0,queue=Array.from({length:Math.max(0,total-initial)},(_,i)=>kinds[(i+offset)%kinds.length]);
+ return {remaining:TO_CONFIG.initialSeconds,timerMax:TO_CONFIG.initialSeconds,elapsed:0,returned:0,combo:0,lastHit:-Infinity,kills:0,total,initial,spawned:initial,queue,pending:[],coinDrops:[],nextSpawn:0,spawnInterval:TO_CONFIG.stream.fastIntervalSeconds,ended:false,eventDone:false,reason:null};
+}
+function toSpawnInterval(){return TO_CONFIG.stream.fastIntervalSeconds*(monsters.filter(m=>m.hp>0&&!m.arenaDummy).length>=TO_CONFIG.stream.crowdThreshold?TO_CONFIG.stream.crowdIntervalScale:1);}
+function toNewLayer(){
+ const room=rtRunRoom(),run=rtRunState(),stage=currentFloor.stage||1;
+ const roster=room.type==='boss'?[room.boss]:room.roster.map(id=>'step_'+id),total=room.type==='boss'?1:TO_CONFIG.stream.totals[stage-1];
+ TO.room=toMakeState(roster,total);run.pending=TO.room.pending;run.waves=[];run.nextWave=0;run.gapUntil=null;
+ toQueue(TO_CONFIG.stream.initialCount);TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();
+}
+const toBaseEnter=enterFloor;
+enterFloor=function(...args){if(toActive()){TO.room=null;toCloseEvent();}const r=toBaseEnter(...args);if(toActive()&&rtRunActive()&&rtRunState())toNewLayer();return r;};
+const toBaseQueue=rtRunQueueWave;
+rtRunQueueWave=function(){if(!toActive())return toBaseQueue();};
+function toQueue(count){
+ const s=toState();if(!s||s.ended)return;const limit=s.elapsed>=TO_CONFIG.pressureStartsAt?TO_CONFIG.stream.lateAliveLimit:TO_CONFIG.stream.aliveLimit;
+ count=Math.min(count,s.queue.length,Math.max(0,limit-monsters.filter(m=>m.hp>0&&!m.arenaDummy).length-s.pending.length));
+ for(let i=0;i<count;i++){const id=s.queue[0],cell=rtRunChooseSpawn(id);if(!cell)break;s.queue.shift();s.pending.push({id,cell,start:RT.world,due:RT.world+TO_CONFIG.stream.warningSeconds});}
+}
+const toBaseCellAvailable=rtCellAvailable;
+rtCellAvailable=function(col,row,options={}){
+ if(!toBaseCellAvailable(col,row,options))return false;
+ return !toActive()||!singleStepFootprint({size:options.size||1},col,row).some(c=>toState()?.pending.some(e=>e!==options.ignoreEntry&&e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(p=>stepVariantCellMatches(c,p))));
+};
+const toBaseSpawnLegal=rtSpawnLegal;
+rtSpawnLegal=function(cell,...args){return toBaseSpawnLegal(cell,...args)&&(!toActive()||!toState()?.pending.some(e=>e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(c=>stepVariantCellMatches(c,cell))));};
+function toCheckClear(){
+ const s=toState();if(!s||s.ended||s.practice||stepSplitting||TO.shot)return;
+ if(!s.queue.length&&!s.pending.length&&!hasMonstersAlive()&&!RT_RUN.deferred.some(d=>d.kind==='monster'))toFinish('cleared');
+}
+const toBaseRunTick=rtRunTick;
+rtRunTick=function(){
+ if(!toActive())return toBaseRunTick();const s=toState();if(!s)return;
+ if(s.ended){if(!RT_IS_ARENA)toBaseRunTick();return;}
+ if(RT.freeze>0)return;
+ rtFlushDeferred();
+ for(const entry of [...s.pending])if(entry.due<=RT.world&&rtRunSpawn(entry)){s.pending.splice(s.pending.indexOf(entry),1);s.spawned++;}
+ const interval=toSpawnInterval();
+ // 人数跨档时保留已完成的生成进度，改变剩余耗时；不重置或叠加新一轮计时。
+ if(interval!==s.spawnInterval){const remaining=Math.max(0,s.nextSpawn-RT.world)/s.spawnInterval;s.nextSpawn=RT.world+remaining*interval;s.spawnInterval=interval;}
+ if(s.queue.length&&RT.world+1e-8>=s.nextSpawn){toQueue(1);s.nextSpawn=RT.world-s.nextSpawn>=interval?RT.world+interval:s.nextSpawn+interval;}
+ toCheckClear();
+};
+const toBaseCombat=updateRoomCombatState;
+updateRoomCombatState=function(){if(!toActive()||!toState())return toBaseCombat();inCombat=!toState().ended;};
+const toBaseClear=rtRunClear;
+rtRunClear=function(){if(!toActive())return toBaseClear();toCheckClear();};
+
+// 一次实际发射消耗1发储弹并累计至多1次Combo；散弹、多管等不额外消耗。
+const toBaseWeaponHit=weaponDamageMonster,toBaseTerrainHit=weaponDamageTerrain;
+weaponDamageMonster=function(m,...args){if(toActive()&&TO.shot&&m.hp>0)TO.shot.hit=true;return toBaseWeaponHit(m,...args);};
+weaponDamageTerrain=function(col,row){if(toActive()&&TO.shot&&tileData[col+','+row]?.type==='poop')TO.shot.hit=true;return toBaseTerrainHit(col,row);};
+function toResetCombo(s=toState()){if(s){s.combo=0;s.lastHit=-Infinity;}}
+const toBaseShoot=rtShoot;
+rtShoot=function(dir,scale=1){
+ if(!toActive())return toBaseShoot(dir,scale);const s=toState();if(!s||rtPaused()||RT.ammo<1)return false;const free=s.ended;
+ RT.ammo--;
+ if(!free&&RT.clock-s.lastHit>TO_CONFIG.combo.windowSeconds+1e-8)toResetCombo(s);
+ const shot={repetitions:1,scale:scale*(!free&&s.combo>=TO_CONFIG.combo.threshold?TO_CONFIG.combo.damageMultiplier:1),shotsPerFire:1};
+ player.facing=dir;player.shootTimer=.15;SFX.shoot();totalShots++;stepTestHooks.beginAction?.();
+ TO.shot={hit:false};stepWeaponDamageTotals=new Map();
+ let hit=false;try{fireSingleStepWeapon({...player},DIR_VEC[dir],shot);stepTestHooks.onShot?.({...player},DIR_VEC[dir],shot);hit=TO.shot.hit;}
+ finally{TO.shot=null;stepWeaponDamageTotals=null;}
+ if(!free){if(hit){s.combo++;s.lastHit=RT.clock;if(s.combo===TO_CONFIG.combo.threshold)toNotice('20 COMBO · 伤害×2','#ffab60');}else toResetCombo(s);}
+ arenaEffects.moveCredit=arenaEffects.shootCredit=0;updateRoomCombatState();updateDoorsLocked();singleStepPickup();rtSyncPlans();
+ if(!free)toCheckClear();toUpdateHUD();return true;
+};
+const toBaseReload=rtReload;
+rtReload=function(){return toActive()?false:toBaseReload();};
+const toBaseKey=rtKey;
+rtKey=function(code,down){
+ if(toActive()&&code.startsWith('Arrow')&&RT_DIRS[code]){RT.held.delete(code);if(down)rtShoot(RT_DIRS[code]);return;}
+ return toBaseKey(code,down);
+};
+const toBaseMove=rtMove;
+rtMove=function(dir){
+ if(!toActive())return toBaseMove(dir);RT.moveReady=RT.clock;
+ const result=toBaseMove(dir);if(RT.motion){RT.motion.start=RT.clock-RT_CONFIG.moveDuration;rtMoveTick();}RT.moveReady=RT.clock;return result;
+};
+function toRewardBreak(m){
+ const s=toState();if(!s||s.ended||m._toBreakPaid)return;m._toBreakPaid=true;
+ const amount=toCredit(TO_CONFIG.breakSeconds);toNotice('打断 +'+amount.toFixed(1)+'s');
+}
+const toBaseBreak=rtBreakMonster;
+rtBreakMonster=function(m,state){const r=toBaseBreak(m,state);if(toActive())toRewardBreak(m);return r;};
+const toBaseDamage=damageMonster;
+damageMonster=function(m,amount,...args){
+ if(!toActive())return toBaseDamage(m,amount,...args);const s=toState();if(!s||s.ended||m.hp<=0)return;
+ const hp=m.hp,gauge=rtActiveBreakGauge(m),state=RT.plans.get(m.id),broken=state?.broken;
+ // 新版并行扣生命和打断条；不沿用旧版破条免伤或1.5倍易伤。
+ if(gauge)gauge.breakActive=false;if(state)state.broken=false;
+ let result;try{result=toBaseDamage(m,amount,...args);}finally{if(state)state.broken=broken;if(gauge)gauge.breakActive=true;}
+ const dealt=Math.max(0,hp-m.hp);
+ if(gauge&&dealt>0){gauge.breakHp=Math.max(0,gauge.breakHp-dealt);if(m.hp<=0){gauge.breakActive=false;toRewardBreak(m);recordRunStat('interrupts');}else if(gauge.breakHp<=0)rtBreakMonster(m,gauge);}
+ if(hp>0&&m.hp<=0&&!m.arenaDummy&&!m._toKillPaid){m._toKillPaid=true;s.kills++;toCredit(TO_CONFIG.killSeconds[toKind(m)]);rtRunDropCoin(TO_CONFIG.killCoins[toKind(m)],m.col,m.row);}
+ return result;
+};
+const toBaseCoins=rtRunMonsterCoin;
+rtRunMonsterCoin=function(m){return toActive()?0:toBaseCoins(m);};
+
+// 在世界真正推进之前扣自然时间；冻结或菜单暂停不会触发此入口。
+const toBaseWorldTick=stepTestHooks.beforeRealtimeWorld;
+stepTestHooks.beforeRealtimeWorld=function(dt){
+ if(toBaseWorldTick?.(dt)===false)return false;
+ const s=toState();if(!s||s.ended)return;
+ s.elapsed+=dt;s.remaining=Math.max(0,s.remaining-dt);
+ if(s.remaining<=0){toFinish('timeout');return false;}
+};
+// Combo跟随可操作的玩家时间，子弹时间内仍需保持命中。
+const toBasePlayerTick=rtPlayerTick;
+rtPlayerTick=function(dt){
+ if(!toActive())return toBasePlayerTick(dt);const s=toState();if(!s)return toBasePlayerTick(dt);
+ if(!s.ended){
+  if(RT.clock+dt-s.lastHit>TO_CONFIG.combo.windowSeconds+1e-8)toResetCombo(s);
+ }
+ toBasePlayerTick(dt);if(RT_IS_ARENA)rtRunTick();toTickCoins();
+ if(s===toState()&&s.ended&&!s.eventDone&&!RT_IS_ARENA)toOpenEvent();toUpdateHUD();
+};
+const toBasePaused=rtPaused;
+rtPaused=function(){return Boolean(toActive()&&toEventDialog.open)||toBasePaused();};
+function toGiveItem(id){if(!ITEMS_DB[id])return;playerInventory.push(id);itemsCollected.push(id);recalcAllStats();updateItemBar();updateUI();}
+function toFinish(reason){
+ const s=toState();if(!s||s.ended||gameOver)return;s.ended=true;s.reason=reason;s.combo=0;s.remaining=Math.max(0,s.remaining);rtClearHeld();rtEndFreeze();
+ s.queue=[];s.pending.length=0;RT.enemySpawns=[];RT.enemyMotions=[];RT.plans.clear();SINGLE_STEP.plans.clear();SINGLE_STEP.shots=[];monsters=[];RT_RUN.deferred=RT_RUN.deferred.filter(d=>d.kind!=='monster');inCombat=false;
+ if(RT_IS_ARENA){toNotice(reason==='cleared'?'全部击杀 · 测试完成':'倒计时结束 · 测试完成');return;}
+ toBaseClear();
+ const stat=TO_CONFIG.guaranteedStats[(currentFloor.floorNum-1)%TO_CONFIG.guaranteedStats.length];s.guaranteedItem=stat;toGiveItem(stat);
+ if(reason==='cleared'){rtRunDropCoin(TO_CONFIG.clearBonusCoins,player.col,player.row);spawnBossRoomItem();}
+ toOpenEvent();toUpdateHUD();
+}
+const toBaseAdvance=rtRunAdvance;
+rtRunAdvance=function(){
+ if(!toActive())return toBaseAdvance();const s=toState();if(!s?.ended||rtPaused())return false;
+ if(s.coinDrops.length){toNotice('金币收集中，请稍候');return false;}
+ if(!s.eventDone){toOpenEvent();return false;}
+ const unclaimed=itemsOnGround.some(i=>!isShopSlotCell(i.col,i.row))||RT_RUN.deferred.some(d=>d.kind==='item');
+ if(unclaimed&&RT_RUN.confirmRoom!==currentRoomId){RT_RUN.confirmRoom=currentRoomId;toNotice('有未领取道具，再按G确认离开');return false;}
+ rtRunBankCoins();const next=currentFloor.floorNum+1;RT_RUN.confirmRoom=null;
+ if(next>Object.keys(allFloors).length)triggerVictoryScreen();else enterFloor(next);return true;
+};
+function toRandomItem(){const ids=Object.keys(ITEMS_DB).filter(id=>isEligibleItemDrop(id)&&!['single_step_fire_rate','realtime_magazine'].includes(id));return ids[rtRunRandom(0,ids.length-1)];}
+const toEventDialog=document.createElement('dialog');toEventDialog.id='onslaught-event';toEventDialog.setAttribute('aria-label','战后随机事件');document.body.append(toEventDialog);
+toEventDialog.addEventListener('cancel',e=>e.preventDefault());
+function toCloseEvent(){if(toEventDialog.open)toEventDialog.close();TO.event=null;}
+function toOpenEvent(){
+ const s=toState();if(!s?.ended||s.eventDone||s.coinDrops.length||RT_IS_ARENA||toEventDialog.open)return;
+ if(!TO.event){const kind=TO_CONFIG.events[rtRunRandom(0,TO_CONFIG.events.length-1)];TO.event={kind,items:Array.from({length:3},()=>toRandomItem()),bought:new Set()};}
+ const e=TO.event,names={treasure:'宝箱房',shop:'流动商店',recovery:'休整房',curse:'诅咒祭坛'};
+ toEventDialog.innerHTML='<h2>'+(s.reason==='cleared'?'全部击杀 · 额外奖励':'倒计时结束 · 战斗结算')+'</h2><p>击杀 '+s.kills+' · 累计战斗 '+s.elapsed.toFixed(1)+'秒 · 已获得'+(ITEMS_DB[s.guaranteedItem]?.name||'保底属性提升')+'</p><h3>'+names[e.kind]+'</h3><div id="onslaught-event-choices"></div>';
+ const choices=toEventDialog.querySelector('#onslaught-event-choices');
+ const button=(text,action,disabled=false)=>{const b=document.createElement('button');b.textContent=text;b.disabled=disabled;b.onclick=action;choices.append(b);};
+ const done=()=>{s.eventDone=true;toCloseEvent();rtClearHeld();toUpdateHUD();};
+ if(e.kind==='treasure')button('打开宝箱：'+ITEMS_DB[e.items[0]].name,()=>{toGiveItem(e.items[0]);done();});
+ if(e.kind==='recovery')button('恢复2点生命',()=>{playerStats.hp=Math.min(playerStats.maxHp,playerStats.hp+2);updateUI();done();});
+ if(e.kind==='curse'){
+  button('献出1点生命，获得2件随机道具',()=>{playerStats.hp-=1;toGiveItem(e.items[0]);toGiveItem(e.items[1]);done();},playerStats.hp<=1);
+  button('离开祭坛',done);
+ }
+ if(e.kind==='shop'){
+  e.items.forEach((id,i)=>{const price=toShopPrice(id);button((e.bought.has(i)?'已购买：':'购买：')+ITEMS_DB[id].name+' · '+price+'金币\n'+ITEMS_DB[id].desc,()=>{if(e.bought.has(i)||playerResources.coins<price)return;toCoins(-price);recordRunStat('coinsSpent',price);toGiveItem(id);e.bought.add(i);toEventDialog.close();toOpenEvent();},e.bought.has(i)||playerResources.coins<price);});
+  button('结束整顿 · 剩余'+playerResources.coins+'金币',done);
+ }
+ toEventDialog.showModal();choices.querySelector('button:not(:disabled)')?.focus();rtClearHeld();
+}
+const toHUD=document.createElement('div');toHUD.id='onslaught-hud';toHUD.hidden=true;
+toHUD.innerHTML='<div id="onslaught-timer" role="progressbar" aria-label="本层剩余时间" aria-valuemin="0"><i></i><strong id="onslaught-time"></strong></div><div class="onslaught-timer-meta"><span id="onslaught-progress"></span><span id="onslaught-pressure"></span></div>';rtCombatTop.append(toHUD);
+const toCombo=document.createElement('section');toCombo.id='onslaught-combo-panel';toCombo.hidden=true;toCombo.setAttribute('aria-label','连击');
+toCombo.innerHTML='<small>COMBO</small><strong id="onslaught-combo"></strong><span id="onslaught-combo-bonus"></span><div id="onslaught-combo-timer" role="progressbar" aria-label="连击剩余时间" aria-valuemin="0" aria-valuemax="1"><i></i></div>';
+function toLayout(){
+ const active=toActive(),hud=document.getElementById('scrap-hud'),column=document.getElementById('main-column'),resources=document.getElementById('scrap-res'),sidebar=document.getElementById(RT_IS_ARENA?'arena-tools':'floor-map-sidebar');
+ const timerParent=active?hud:rtCombatTop;if(toHUD.parentElement!==timerParent)timerParent.append(toHUD);
+ const comboParent=active&&column.clientWidth<850?hud:sidebar;if(toCombo.parentElement!==comboParent)comboParent.prepend(toCombo);
+ const resParent=active||column.clientWidth>=850?hud:sidebar;if(resources.parentElement!==resParent)resParent.prepend(resources);
+ if(active){const layer=document.getElementById('text-overlay');layer.style.width=GAME_W*DISPLAY_SCALE+'px';layer.style.height=GAME_H*DISPLAY_SCALE+'px';layer.style.transform='scale('+(canvas.getBoundingClientRect().width/(GAME_W*DISPLAY_SCALE))+')';}
+ if(!active)toCombo.hidden=true;
+}
+new ResizeObserver(toLayout).observe(document.getElementById('main-column'));
+function toUpdateHUD(){
+ const s=toState();toHUD.hidden=!toActive()||Boolean(s?.ended);rtHUD.hidden=!RT.enabled||toActive();if(!s)return;
+ s.timerMax=Math.max(s.timerMax,s.remaining);
+ document.getElementById('onslaught-time').textContent=(s.ended?(s.reason==='cleared'?'全部击杀':'时间到'):s.remaining.toFixed(1)+'s')+(RT.freeze>0?' · 冻结':'');
+ const timer=document.getElementById('onslaught-timer'),ratio=Math.max(0,Math.min(1,s.remaining/s.timerMax));timer.firstElementChild.style.transform='scaleX('+ratio+')';
+ timer.setAttribute('aria-valuenow',String(s.remaining));timer.setAttribute('aria-valuemax',String(s.timerMax));timer.classList.toggle('danger',!s.ended&&s.remaining<=10);timer.classList.toggle('frozen',RT.freeze>0);
+ document.getElementById('onslaught-progress').textContent='击杀 '+s.kills+' · 已出现 '+s.spawned+'/'+s.total+' · 场上 '+monsters.filter(m=>m.hp>0&&!m.arenaDummy).length;
+ toCombo.hidden=s.combo<2||s.ended;
+ document.getElementById('onslaught-combo').textContent=s.combo;
+ const boosted=s.combo>=TO_CONFIG.combo.threshold;toCombo.classList.toggle('active',boosted);
+ document.getElementById('onslaught-combo-bonus').textContent=boosted?'伤害 ×2':TO_CONFIG.combo.threshold+'连击 · 伤害×2';
+ const comboTime=Math.max(0,TO_CONFIG.combo.windowSeconds-(RT.clock-s.lastHit)),comboBar=document.getElementById('onslaught-combo-timer');comboBar.firstElementChild.style.transform='scaleX('+Math.min(1,comboTime/TO_CONFIG.combo.windowSeconds)+')';comboBar.setAttribute('aria-valuenow',String(comboTime));
+ if(TO.shownCombo!==s.combo){TO.shownCombo=s.combo;if(s.combo>=2){TO.comboAnimation?.cancel();TO.comboAnimation=toCombo.animate?.([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:150,easing:'ease-out'});}}
+ document.getElementById('onslaught-pressure').textContent='弹药 '+RT.ammo+'/'+rtCapacity()+' · '+(s.elapsed<TO_CONFIG.pressureStartsAt?Math.ceil(TO_CONFIG.pressureStartsAt-s.elapsed)+'s后返时衰减':'返时效率 '+Math.round(toReturnScale(s)*100)+'%');
+}
+const toBaseHUD=rtUpdateHUD;
+rtUpdateHUD=function(){toBaseHUD();toUpdateHUD();};
+const toBaseRecoveryStat=rtRecoveryStat;
+rtRecoveryStat=function(){if(!toActive())return toBaseRecoveryStat();const e=document.getElementById('step-fire-rate');e.textContent=Number(toRecoveryRate().toFixed(2));e.parentElement.querySelector('.scrap-stat-name').textContent='回弹速度';e.title='每秒恢复'+toRecoveryRate()+'发；当前恢复间隔'+(1/toRecoveryRate()).toFixed(3)+'秒，子弹时间内恢复速度翻倍。';};
+const toBaseFloorUI=updateFloorUI;
+updateFloorUI=function(){const r=toBaseFloorUI();if(toActive()&&!RT_IS_ARENA){const e=document.getElementById('scrap-floor');e.textContent='限时激战 · '+(currentFloor?.floorNum||1)+'/'+Object.keys(allFloors).length;}return r;};
+const toBaseScrapHUD=scrapUpdateHUD;
+scrapUpdateHUD=function(){const r=toBaseScrapHUD();const turn=document.getElementById('scrap-turn');document.querySelector('.scrap-state > div').firstChild.nodeValue=toActive()?'战斗 ':'回合 ';
+ if(toActive()){turn.textContent=(toState()?.elapsed||0).toFixed(1)+'s';document.getElementById('scrap-phase').textContent=RT.freeze>0?'子弹时间':toState()?.ended?'已结算':'激战中';rtRecoveryStat();
+  if(!RT_IS_ARENA)document.getElementById('scrap-floor').textContent='限时激战 · '+(currentFloor?.floorNum||1)+'/'+Object.keys(allFloors).length;
+ }return r;};
+const toBaseBanner=showFloorBanner;
+showFloorBanner=function(text,...args){return toBaseBanner(toActive()&&!RT_IS_ARENA?'限时激战 · '+(currentFloor?.floorNum||1)+'/'+Object.keys(allFloors).length:text,...args);};
+const toBaseMonsterHealth=drawStepMonsterHealth;
+drawStepMonsterHealth=function(m,...args){toBaseMonsterHealth(m,...args);if(!toActive()||!rtActiveBreakGauge(m)||m.aiType?.startsWith('boss_')||m.jumperVanished)return;const p=project(m.px,m.py),w=Math.min(24,CELL*.8);ctx.save();ctx.fillStyle='#402629';ctx.fillRect(p.x-w/2,p.y+CELL*.25+8,w,2);ctx.fillStyle='#ec6973';ctx.fillRect(p.x-w/2,p.y+CELL*.25+8,w*m.hp/m.maxHp,2);ctx.restore();};
+const toBaseMap=drawFloorMap;
+drawFloorMap=function(surface){if(!toActive())return toBaseMap(surface);const p=surface.getContext('2d');p.fillStyle='#10232a';p.fillRect(0,0,surface.width,surface.height);p.fillStyle='#ffe29b';p.font='14px Microsoft YaHei UI';p.fillText('限时激战 '+(currentFloor?.floorNum||1)+' / '+Object.keys(allFloors).length,12,24);};
+const toBaseActionBar=updateActionBar;
+updateActionBar=function(){if(!toActive())return toBaseActionBar();document.getElementById('action-bar').textContent='WASD走格 · 方向键按次射击 · 击杀续时 · G前进 · M地图';};
+const toStyle=document.createElement('style');toStyle.textContent=`
+#onslaught-hud{display:flex;flex-direction:column;gap:5px;width:100%;font-size:11px;font-variant-numeric:tabular-nums;grid-area:timer;min-width:0}#onslaught-hud[hidden],#onslaught-combo-panel[hidden]{display:none!important}
+.timed-onslaught #scrap-hud,.timed-onslaught #scrap-hud.step-hud-resources{grid-template-columns:150px minmax(0,321px) minmax(90px,1fr) 72px;grid-template-areas:"health stats resources controls" "timer timer timer timer";gap:8px}.timed-onslaught #rt-combat-top,.timed-onslaught .scrap-state{display:none!important}
+.timed-onslaught #scrap-hud #scrap-res{grid-area:resources;display:flex;align-self:stretch;min-width:0}.timed-onslaught #scrap-res>span{width:100%;font-size:24px;color:#ffdd83;min-height:64px}.timed-onslaught #scrap-res img{width:22px;height:25px}
+#onslaught-timer{height:38px;position:relative;border:1px solid #967439;border-radius:4px;overflow:hidden;background:#152b32;box-shadow:inset 0 0 9px #0007}#onslaught-timer i{position:absolute;inset:0;background:linear-gradient(90deg,#937034,#dba84d);transform-origin:left center;will-change:transform}#onslaught-time{position:absolute;inset:0;display:grid;place-items:center;font-size:25px;color:#fff3cb;text-shadow:0 1px 3px #000,0 0 6px #000}#onslaught-timer.danger i{background:linear-gradient(90deg,#a23d37,#ee6950)}#onslaught-timer.frozen i{background:linear-gradient(90deg,#286b89,#65ccdb)}
+.onslaught-timer-meta{display:flex;justify-content:space-between;gap:8px;color:#a8c3ca;flex-wrap:wrap}
+#onslaught-combo-panel{box-sizing:border-box;grid-area:combo;padding:14px 10px;text-align:center;pointer-events:none;border:1px solid #8d774e;border-radius:6px;background:linear-gradient(145deg,#20383d,#11252d);color:#f9dea0;font-variant-numeric:tabular-nums;margin-bottom:12px}#onslaught-combo-panel small{display:block;font-size:12px;letter-spacing:3px}#onslaught-combo{display:block;font-size:54px;font-weight:900;line-height:1.1;text-shadow:0 2px 8px #000}#onslaught-combo-bonus{display:block;font-size:11px;margin:4px 0 8px;color:#b8c9ca}#onslaught-combo-panel.active{border-color:#ffa64a;color:#ffb761;box-shadow:0 0 18px #ed882633}#onslaught-combo-panel.active #onslaught-combo-bonus{color:#ffd38b}
+#onslaught-combo-timer{position:relative;height:5px;background:#07171f;overflow:hidden;border-radius:2px}#onslaught-combo-timer i{position:absolute;inset:0;background:#e8c678;transform-origin:left center;will-change:transform}#onslaught-combo-panel.active i{background:#ffad5a}
+@container(max-width:850px){.timed-onslaught #scrap-hud,.timed-onslaught #scrap-hud.step-hud-resources{grid-template-columns:minmax(0,1fr) 110px 72px;grid-template-rows:88px 64px auto;grid-template-areas:"health combo controls" "stats stats resources" "timer timer timer"}.timed-onslaught .scrap-stats{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,321px)}#scrap-hud #onslaught-combo-panel{padding:5px;margin:0}#scrap-hud #onslaught-combo{font-size:34px}#scrap-hud #onslaught-combo-panel small{font-size:10px}#scrap-hud #onslaught-combo-bonus{font-size:10px;margin:1px 0 4px}#scrap-hud #onslaught-combo-timer{height:4px}}
+@container(max-width:850px){.timed-onslaught #scrap-res>span{font-size:21px}.timed-onslaught #scrap-res img{width:18px;height:21px}}
+@container(max-width:520px){.timed-onslaught #scrap-hud,.timed-onslaught #scrap-hud.step-hud-resources{grid-template-columns:minmax(0,1fr) 88px 66px}.timed-onslaught #scrap-res>span{font-size:19px}.onslaught-timer-meta{font-size:10px}}
+#onslaught-event{background:#142b34;color:#e4f5ee;border:2px solid #d4ad62;border-radius:8px;max-width:min(540px,85vw);font-family:inherit}#onslaught-event::backdrop{background:#07151bd9}#onslaught-event-choices{display:flex;flex-direction:column;gap:10px}#onslaught-event button{padding:12px;color:#f5e4b9;background:#264652;border:1px solid #71818a;border-radius:4px;font:inherit;cursor:pointer;white-space:pre-line}#onslaught-event button:disabled{opacity:.45;cursor:default}
+#onslaught-event{position:fixed;inset:0;margin:auto;padding:22px;box-sizing:border-box;width:min(540px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto}#onslaught-event h2{font-size:22px;margin:0 0 12px}#onslaught-event h3{margin:12px 0}#onslaught-event p{line-height:1.6;margin-bottom:12px}
+.custom-arena-page:not(.timed-onslaught) #onslaught-arena-options{display:none}#onslaught-total{width:65px}
+`;document.head.append(toStyle);
+const toMode=document.getElementById('rt-mode');toMode.prepend(new Option(TO_CONFIG.name,TO_CONFIG.id));toMode.value=TO.enabled?'onslaught':RT.enabled?'realtime':'interrupt';
+toMode.onchange=e=>toSetMode(e.target.value);
+const toBaseStart=startGameFromMenu;
+startGameFromMenu=function(){if(!RT_IS_ARENA)toSetMode(toMode.value);const r=toBaseStart();if(toActive())toResetAmmo();toCatalog();return r;};
+const toBaseReset=resetGameToFloor1;
+resetGameToFloor1=function(...args){TO.room=null;toCloseEvent();const r=toBaseReset(...args);if(toActive())toResetAmmo();return r;};
+const toBasePoll=rtPollGamepad;
+rtPollGamepad=function(){
+ if(!toActive()||!toEventDialog.open)return toBasePoll();
+ const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad)return;const next=new Set();for(const [b,k]of [[0,'accept'],[12,'up'],[13,'down']])if(pad.buttons[b]?.pressed)next.add(k);
+ const buttons=[...toEventDialog.querySelectorAll('button:not(:disabled)')];let index=Math.max(0,buttons.indexOf(document.activeElement));
+ for(const k of next)if(!RT.padHeld.has(k)){if(k==='accept')buttons[index]?.click();else{index=(index+(k==='down'?1:buttons.length-1))%buttons.length;buttons[index]?.focus();}}RT.padHeld=next;
+};
+if(RT_IS_ARENA){
+ arenaControl('rules').append(new Option(TO_CONFIG.name,TO_CONFIG.id));
+ const label=document.createElement('label');label.innerHTML='限时版补怪 <input id="onslaught-stream" type="checkbox" checked> 总量 <input id="onslaught-total" type="number" min="1" max="200" value="48">';arenaControl('rules').parentElement.after(label);label.id='onslaught-arena-options';
+ const toBaseArenaLoad=arenaLoad;
+ arenaLoad=function(...args){TO.room=null;toCloseEvent();const r=toBaseArenaLoad(...args);if(!toActive())return r;
+  RT.gun='pistol';toResetAmmo();
+  if(!monsters.some(m=>m.aiType?.startsWith('boss_'))){
+   for(let c=0;c<COLS;c++)if(c<2||c>10)for(let r=0;r<ROWS;r++)currentRoomGrid[c][r]=TILE.BOUNDARY;
+   if(player.col<2||player.col>10){Object.assign(player,{col:6,row:5});const p=gridToPixel(6,5);player.px=p.x;player.py=p.y;}
+   for(const m of monsters)if(m.col<2||m.col+(m.size||1)>11){const cell=rtFindSpawnCell(6,3,{size:m.size||1,ignoreMonster:m,allowResources:true});if(cell){Object.assign(m,cell);rtAlignMonster(m);}}
+   for(const object of [...itemsOnGround,...resourcesOnGround])if(object.col<2||object.col>10){const cell=rtFindSpawnCell(6,3);if(cell){Object.assign(object,cell);const p=gridToPixel(cell.col,cell.row);object.px=p.x;object.py=p.y;}}
+   initTileData();RT.plans.clear();SINGLE_STEP.plans.clear();rtSyncPlans();
+  }
+  const live=monsters.filter(m=>!m.arenaDummy),roster=live.length?live.map(m=>m.cfgId):['step_fixed','step_fighter'];
+  const stream=document.getElementById('onslaught-stream').checked,total=stream?Math.max(live.length,Math.min(200,Math.max(1,Number(document.getElementById('onslaught-total').value)||48))):live.length;
+  TO.room=toMakeState(roster,total,live.length);TO.room.practice=!stream&&!live.length;toQueue(Math.max(0,TO_CONFIG.stream.initialCount-live.length));TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();toUpdateHUD();return r;
+ };
+ for(const id of ['onslaught-stream','onslaught-total'])document.getElementById(id).onchange=()=>arenaLoad(arena.editing);
+}
+const toBaseRender=render;
+render=function(){toBaseRender();if(!toActive())return;ctx.save();
+ for(const coin of toState()?.coinDrops||[]){const age=RT.clock-coin.born,t=Math.max(0,Math.min(1,(age-TO_CONFIG.coinGroundSeconds)/TO_CONFIG.coinFlightSeconds)),from=project(coin.px,coin.py),target=project(player.px,player.py),ease=t*t*(3-2*t);rtRunDrawCoin(coin,{x:from.x+(target.x-from.x)*ease,y:from.y+(target.y-from.y)*ease-Math.sin(t*Math.PI)*14});}
+ if(!RT_IS_ARENA){ctx.restore();return;}
+ for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(currentRoomGrid?.[c]?.[r]===TILE.BOUNDARY){const q=cellRect(c,r);ctx.fillStyle='#101a21';ctx.fillRect(q.xL,q.yT,q.w+.5,q.h+.5);}
+ for(const e of toState()?.pending||[]){if(!e.cell||RT.world<e.start)continue;const q=cellRect(e.cell.col,e.cell.row),size=MONSTER_DB[e.id]?.size||1;ctx.strokeStyle='#ff5555';ctx.strokeRect(q.xL+1,q.yT+1,CELL*size-2,CELL*size-2);ctx.fillStyle='#ff5555';ctx.font='bold 14px Microsoft YaHei UI';ctx.fillText('!',q.cx,q.cy);}
+ ctx.restore();
+};
+toCatalog();
 </script>
 </body>
 </html>

@@ -6,7 +6,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
  try{
   const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=realtime');
   await page.waitForFunction(()=>currentFloor&&rtRunState()&&RESOURCE_DB.rt_coin_13);
   await page.clock.install();await page.clock.pauseAt(new Date());
   await page.click('#btn-start-game');

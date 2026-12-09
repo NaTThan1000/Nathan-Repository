@@ -1,0 +1,3339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塔罗对决 - 桌游原型 v2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:linear-gradient(160deg,#0d0d1a 0%,#1a1025 30%,#0d1520 70%,#0a0a14 100%);
+  min-height:100vh;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
+  color:#d4c8b8;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse at 20% 50%,rgba(120,80,200,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 50%,rgba(200,150,50,0.06) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 30%,rgba(80,120,200,0.05) 0%,transparent 60%);
+}
+#app{max-width:1400px;margin:0 auto;padding:8px 12px;}
+
+#top-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 16px;background:rgba(20,15,30,0.85);
+  border:1px solid rgba(180,160,200,0.2);border-radius:12px;
+  margin-bottom:8px;backdrop-filter:blur(10px);
+}
+#round-info{font-size:18px;font-weight:bold;color:#e8d5a0;}
+#round-info span{color:#c8a860;font-size:24px;}
+#phase-info{
+  padding:4px 16px;border-radius:20px;font-size:14px;font-weight:bold;transition:all 0.3s;
+}
+.phase-a{background:rgba(100,180,255,0.2);color:#8cc8ff;border:1px solid rgba(100,180,255,0.3);}
+.phase-b{background:rgba(255,140,100,0.2);color:#ffaa88;border:1px solid rgba(255,140,100,0.3);}
+#deck-info{display:flex;gap:12px;font-size:13px;color:#aaa;}
+.deck-count{padding:2px 10px;border-radius:6px;background:rgba(0,0,0,0.3);}
+.deck-count.minor{border:1px solid rgba(150,150,200,0.3);}
+.deck-count.major{border:1px solid rgba(255,215,0,0.3);color:#e8d5a0;}
+
+#log-area{
+  margin-top:6px;padding:4px 12px;background:rgba(0,0,0,0.4);border-radius:8px;
+  font-size:12px;color:#aaa;max-height:48px;overflow-y:auto;min-height:24px;
+}
+
+#battlefield{
+  display:flex;flex-direction:column;gap:6px;
+  margin-bottom:10px;
+}
+.battle-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+}
+.battle-row-label{
+  font-size:11px;text-align:center;padding:2px 0;letter-spacing:2px;
+  font-weight:bold;user-select:none;
+}
+.battle-row-label.enemy{color:rgba(255,130,100,0.55);}
+.battle-row-label.friendly{color:rgba(100,180,255,0.55);}
+.element-zone{
+  background:rgba(15,10,25,0.85);border:2px solid rgba(100,80,160,0.3);
+  border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
+  transition:all 0.3s;min-height:155px;
+}
+.element-zone.highlight{border-color:rgba(255,215,0,0.8);box-shadow:0 0 20px rgba(255,215,0,0.15);}
+.element-zone.selectable{cursor:pointer;}
+.element-zone.selectable.friendly{border-color:rgba(100,180,255,0.55);box-shadow:0 0 12px rgba(100,180,255,0.12);}
+.element-zone.selectable.friendly:hover{border-color:rgba(100,200,255,1);box-shadow:0 0 22px rgba(100,200,255,0.35);transform:translateY(-2px);}
+.element-zone.selectable.enemy{border-color:rgba(255,140,100,0.45);box-shadow:0 0 10px rgba(255,140,100,0.08);}
+.element-zone.selectable.enemy:hover{border-color:rgba(255,150,110,0.9);box-shadow:0 0 20px rgba(255,140,100,0.3);transform:translateY(-2px);}
+.element-zone.selected-zone{border-color:#ffd700;box-shadow:0 0 20px rgba(255,215,0,0.3);}
+
+.element-header{
+  text-align:center;padding:6px 8px;font-weight:bold;font-size:14px;
+  letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.element-header .icon{font-size:20px;}
+.elem-wands .element-header{background:rgba(200,80,40,0.25);color:#e8946a;}
+.elem-cups .element-header{background:rgba(60,140,200,0.25);color:#8ab8e0;}
+.elem-swords .element-header{background:rgba(180,180,100,0.25);color:#d8d8a0;}
+.elem-pentacles .element-header{background:rgba(80,160,80,0.25);color:#90c890;}
+
+.player-zone{
+  flex:1;padding:6px 8px;display:flex;flex-direction:column;gap:4px;min-height:80px;
+}
+.player-label{
+  font-size:11px;color:rgba(255,255,255,0.5);text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.player-label .dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.player-label .dot.a{background:#6ab8ff;}
+.player-label .dot.b{background:#ff8866;}
+.score-display{text-align:center;padding:4px 0;font-weight:bold;}
+.score-display .score-num{font-size:20px;color:#e8d5a0;}
+.score-display .score-label{font-size:10px;color:#888;}
+.score-display .score-effects{font-size:10px;color:#c8a860;margin-top:2px;}
+
+.card-mini{
+  display:inline-flex;align-items:center;gap:3px;padding:2px 6px;
+  border-radius:6px;font-size:11px;background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);margin:1px 2px;
+  transition:all 0.2s;
+}
+.card-mini.court{border-color:rgba(255,200,100,0.5);background:rgba(255,200,100,0.12);color:#ffcc88;}
+.cards-row{display:flex;flex-wrap:wrap;gap:2px;min-height:22px;}
+.cards-row.card-mode{gap:5px;min-height:42px;align-content:flex-start;}
+
+/* 塔罗卡牌 - 常规卡牌样式 */
+.tarot-card{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;
+  width:58px;height:78px;padding:4px 3px 5px;
+  border-radius:8px;margin:1px;
+  background:linear-gradient(165deg,rgba(35,28,50,0.96) 0%,rgba(18,12,32,0.96) 100%);
+  border:2px solid rgba(170,155,200,0.35);
+  box-shadow:2px 3px 8px rgba(0,0,0,0.4);
+  transition:all 0.2s;cursor:default;position:relative;overflow:hidden;
+  user-select:none;
+}
+.tarot-card::before{
+  content:'';position:absolute;top:2px;left:2px;right:2px;bottom:2px;
+  border-radius:5px;border:1px solid rgba(255,255,255,0.05);pointer-events:none;
+}
+.tarot-card:hover{
+  transform:translateY(-4px) scale(1.06);
+  box-shadow:3px 8px 18px rgba(0,0,0,0.55);
+  border-color:rgba(255,215,0,0.55);z-index:3;
+}
+.tarot-card .card-top{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;padding:0 2px;
+}
+.tarot-card .card-val{font-size:15px;font-weight:bold;color:#e8d5a0;line-height:1;}
+.tarot-card .card-suit-icon{font-size:26px;line-height:1;margin:0;flex-shrink:0;}
+.tarot-card .card-name{
+  font-size:9px;color:rgba(255,255,255,0.6);text-align:center;
+  width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  line-height:1.2;padding-top:2px;
+}
+/* 数字牌花色色调 */
+.tarot-card.suit-wands .card-val{color:#e8946a;}
+.tarot-card.suit-cups .card-val{color:#8ab8e0;}
+.tarot-card.suit-swords .card-val{color:#d8d8a0;}
+.tarot-card.suit-pentacles .card-val{color:#90c890;}
+/* 宫廷牌 */
+.tarot-card.court-card{
+  border-color:rgba(255,200,100,0.55);
+  background:linear-gradient(165deg,rgba(50,38,20,0.96) 0%,rgba(30,20,12,0.96) 100%);
+  box-shadow:2px 3px 10px rgba(255,180,100,0.15);
+}
+.tarot-card.court-card .card-val{color:#ffcc88;}
+.tarot-card.court-card .card-rank{
+  font-size:10px;color:#ffcc88;font-weight:bold;letter-spacing:1px;
+}
+.tarot-card.court-card .card-suit-icon{font-size:30px;}
+
+/* 已方区域加高加宽 */
+.element-zone.zone-friendly{min-height:275px;}
+.element-zone.zone-friendly .player-zone{padding:8px 10px;min-height:180px;}
+.element-zone.zone-enemy{min-height:275px;}
+.element-zone.zone-enemy .player-zone{padding:8px 10px;min-height:180px;}
+
+/* 抽牌展示区 */
+#draw-area{
+  background:rgba(20,15,30,0.9);border:2px solid rgba(180,160,200,0.25);
+  border-radius:16px;padding:18px 24px;margin-bottom:8px;
+  backdrop-filter:blur(10px);display:flex;align-items:center;gap:24px;
+  justify-content:center;min-height:200px;
+}
+#draw-area .placeholder{color:#555;font-size:14px;}
+.draw-preview-card{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 16px 12px;min-width:130px;min-height:165px;
+  background:linear-gradient(165deg,rgba(35,28,50,0.96),rgba(18,12,32,0.96));
+  border:2px solid rgba(170,155,200,0.35);
+  border-radius:12px;box-shadow:3px 4px 12px rgba(0,0,0,0.5);
+  position:relative;overflow:hidden;
+}
+.draw-preview-card::before{
+  content:'';position:absolute;top:3px;left:3px;right:3px;bottom:3px;
+  border-radius:9px;border:1px solid rgba(255,255,255,0.05);pointer-events:none;
+}
+.draw-preview-card .pc-icon{font-size:42px;line-height:1;}
+.draw-preview-card .pc-name{font-size:16px;font-weight:bold;color:#e8d5a0;text-align:center;line-height:1.2;}
+.draw-preview-card .pc-detail{font-size:11px;color:#aaa;text-align:center;line-height:1.4;max-width:140px;}
+.draw-preview-card .pc-restrict{font-size:10px;color:#888;text-align:center;}
+.draw-preview-card.court-preview{border-color:rgba(255,200,100,0.55);background:linear-gradient(165deg,rgba(50,38,20,0.96),rgba(30,20,12,0.96));}
+.draw-preview-card.court-preview .pc-name{color:#ffcc88;}
+.draw-preview-card.major-preview{
+  border-color:rgba(255,215,0,0.5);
+  background:linear-gradient(165deg,rgba(40,30,20,0.96),rgba(25,15,10,0.96));
+  min-width:190px;min-height:175px;
+  box-shadow:3px 4px 14px rgba(255,180,50,0.12);
+}
+.draw-preview-card.major-preview .pc-name{color:#ffd700;font-size:18px;}
+.draw-preview-card.major-preview .pc-detail{max-width:240px;font-size:12px;}
+
+/* 宫廷牌双选模式 */
+.draw-preview-card.dual-select-card{
+  cursor:pointer;
+  transition:all 0.25s;
+}
+.draw-preview-card.dual-select-card:hover{
+  border-color:rgba(255,215,0,0.65)!important;
+  box-shadow:0 0 22px rgba(255,215,0,0.25)!important;
+  transform:translateY(-4px);
+}
+.draw-preview-card.court-dual-selected{
+  border-color:#ffd700!important;
+  box-shadow:0 0 32px rgba(255,215,0,0.55),0 0 60px rgba(255,215,0,0.15)!important;
+  transform:scale(1.05);
+  animation:dualPulse 1.8s ease-in-out infinite;
+}
+@keyframes dualPulse{
+  0%,100%{box-shadow:0 0 32px rgba(255,215,0,0.55),0 0 60px rgba(255,215,0,0.15)}
+  50%{box-shadow:0 0 42px rgba(255,215,0,0.75),0 0 80px rgba(255,215,0,0.25)}
+}
+.draw-preview-card .dual-active-tag{
+  color:#ffd700;font-size:12px;font-weight:bold;
+  margin-top:auto;animation:fadeInOut 1.2s ease-in-out infinite;
+}
+@keyframes fadeInOut{0%,100%{opacity:1}50%{opacity:0.4}}
+.draw-preview-card .dual-select-hint{
+  color:#666;font-size:10px;margin-top:auto;
+}
+
+#action-bar{
+  display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 0;flex-wrap:wrap;
+}
+.btn{
+  padding:10px 24px;border-radius:24px;border:none;cursor:pointer;
+  font-size:15px;font-weight:bold;transition:all 0.2s;
+  font-family:inherit;letter-spacing:0.5px;
+}
+.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none!important;}
+.btn:hover:not(:disabled){transform:translateY(-2px);}
+.btn-primary{background:linear-gradient(135deg,#6a3a9a,#8a5aba);color:#fff;box-shadow:0 4px 15px rgba(120,60,180,0.3);}
+.btn-primary:hover:not(:disabled){box-shadow:0 6px 20px rgba(120,60,180,0.5);}
+.btn-warn{background:linear-gradient(135deg,#9a4a3a,#ba6a5a);color:#fff;box-shadow:0 4px 15px rgba(180,80,60,0.3);}
+.btn-success{background:linear-gradient(135deg,#3a7a3a,#5aaa5a);color:#fff;box-shadow:0 4px 15px rgba(60,160,60,0.3);}
+.btn-info{background:linear-gradient(135deg,#2a5a8a,#3a7aba);color:#fff;box-shadow:0 4px 15px rgba(60,100,180,0.3);}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:16px;}
+
+.modal-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;
+  z-index:100;backdrop-filter:blur(4px);
+}
+.modal{
+  background:linear-gradient(160deg,#1a1530,#201835);
+  border:2px solid rgba(200,180,150,0.3);border-radius:20px;
+  padding:24px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6);
+}
+.modal h3{color:#e8d5a0;margin-bottom:12px;text-align:center;font-size:20px;}
+.modal .options{display:flex;flex-direction:column;gap:8px;}
+.modal .option{
+  padding:12px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);
+  border-radius:10px;cursor:pointer;transition:all 0.2s;color:#d4c8b8;text-align:center;
+}
+.modal .option:hover{background:rgba(255,255,255,0.14);border-color:rgba(255,215,0,0.5);}
+.modal .option.selected{background:rgba(255,215,0,0.15);border-color:#ffd700;color:#ffd700;}
+.modal .btn-row{display:flex;gap:10px;justify-content:center;margin-top:12px;}
+
+.orientation-choice{display:flex;gap:12px;justify-content:center;}
+.orientation-choice .opt{
+  padding:16px 28px;border-radius:14px;cursor:pointer;transition:all 0.25s;
+  border:2px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);text-align:center;
+}
+.orientation-choice .opt:hover{border-color:#ffd700;background:rgba(255,215,0,0.1);}
+.orientation-choice .opt .dir{font-size:28px;display:block;margin-bottom:4px;}
+.orientation-choice .opt .dir-label{font-size:13px;color:#aaa;}
+.orientation-choice .opt .dir-desc{font-size:11px;color:#888;margin-top:4px;max-width:200px;}
+
+.game-over-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;
+  z-index:200;backdrop-filter:blur(8px);
+}
+.game-over-panel{
+  background:linear-gradient(160deg,#0a0520,#150a30);
+  border:3px solid rgba(255,215,0,0.4);border-radius:24px;
+  padding:32px;text-align:center;max-width:500px;width:90%;
+  box-shadow:0 0 80px rgba(255,215,0,0.2);
+}
+.game-over-panel h2{font-size:28px;margin-bottom:8px;}
+.game-over-panel .winner{font-size:36px;color:#ffd700;margin:12px 0;}
+.game-over-panel .detail{font-size:14px;color:#aaa;margin:8px 0;line-height:1.8;}
+.game-over-panel .score-table{margin:16px auto;border-collapse:collapse;}
+.game-over-panel .score-table td,.game-over-panel .score-table th{
+  padding:6px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;
+}
+.game-over-panel .score-table th{color:#e8d5a0;}
+
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  padding:10px 24px;border-radius:20px;color:#fff;font-weight:bold;
+  z-index:300;animation:toastIn 0.3s ease-out,toastOut 0.3s 2.2s ease-in forwards;
+  font-size:14px;pointer-events:none;
+}
+.toast.info{background:rgba(60,100,200,0.9);}
+.toast.warn{background:rgba(200,120,40,0.9);}
+.toast.success{background:rgba(60,160,80,0.9);}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+
+/* 卡牌飞行动效 */
+.card-fly{
+  position:fixed;z-index:10000;pointer-events:none;
+  background:linear-gradient(165deg,rgba(35,28,50,0.96),rgba(18,12,32,0.96));
+  border:2px solid rgba(255,215,0,0.55);border-radius:10px;
+  box-shadow:0 6px 28px rgba(255,200,50,0.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:8px;min-width:70px;min-height:95px;
+}
+.card-fly.major-fly{border-color:rgba(255,215,0,0.7);background:linear-gradient(165deg,rgba(40,30,20,0.96),rgba(25,15,10,0.96));}
+.card-fly .cf-icon{font-size:28px;line-height:1;}
+.card-fly .cf-name{font-weight:bold;color:#ffd700;font-size:11px;text-align:center;line-height:1.2;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.card-fly .cf-detail{font-size:9px;color:#999;text-align:center;}
+@keyframes cardFlyOut{to{opacity:0;transform:scale(0.5);}}
+
+@media(max-width:900px){.battle-row{grid-template-columns:repeat(2,1fr);}}
+
+/* 调试模式按钮 */
+.btn-debug{
+  padding:2px 10px;font-size:11px;background:rgba(255,180,40,0.12);color:#e8a840;
+  border:1px solid rgba(255,180,40,0.3);border-radius:8px;cursor:pointer;
+  font-family:inherit;transition:all 0.2s;margin-left:6px;
+}
+.btn-debug:hover{background:rgba(255,180,40,0.25);border-color:rgba(255,180,40,0.6);}
+.btn-debug.active{background:rgba(255,180,40,0.3);color:#ffcc44;box-shadow:0 0 10px rgba(255,180,40,0.2);}
+
+/* 调试面板操作按钮 */
+.btn-debug-action{
+  padding:16px 24px;border-radius:16px;border:2px solid rgba(255,180,40,0.3);
+  background:rgba(255,180,40,0.08);color:#e8c860;font-size:15px;font-weight:bold;
+  cursor:pointer;font-family:inherit;transition:all 0.2s;
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-width:140px;
+}
+.btn-debug-action:hover{
+  background:rgba(255,180,40,0.2);border-color:rgba(255,180,40,0.6);
+  transform:translateY(-3px);box-shadow:0 6px 20px rgba(255,180,40,0.15);
+}
+.btn-debug-action.minor-btn{border-color:rgba(150,150,200,0.35);background:rgba(150,150,200,0.06);color:#c8c8e0;}
+.btn-debug-action.minor-btn:hover{border-color:rgba(150,150,200,0.6);background:rgba(150,150,200,0.16);box-shadow:0 6px 20px rgba(150,150,200,0.12);}
+.btn-debug-action.major-btn{border-color:rgba(255,215,0,0.35);background:rgba(255,215,0,0.06);color:#e8d5a0;}
+.btn-debug-action.major-btn:hover{border-color:rgba(255,215,0,0.6);background:rgba(255,215,0,0.16);box-shadow:0 6px 20px rgba(255,215,0,0.12);}
+.btn-debug-action .sub{font-size:10px;color:#888;font-weight:normal;}
+
+/* 调试面板容器 */
+#debug-panel{
+  display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0;
+}
+#debug-panel .debug-panel-title{
+  color:#e8a840;font-size:15px;font-weight:bold;letter-spacing:2px;
+}
+#debug-panel .debug-panel-btns{
+  display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+}
+
+/* 调试横幅 */
+#debug-banner{
+  text-align:center;padding:4px 12px;margin-bottom:6px;
+  background:rgba(255,180,40,0.1);border:1px dashed rgba(255,180,40,0.3);
+  border-radius:8px;font-size:12px;color:#e8a840;letter-spacing:1px;
+}
+
+/* 选牌模式 - 选中牌高亮 */
+.draw-preview-card.selectable-card{
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.draw-preview-card.selectable-card:hover{
+  border-color:rgba(255,215,0,0.7)!important;
+  box-shadow:0 0 20px rgba(255,215,0,0.3)!important;
+  transform:translateY(-4px);
+}
+.draw-preview-card.card-selected{
+  border-color:#ffd700!important;
+  box-shadow:0 0 28px rgba(255,215,0,0.55)!important;
+  transform:scale(1.06);
+}
+.draw-preview-card.card-selected::after{
+  content:'✅';
+  position:absolute;
+  top:6px;
+  right:6px;
+  font-size:16px;
+}
+
+/* 卡牌选择器弹窗 */
+.card-selector-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;
+  z-index:150;backdrop-filter:blur(6px);
+}
+.card-selector-panel{
+  background:linear-gradient(160deg,#1a1530,#201835);
+  border:2px solid rgba(255,215,0,0.3);border-radius:20px;
+  padding:20px 24px;max-width:800px;width:95%;max-height:85vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,0.7);
+}
+.card-selector-panel h3{color:#e8d5a0;text-align:center;margin-bottom:4px;font-size:18px;}
+.card-selector-panel .cs-subtitle{color:#888;text-align:center;font-size:11px;margin-bottom:12px;}
+.cs-section{margin-bottom:14px;}
+.cs-section-title{font-size:14px;color:#e8d5a0;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1);}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;}
+.cs-card{
+  padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+  border-radius:8px;cursor:pointer;text-align:center;transition:all 0.15s;
+  font-size:12px;color:#ccc;user-select:none;
+}
+.cs-card:hover{border-color:rgba(255,215,0,0.5);background:rgba(255,215,0,0.1);color:#ffd700;transform:translateY(-1px);}
+.cs-card.cs-court{border-color:rgba(255,200,100,0.35);background:rgba(255,200,100,0.08);}
+.cs-card.cs-court:hover{border-color:rgba(255,200,100,0.7);background:rgba(255,200,100,0.18);}
+.cs-card.cs-major{border-color:rgba(255,215,0,0.25);background:rgba(255,215,0,0.06);}
+.cs-card.cs-major:hover{border-color:rgba(255,215,0,0.7);background:rgba(255,215,0,0.16);}
+.cs-card .cs-icon{font-size:22px;display:block;line-height:1.2;}
+.cs-card .cs-val{font-size:10px;color:#888;margin-top:2px;}
+.cs-card .cs-name{font-size:11px;line-height:1.2;}
+
+/* 调试选中卡牌预览 */
+.debug-preview{border-color:rgba(255,180,40,0.6)!important;background:linear-gradient(165deg,rgba(50,35,15,0.96),rgba(30,20,10,0.96))!important;box-shadow:0 0 20px rgba(255,180,40,0.2)!important;}
+
+/* 数字小牌叠放 */
+.card-stack{
+  display:flex;flex-direction:row;align-items:center;
+  flex-wrap:nowrap;overflow-x:auto;min-height:50px;
+  padding:4px 0;position:relative;
+}
+.card-stack .tarot-card.stacked{
+  flex-shrink:0;margin-right:-28px;position:relative;
+  width:48px;height:66px;padding:2px 1px 3px;
+  transition:all 0.2s;z-index:1;
+}
+.card-stack .tarot-card.stacked .card-top{
+  justify-content:flex-start;padding:0 0 0 2px;
+}
+.card-stack .tarot-card.stacked .card-val{font-size:10px;line-height:1;}
+.card-stack .tarot-card.stacked .card-suit-icon{font-size:20px;}
+.card-stack .tarot-card.stacked .card-name{display:none;}
+.card-stack .tarot-card.stacked:last-child{margin-right:0;}
+.card-stack .tarot-card.stacked:hover{
+  transform:translateY(-6px) scale(1.12);
+  box-shadow:3px 8px 20px rgba(0,0,0,0.6);
+  border-color:rgba(255,215,0,0.7);z-index:10;margin-right:-10px;
+}
+/* 宫廷牌在叠放中同样重叠 + 右上角品级 */
+.card-stack .tarot-card.court-card{
+  margin-right:-28px;
+  background:linear-gradient(165deg,rgba(50,38,20,0.96) 0%,rgba(30,20,12,0.96) 100%);
+  border-color:rgba(255,200,100,0.45);
+}
+.card-stack .tarot-card.court-card:last-child{margin-right:0;}
+.card-stack .tarot-card.court-card .card-top{
+  justify-content:space-between;
+}
+.card-stack .tarot-card.court-card .card-val{
+  color:#ffcc88;font-size:10px;
+}
+.card-stack .tarot-card.court-card .card-rank-stacked{
+  font-size:7px;color:#ffcc88;font-weight:bold;
+  writing-mode:vertical-rl;letter-spacing:1px;
+  line-height:1.2;
+}
+.card-stack .tarot-card.court-card .card-suit-icon{font-size:18px;}
+.card-stack .tarot-card.court-card:hover{
+  border-color:rgba(255,215,0,0.7);
+}
+
+/* 大牌双牌堆 */
+.major-piles{
+  display:flex;gap:8px;align-items:stretch;margin-top:4px;
+  padding-top:4px;border-top:1px dashed rgba(255,215,0,0.15);
+}
+.major-pile{
+  flex:1;min-width:60px;position:relative;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;padding:6px 8px;text-align:center;
+  cursor:pointer;transition:all 0.2s;user-select:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:60px;
+}
+.major-pile:hover{background:rgba(255,215,0,0.08);border-color:rgba(255,215,0,0.3);}
+.major-pile.active-pile{border-color:rgba(255,215,0,0.4);background:rgba(255,215,0,0.06);}
+.major-pile .pile-label{font-size:9px;color:#666;margin-bottom:2px;}
+.major-pile .pile-name{font-size:12px;font-weight:bold;color:#e8d5a0;line-height:1.2;}
+.major-pile .pile-orient{font-size:10px;color:#c8a860;}
+.major-pile .pile-count{font-size:16px;font-weight:bold;color:#ccc;}
+.major-pile .pile-sub{font-size:10px;color:#888;}
+.major-pile .pile-empty{font-size:10px;color:#444;}
+
+/* 大牌hover提示 */
+.major-pile-tooltip{
+  position:fixed;z-index:130;pointer-events:none;
+  background:linear-gradient(160deg,#1a1530,#201835);
+  border:2px solid rgba(255,215,0,0.4);border-radius:12px;
+  padding:10px 14px;max-width:260px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.7);
+  font-size:12px;color:#d4c8b8;line-height:1.5;
+  opacity:0;transition:opacity 0.15s;
+}
+.major-pile-tooltip.show{opacity:1;}
+.major-pile-tooltip .tt-name{color:#ffd700;font-weight:bold;font-size:13px;}
+.major-pile-tooltip .tt-type{font-size:10px;color:#c8a860;}
+
+/* 弃牌堆弹窗 */
+.discard-grid-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;
+  z-index:140;backdrop-filter:blur(4px);
+}
+.discard-grid-panel{
+  background:linear-gradient(160deg,#1a1530,#201835);
+  border:2px solid rgba(255,215,0,0.3);border-radius:20px;
+  padding:20px 24px;max-width:650px;width:90%;max-height:75vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,0.7);
+}
+.discard-grid-panel h4{color:#e8d5a0;text-align:center;margin-bottom:4px;}
+.discard-grid-panel .dg-sub{color:#888;font-size:11px;text-align:center;margin-bottom:12px;}
+.discard-grid-panel .dg-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;
+}
+.discard-grid-card{
+  padding:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+  border-radius:10px;cursor:pointer;text-align:center;transition:all 0.15s;
+  font-size:12px;color:#ccc;user-select:none;
+}
+.discard-grid-card:hover{border-color:rgba(255,215,0,0.5);background:rgba(255,215,0,0.08);}
+.discard-grid-card .dgc-name{font-size:13px;font-weight:bold;color:#e8d5a0;margin-bottom:2px;}
+.discard-grid-card .dgc-ori{font-size:10px;margin-bottom:2px;}
+.discard-grid-card .dgc-desc{font-size:10px;color:#888;line-height:1.3;}
+
+/* 抽牌堆/弃牌堆查看入口 */
+.btn-deck-view{
+  padding:2px 10px;font-size:11px;border-radius:8px;cursor:pointer;
+  font-family:inherit;transition:all 0.2s;border:1px solid rgba(150,150,200,0.3);
+  background:rgba(150,150,200,0.1);color:#c8c8e0;margin-left:4px;
+}
+.btn-deck-view.major{border-color:rgba(255,215,0,0.3);background:rgba(255,215,0,0.1);color:#e8d5a0;}
+.btn-deck-view:hover{background:rgba(255,255,255,0.18);border-color:rgba(255,215,0,0.5);}
+
+#discard-bar{display:flex;justify-content:flex-end;gap:10px;margin:4px 0 8px;padding-right:4px;}
+.btn-discard-view{
+  padding:8px 18px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:bold;
+  font-family:inherit;transition:all 0.2s;border:1px solid rgba(255,140,140,0.3);
+  background:rgba(255,140,140,0.1);color:#ffaa99;
+}
+.btn-discard-view.major{border-color:rgba(255,215,0,0.35);background:rgba(255,215,0,0.1);color:#e8d5a0;}
+.btn-discard-view:hover{transform:translateY(-2px);background:rgba(255,140,140,0.2);box-shadow:0 4px 14px rgba(255,120,120,0.15);}
+.btn-discard-view.major:hover{background:rgba(255,215,0,0.2);box-shadow:0 4px 14px rgba(255,215,0,0.15);}
+.btn-discard-view .dc-count{font-size:11px;opacity:0.8;}
+
+/* 抽牌堆/弃牌堆详细列表查看器 */
+.pile-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;margin-top:6px;}
+.pile-row{display:flex;align-items:center;gap:12px;padding:8px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;}
+.pile-row .pr-idx{font-size:11px;color:#666;min-width:22px;text-align:right;}
+.pile-row .pr-card{min-width:118px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:8px;background:linear-gradient(165deg,rgba(35,28,50,0.96),rgba(18,12,32,0.96));border:1px solid rgba(170,155,200,0.35);}
+.pile-row .pr-card.major{border-color:rgba(255,215,0,0.5);}
+.pile-row .pr-card.suit-wands{border-color:rgba(232,148,106,0.5);}
+.pile-row .pr-card.suit-cups{border-color:rgba(138,184,224,0.5);}
+.pile-row .pr-card.suit-swords{border-color:rgba(216,216,160,0.5);}
+.pile-row .pr-card.suit-pentacles{border-color:rgba(144,200,144,0.5);}
+.pile-row .pr-card .pr-icon{font-size:26px;line-height:1;}
+.pile-row .pr-card .pr-name{font-size:13px;font-weight:bold;color:#e8d5a0;text-align:center;}
+.pile-row .pr-card .pr-ori{font-size:10px;color:#c8a860;}
+.pile-row .pr-card .pr-sub{font-size:10px;color:#999;}
+.pile-row .pr-info{flex:1;font-size:12px;color:#ccc;line-height:1.7;}
+.pile-row .pr-info .pr-effect{color:#ffd700;font-weight:bold;}
+.pile-row .pr-info .pr-impact{color:#9cc;}
+.pile-empty{text-align:center;color:#666;padding:24px;font-size:14px;}
+.pile-note{font-size:11px;color:#888;text-align:center;margin:4px 0;}
+
+
+
+
+
+
+
+
+
+/* 大牌历史区域 */
+.majors-history{margin-top:3px;padding-top:3px;border-top:1px dashed rgba(255,215,0,0.15);}
+.majors-history .mh-title{font-size:10px;color:rgba(255,215,0,0.6);margin-bottom:2px;}
+.majors-history .mh-item{
+  display:inline-block;padding:1px 6px;margin:1px 2px;border-radius:4px;
+  font-size:10px;cursor:pointer;transition:all 0.2s;
+  border:1px solid rgba(255,215,0,0.2);color:#ccc;
+}
+.majors-history .mh-item:hover{background:rgba(255,215,0,0.15);border-color:#ffd700;}
+.majors-history .mh-item.upright{border-left:2px solid #ffd700;}
+.majors-history .mh-item.reversed{border-left:2px solid #999;}
+
+/* 大牌详情弹窗 */
+.major-detail-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;
+  z-index:120;
+}
+.major-detail-panel{
+  background:linear-gradient(160deg,#1a1530,#201835);
+  border:2px solid rgba(255,215,0,0.3);border-radius:16px;
+  padding:20px 24px;max-width:380px;width:90%;
+  box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+.major-detail-panel h4{color:#ffd700;margin-bottom:8px;text-align:center;}
+
+/* 正逆位切换按钮 */
+.toggle-orient{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  padding:4px 12px;border-radius:14px;border:1px solid rgba(255,215,0,0.3);
+  background:rgba(255,215,0,0.08);color:#e8d5a0;font-size:13px;
+  transition:all 0.2s;user-select:none;
+}
+.toggle-orient:hover{background:rgba(255,215,0,0.18);}
+.toggle-orient .arrow{font-size:16px;color:#ffd700;}
+.toggle-orient .orient-desc{font-size:11px;color:#aaa;max-width:220px;text-align:left;}
+/* 太阳正位选择阶段 */
+.element-zone.sun-selected{border:2px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,0.5);}
+.element-zone.sun-avail:hover{border-color:#ff8800;box-shadow:0 0 16px rgba(255,136,0,0.6);cursor:pointer;}
+/* 恋人正位选择 */
+#lover-choice-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;margin:8px 0;background:rgba(255,182,193,0.06);border:1px solid rgba(255,182,193,0.3);border-radius:12px;}
+.lover-title{color:#ffb6c1;font-size:15px;font-weight:bold;text-align:center;}
+.lover-cards{display:flex;gap:20px;justify-content:center;}
+.lover-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 20px;background:linear-gradient(135deg,rgba(255,182,193,0.1),rgba(255,105,180,0.1));border:2px solid rgba(255,182,193,0.4);border-radius:16px;cursor:pointer;transition:all 0.2s;min-width:120px;}
+.lover-card:hover{background:linear-gradient(135deg,rgba(255,182,193,0.25),rgba(255,105,180,0.25));border-color:#ff69b4;transform:scale(1.05);box-shadow:0 0 20px rgba(255,105,180,0.4);}
+.lover-card-icon{font-size:36px;}
+.lover-card-name{color:#fff;font-size:14px;font-weight:bold;}
+.lover-card-pts{color:#ffd700;font-size:20px;font-weight:bold;}
+.lover-card-suit{color:#ccc;font-size:11px;}
+.lover-card-hint{color:#ffb6c1;font-size:10px;margin-top:4px;opacity:0.8;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ==================== 塔罗对决 v2 - 重写引擎 ====================
+
+const SUITS = ['wands','cups','swords','pentacles'];
+const SUIT_NAMES = {wands:'权杖',cups:'圣杯',swords:'宝剑',pentacles:'星币'};
+const SUIT_ICONS = {wands:'🪄',cups:'🏆',swords:'⚔️',pentacles:'🪙'};
+const RANK_NAMES = {page:'侍从',knight:'骑士',queen:'皇后',king:'国王'};
+
+// === 小阿尔卡纳牌堆 ===
+function createMinorDeck(){
+  const cards=[];
+  for(const suit of SUITS){
+    for(let i=1;i<=10;i++){
+      cards.push({id:`minor_${suit}_${i}`,type:'minor',subtype:'number',suit,name:`${SUIT_NAMES[suit]}${i}`,points:i,icon:SUIT_ICONS[suit]});
+    }
+    for(const [rank,label] of Object.entries(RANK_NAMES)){
+      cards.push({id:`minor_${suit}_${rank}`,type:'minor',subtype:'court',suit,rank,name:`${label}·${SUIT_NAMES[suit]}`,points:10,icon:SUIT_ICONS[suit]});
+    }
+  }
+  return cards;
+}
+
+// === 大阿尔卡那 ===
+// type: instant(一次性) | persistent(持续性) | trigger(触发性)
+// type: 全部为 instant（一次性），无持续性/触发性效果
+const MAJOR_DEFS = [
+  {id:0,name:'愚人',
+    u:{desc:'选择1个元素阵，阵中双方所有小牌丢弃，然后双方各抽2张小牌并打出',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中己方最大点数的小牌丢弃（有宫廷牌时必须选择宫廷牌），然后己方抽2张小牌并在该阵打出（无视元素限制）',type:'instant'}},
+  {id:1,name:'魔术师',
+    u:{desc:'选择2个元素阵，第1个阵中己方选择1张小牌，移至第2个己方元素阵（无视元素限制）',type:'instant'},
+    r:{desc:'选择2个元素阵，第1个阵中己方选择敌方1张小牌，移至第2个敌方元素阵（无视元素限制）',type:'instant'}},
+  {id:2,name:'女祭司',
+    u:{desc:'选择2个元素阵，第1个阵中双方所有小牌，移至第2个双方各自元素阵（无视元素限制）',type:'instant'},
+    r:{desc:'己方查看小牌堆顶3张，选择1张打出（宫廷牌触发抽大牌效果），其余放回牌堆底',type:'instant'}},
+  {id:3,name:'女皇',
+    u:{desc:'己方抽3张小牌并打出（宫廷牌不触发抽大牌效果）',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中双方所有≤3的小牌丢弃',type:'instant'}},
+  {id:4,name:'皇帝',
+    u:{desc:'全部元素阵，阵中双方所有不属于当前元素阵的小牌丢弃',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中双方所有宫廷牌丢弃',type:'instant'}},
+  {id:5,name:'教皇',
+    u:{desc:'己方在小牌弃牌堆抽3张小牌并选择1张打出（宫廷牌不触发抽大牌效果）',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中己方选择2张小牌丢弃，然后抽1张大牌并打出',type:'instant'}},
+  {id:6,name:'恋人',
+    u:{desc:'己方抽2张大牌，选择1张打出，另1张丢弃',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中己方选择敌方阵中1张小牌，移至己方任意元素阵',type:'instant'}},
+  {id:7,name:'战车',
+    u:{desc:'己方抽2张小牌并打出，如果两张元素相同，则再抽2张小牌并打出，可以重复触发（宫廷牌不触发抽大牌效果）',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中双方所有小牌洗混，重新按照之前的小牌数量在双方该阵打出',type:'instant'}},
+  {id:8,name:'力量',
+    u:{desc:'选择1个元素阵，阵中敌方点数最高的1张小牌移至己方该阵',type:'instant'},
+    r:{desc:'选择1个元素阵（己方至少有3张小牌，否则无法打出），阵中己方所有小牌丢弃，不断抽牌并打出，直到抽到宫廷牌打出后结束（打出该宫廷牌不触发抽大牌效果）',type:'instant'}},
+  {id:9,name:'隐士',
+    u:{desc:'己方抽2张小牌，选择1张打出，另1张可以选择丢弃或放回牌堆顶',type:'instant'},
+    r:{desc:'选择2个元素阵，第1个阵中己方所有小牌移至第2个己方元素阵（无视元素限制）',type:'instant'}},
+  {id:10,name:'命运之轮',
+    u:{desc:'全部元素阵，阵中己方所有小牌移至右手边位置的牌阵中，最右侧牌阵的小牌移至最左侧牌阵',type:'instant'},
+    r:{desc:'全部元素阵，阵中己方所有小牌移至左手边位置的牌阵中，最左侧牌阵的小牌移至最右侧牌阵',type:'instant'}},
+  {id:11,name:'正义',
+    u:{desc:'全部元素阵，阵中双方小牌点数高的一方中，最小点数的牌移至另一方的元素阵（小牌点数相同的元素阵无影响）',type:'instant'},
+    r:{desc:'全部元素阵，阵中双方小牌数量多的一方中，最大点数的牌移至另一方的元素阵（小牌数量相同的元素阵无影响）',type:'instant'}},
+  {id:12,name:'倒吊人',
+    u:{desc:'选择1个元素阵，阵中己方所有小牌丢弃，然后己方抽2张大牌，选择1张打出，另1张丢弃',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中敌方所有小牌丢弃，然后敌方抽2张大牌，选择1张打出，另1张丢弃',type:'instant'}},
+  {id:13,name:'死神',
+    u:{desc:'选择1个元素阵，阵中己方所有小牌丢弃，并抽相同数量小牌打出（宫廷牌不触发抽大牌效果）',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中双方所有奇数小牌丢弃',type:'instant'}},
+  {id:14,name:'节制',
+    u:{desc:'选择1个元素阵，阵中双方所有小牌洗混，并交替在双方该阵打出，先在己方打出',type:'instant'},
+    r:{desc:'己方选择1个数字（1~10），全部元素阵，阵中双方该数字的所有小牌丢弃',type:'instant'}},
+  {id:15,name:'恶魔',
+    u:{desc:'选择1个元素阵，阵中己方所有小牌丢弃，并将敌方所有小牌移至己方该阵',type:'instant'},
+    r:{desc:'全部元素阵，阵中双方所有宫廷牌丢弃，每丢弃1张宫廷牌，己方抽1张小牌并打出（宫廷牌不触发抽大牌效果）',type:'instant'}},
+  {id:16,name:'塔',
+    u:{desc:'选择1个元素阵，阵中双方所有小牌丢弃',type:'instant'},
+    r:{desc:'双方各自点数之和最高的元素阵，阵中双方所有小牌丢弃（出现并列最高点数时，对应元素阵均生效）',type:'instant'}},
+  {id:17,name:'星星',
+    u:{desc:'己方查看小牌堆顶5张，选择2张打出（宫廷牌不触发抽大牌效果），其余丢弃',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中双方所有小牌互换，然后敌方抽2张小牌打出（宫廷牌不触发抽大牌效果）',type:'instant'}},
+  {id:18,name:'月亮',
+    u:{desc:'己方抽2张小牌，背朝上打入己方任意1元素阵中（双方不能查看），局终结算时翻开；当该小牌被任意大牌效果影响时，翻开并共同结算影响',type:'instant'},
+    r:{desc:'选择1个元素阵，己方抽1张小牌，如果不是当前元素的小牌，则由己方打出并继续抽小牌，直到抽到当前元素小牌，则由敌方打出并停止抽牌',type:'instant'}},
+  {id:19,name:'太阳',
+    u:{desc:'己方抽4张小牌，选择2张打出，另2张交给敌方打出（宫廷牌不触发抽大牌效果）',type:'instant'},
+    r:{desc:'己方抽3张小牌，如果有宫廷牌则全部打出，如果没有宫廷牌则全部丢弃（宫廷牌不触发抽大牌效果）',type:'instant'}},
+  {id:20,name:'审判',
+    u:{desc:'己方从小牌弃牌堆抽2张小牌并打出（宫廷牌不触发抽大牌效果）',type:'instant'},
+    r:{desc:'己方抽3张小牌，选择1张打出或选择全部弃掉并抽1张大牌打出（宫廷牌触发抽大牌效果）',type:'instant'}},
+  {id:21,name:'世界',
+    u:{desc:'全部元素阵，如果阵中合计包含1~10全部小牌至少1张（不论元素），则己方本局胜利',type:'instant'},
+    r:{desc:'选择1个元素阵，阵中双方小牌互换',type:'instant'}},
+];
+
+function createMajorDeck(){
+  return MAJOR_DEFS.map(d=>({
+    id:`major_${d.id}`,type:'major',arcanaId:d.id,name:d.name,
+    effectDesc:d.u.desc, revEffectDesc:d.r.desc,
+    effectType:d.u.type, revEffectType:d.r.type,
+    icon:'🌟'
+  }));
+}
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// ==================== 弃牌堆智能数组 ====================
+// 重写 push：每次弃牌时，自动在该卡牌上附加"什么效果 / 正逆位 / 谁 / 哪个元素阵"的元数据，
+// 供弃牌堆查看器展示"什么牌 + 具体什么效果 + 对什么产生影响"。
+function makeDiscardArray(kind, gameRef){
+  const arr = [];
+  const basePush = Array.prototype.push;
+  arr.push = function(...items){
+    for(const card of items){
+      if(card && typeof card === 'object'){
+        const g = gameRef;
+        const label = g._curEffectLabel || (kind === 'major' ? '大牌·未知来源' : '小牌·未知来源');
+        card._discardMeta = {
+          effect: label,
+          orient: kind === 'major' ? (g._curEffectOrient || '') : '',
+          player: g._curEffectPlayer || '',
+          element: g._curEffectElement || '',
+          played: false,
+          turn: g.totalActions
+        };
+      }
+    }
+    return basePush.apply(this, items);
+  };
+  return arr;
+}
+
+// ==================== 游戏状态 ====================
+class TarotGame {
+  constructor(){
+    this.reset();
+  }
+
+  reset(){
+    this.minorDeck = shuffle(createMinorDeck());
+    this.majorDeck = shuffle(createMajorDeck());
+    // 弃牌堆：智能数组，push时自动附加"效果来源/正逆位/玩家/元素阵"元数据
+    this.minorDiscard = makeDiscardArray('minor', this);
+    this.majorDiscard = makeDiscardArray('major', this);
+    // 当前正在执行的大牌效果上下文（用于弃牌记录）
+    this._curEffectLabel = null;
+    this._curEffectOrient = null;
+    this._curEffectPlayer = null;
+    this._curEffectElement = null;
+    this.currentPlayer = 'A';
+    this.totalActions = 0;
+    this.phase = 'play_minor';
+    this.drawnMinor = null;
+    this.drawnMajor = null;
+    this.majorOrientation = 'upright';
+    this._courtDualActive = null; // 宫廷牌出牌选择：null=未选择 'minor'=先打宫廷牌 'major'=先打大牌
+    this._courtPendingMinor = null; // 先打大牌时暂存宫廷牌，大牌效果执行后补打
+    this._courtSkipTrigger = false; // 先打大牌后补打宫廷牌时，跳过大牌触发
+    this._flyAnimations = []; // 卡牌飞行动效队列
+    this.gameOver = false;
+    this.logs = [];
+
+    // 玩家数据（v4: 无持续性大牌，移除 activeMajor/lockedScore/majorHistory）
+    this.players = { A:{ elements:{}, flags:{} }, B:{ elements:{}, flags:{} } };
+    for(const s of SUITS){
+      this.players.A.elements[s] = {cards:[], score:0};
+      this.players.B.elements[s] = {cards:[], score:0};
+    }
+
+    // 月亮正位——背朝上的小牌
+    this.moonHiddenCards = []; // [{player,element,cards}]
+    // 倒吊人正位——抽到的新大牌待当前玩家选择
+    this._pendingDrawnMajor = null;
+    // 倒吊人逆位——抽到的新大牌待敌方选择
+    this._deferredMajor = null;
+
+    // 选牌模式
+    this._selMode = null;       // 'pick1Major' | 'pick1Minor' | 'pick2Minor' | 'pick1MinorOrSkip'
+    this._selCards = [];        // 候选牌数组
+    this._selContext = {};      // {effectName, player, element, orient, onConfirm}
+    this._selIndex = -1;        // 单选模式选中索引
+    this._selIndices = new Set(); // 多选模式选中索引集合
+  }
+
+  addLog(msg){
+    this.logs.push(msg);
+    if(this.logs.length>80) this.logs.shift();
+  }
+
+  // === 主流程 ===
+
+  /** 开始一个玩家的回合 */
+  startTurn(){
+    if(this.gameOver) return;
+    const p = this.currentPlayer;
+    if(this.minorDeck.length === 0){ this.endGame(); return; }
+
+    // 抽小牌
+    this.phase = 'play_minor';
+    this.drawnMinor = this.minorDeck.pop();
+    this.drawnMajor = null;
+    this.majorOrientation = 'upright';
+    this._courtDualActive = null;
+    this.totalActions++;
+
+    const card = this.drawnMinor;
+    this.addLog(`${p==='A'?'🔵 玩家A':'🔴 玩家B'} 抽到: ${card.name} (${card.points}点) ${card.subtype==='court'?'👑':''}`);
+
+    // 动效：小牌从牌堆飞到抽牌区
+    this._flyAnimations.push({ type:'draw', card:{icon:card.icon, name:card.name, points:card.points} });
+
+    // 宫廷牌：立刻抽大牌预览，进入双选模式（可先打宫廷牌或大牌）
+    if(card.subtype === 'court' && this.majorDeck.length > 0){
+      this.drawnMajor = this.majorDeck.pop();
+      this.majorOrientation = 'upright';
+      this._courtDualActive = null; // 等待玩家选择先打哪张
+      this.addLog(`  → 宫廷牌触发大牌预览：${this.drawnMajor.name}（可先打宫廷牌或大牌）`);
+    }
+
+    // 倒吊人逆位(12R)延迟大牌：敌方抽到的大牌等待处理
+    if(this._deferredMajor){
+      if(this.drawnMajor){
+        this.majorDeck.push(this._deferredMajor);
+        this.addLog(`  → 倒吊人逆位大牌${this._deferredMajor.name}放回牌堆`);
+      } else {
+        this.drawnMajor = this._deferredMajor;
+        this.addLog(`  → 倒吊人逆位：获得大牌${this.drawnMajor.name}，待选择正逆位和元素阵`);
+      }
+      this._deferredMajor = null;
+    }
+  }
+
+  /** 宫廷牌选择目标元素后（大牌已在 startTurn 中提前抽取） */
+  courtSelectElement(element){
+    const p = this.currentPlayer;
+    const card = this.drawnMinor;
+    if(!card || card.subtype !== 'court') return false;
+
+    // 先打大牌后打宫廷牌时，跳过 playMinorToElement 内部的大牌触发
+    const skipTrigger = this._courtSkipTrigger;
+    this._courtSkipTrigger = false;
+
+    this.playMinorToElement(p, card, element, skipTrigger);
+    this.addLog(`  → 宫廷牌打入 ${SUIT_NAMES[element]}阵 (+10)`);
+
+    if(this.drawnMajor){
+      // 大牌已在 startTurn 中提前抽取，清除宫廷牌引用，进入大牌阶段
+      this.drawnMinor = null;
+      this.phase = 'play_major';
+    } else {
+      this.endTurn();
+    }
+    return true;
+  }
+
+  /** 大牌决策：打出或弃掉（v4: 全部为一次性效果） */
+  majorDecision(play, element=null, orientation=null){
+    const p = this.currentPlayer;
+    const card = this.drawnMajor;
+    if(!card) return false;
+    const orient = orientation || this.majorOrientation;
+
+    if(!play){
+      this.majorDiscard.push(card);
+      card._discardMeta = {
+        effect: '弃掉大牌(未打出)',
+        orient: orient,
+        player: p,
+        element: '',
+        played: false,
+        turn: this.totalActions
+      };
+      this.addLog(`  → 弃掉大牌：${card.name}`);
+      this.endTurn();
+      return true;
+    }
+
+    this._effectDetail = '';
+    this.addLog(`  → 打出大牌：${card.name}(${orient==='upright'?'正位':'逆位'}) → ${SUIT_NAMES[element]}阵`);
+
+    // 动效：大牌飞到目标元素阵
+    this._flyAnimations.push({ type:'play_major', card:{icon:'🌟', name:card.name, type:'major'}, targetPlayer:p, targetSuit:element });
+
+    // 执行一次性效果
+    this._execEffect(p, card, element, orient);
+    this.majorDiscard.push(card);
+    // 如果效果没有替换 drawnMajor（即没有触发新大牌），清除幽灵引用
+    if(this.drawnMajor === card){
+      this.drawnMajor = null;
+    }
+    card._discardMeta = {
+      effect: `${card.name}(${orient==='upright'?'正位':'逆位'})已打出`,
+      orient: orient,
+      player: p,
+      element: SUIT_NAMES[element] || '',
+      played: true,
+      turn: this.totalActions
+    };
+
+    // 倒吊人正位(12U)：抽到新大牌，由玩家选择正逆位和元素阵
+    if(this._pendingDrawnMajor){
+      this.drawnMajor = this._pendingDrawnMajor;
+      this._pendingDrawnMajor = null;
+      this.majorOrientation = 'upright';
+      this.phase = 'play_major';
+      this.addLog(`  → 效果触发新大牌：${this.drawnMajor.name}，等待选择正逆位和元素阵`);
+      return true;
+    }
+    // 倒吊人逆位(12R)：敌方抽到新大牌，存入延迟队列等待敌方回合处理
+    if(this._deferredMajor){
+      this._deferredMajor = this._deferredMajor;
+    }
+
+    // 选牌模式激活：等待玩家在抽牌区选择
+    if(this._selMode){
+      this.addLog(`  → 等待选牌确认...`);
+      return true;
+    }
+
+    // 效果直接设了 drawnMajor + phase='play_major'（如2R宫廷触发、6U、12U）
+    if(this.phase === 'play_major' && this.drawnMajor && !this._pendingDrawnMajor && !this._selMode){
+      this.addLog(`  → 效果触发新大牌：${this.drawnMajor.name}，等待选择正逆位和元素阵`);
+      return true;
+    }
+
+    // 世界正位检查：如果游戏已结束
+    if(this.gameOver){
+      return true;
+    }
+
+    this.endTurn();
+    return true;
+  }
+
+  /** 小牌打到元素阵（v4: 简化版，无持续性效果检查） */
+  playMinorToElement(player, card, element, skipCourtTrigger=false, ignoreElementRestriction=false){
+    // 宫廷牌默认只能在对应花色阵打出（除非特殊效果明确允许无视元素限制）
+    if(card.subtype === 'court' && !ignoreElementRestriction && card.suit !== element){
+      this.addLog(`  → ⚠️ 宫廷牌${card.name}只能打入${SUIT_NAMES[card.suit]}阵，已自动修正目标`);
+      element = card.suit;
+    }
+    const el = this.players[player].elements[element];
+    el.cards.push(card);
+    const pts = card.points;
+    el.score += pts;
+    this.addLog(`  → ${card.name}打入${SUIT_NAMES[element]}阵(+${pts})`);
+
+    // 动效：小牌飞到目标元素阵
+    this._flyAnimations.push({ type:'play_minor', card:{icon:card.icon, name:card.name, points:pts}, targetPlayer:player, targetSuit:element });
+
+    // 宫廷牌触发抽大牌（安全网：大牌通常已在 startTurn 中提前抽取，此处在 drawnMajor 为空时兜底）
+    if(card.subtype === 'court' && !skipCourtTrigger && this.majorDeck.length > 0){
+      const majorCard = this.majorDeck.pop();
+      if(this.drawnMajor){
+        // 已有大牌在预览中，放回刚抽的（避免浪费牌）
+        this.majorDeck.push(majorCard);
+      } else {
+        this.drawnMajor = majorCard;
+        this.majorOrientation = 'upright';
+        this.phase = 'play_major';
+        this.addLog(`  → 宫廷牌${card.name}触发大牌预览：${majorCard.name}`);
+      }
+    }
+  }
+
+  /** 结束当前玩家回合，切换到对方 */
+  endTurn(){
+    if(this.gameOver) return;
+    if(this.minorDeck.length === 0){
+      this.endGame();
+      return;
+    }
+    const prev = this.currentPlayer;
+    // 双选模式先打大牌后还有宫廷牌待打：不清除宫廷牌，不切换玩家
+    if(this._courtPendingMinor){
+      this.drawnMinor = this._courtPendingMinor;
+      this.drawnMajor = null;
+      this.phase = 'play_minor';
+      this._courtPendingMinor = null;
+      // 不切换玩家，保持当前玩家继续打宫廷牌
+      return;
+    }
+    this.currentPlayer = (prev === 'A') ? 'B' : 'A';
+    this.phase = 'play_minor';
+    this.drawnMinor = null;
+    this.drawnMajor = null;
+  }
+
+  // === 选牌模式 ===
+  _enterSelectMode(mode, cards, context){
+    this._selMode = mode;
+    this._selCards = cards;
+    this._selContext = context;
+    this._selIndex = -1;
+    this._selIndices = new Set();
+    this.phase = 'select_card';
+
+    const label = context.effectName || '选牌';
+    this.addLog(`  → ${label}：请从${cards.length}张牌中选择`);
+
+    // AI 自动选择（同步执行，避免时序问题）
+    if(this.currentPlayer === 'B'){
+      this._aiSelectCards();
+    }
+  }
+
+  selectCard(idx){
+    if(this._selMode === 'pick1Major' || this._selMode === 'pick1Minor'){
+      this._selIndex = idx;
+    } else if(this._selMode === 'pick2Minor'){
+      if(this._selIndices.has(idx)){
+        this._selIndices.delete(idx);
+      } else {
+        if(this._selIndices.size >= 2){
+          // 取消最早选中
+          const first = [...this._selIndices][0];
+          this._selIndices.delete(first);
+        }
+        this._selIndices.add(idx);
+      }
+    } else if(this._selMode === 'pick1MinorOrSkip'){
+      // 单选或跳过
+      if(this._selIndex === idx){
+        this._selIndex = -1; // 取消选择
+      } else {
+        this._selIndex = idx;
+      }
+    }
+    render();
+  }
+
+  confirmSelection(){
+    const ctx = this._selContext;
+    const mode = this._selMode;
+
+    if(mode === 'pick1Major' || mode === 'pick1Minor'){
+      if(this._selIndex < 0 || this._selIndex >= this._selCards.length) return false;
+      const pick = this._selCards[this._selIndex];
+      const others = this._selCards.filter((_,i) => i !== this._selIndex);
+      ctx.onConfirm(pick, others);
+    } else if(mode === 'pick2Minor'){
+      if(this._selIndices.size < 1) return false;
+      const picks = [...this._selIndices].map(i => this._selCards[i]);
+      const others = this._selCards.filter((_,i) => !this._selIndices.has(i));
+      ctx.onConfirm(picks, others);
+    } else if(mode === 'pick1MinorOrSkip'){
+      this._selIndices = this._selIndex >= 0 ? new Set([this._selIndex]) : new Set();
+      ctx.onConfirm(this._selIndex, this._selCards);
+    }
+
+    this._selMode = null;
+    this._selCards = [];
+    this._selContext = {};
+    this._selIndex = -1;
+    this._selIndices = new Set();
+
+    if(this.gameOver){
+      render();
+      showGameOver();
+      return true;
+    }
+
+    // 人类玩家：需要根据当前状态处理后续流程
+    if(this.currentPlayer === 'A'){
+      // 如果触发了新大牌，等待用户选择
+      if(this.phase === 'play_major' && this.drawnMajor){
+        render();
+        return true;
+      }
+      // 如果 phase 仍是 select_card，说明效果不触发新大牌，正常结束回合
+      if(this.phase === 'select_card'){
+        this.endTurn();
+        render();
+        setTimeout(() => continueFlow(), 400);
+        return true;
+      }
+      render();
+      setTimeout(() => continueFlow(), 400);
+    }
+    return true;
+  }
+
+  skipSelection(){
+    const ctx = this._selContext;
+    if(this._selMode === 'pick1MinorOrSkip' && ctx.onSkip){
+      ctx.onSkip();
+    }
+    this._selMode = null;
+    this._selCards = [];
+    this._selContext = {};
+    this._selIndex = -1;
+    this._selIndices = new Set();
+
+    if(this.gameOver){
+      render();
+      showGameOver();
+      return;
+    }
+
+    // 人类玩家：处理后续流程
+    if(this.currentPlayer === 'A'){
+      // 如果触发了新大牌（_pendingDrawnMajor 已在 onSkip 中处理）
+      if(this._pendingDrawnMajor){
+        this.drawnMajor = this._pendingDrawnMajor;
+        this._pendingDrawnMajor = null;
+        this.majorOrientation = 'upright';
+        this.phase = 'play_major';
+        this.addLog(`  → 抽到大牌：${this.drawnMajor.name}，等待选择正逆位和元素阵`);
+        render();
+        return;
+      }
+      if(this.phase === 'select_card'){
+        this.endTurn();
+        render();
+        setTimeout(() => continueFlow(), 400);
+        return;
+      }
+      render();
+      setTimeout(() => continueFlow(), 400);
+    }
+  }
+
+  _aiSelectCards(){
+    const mode = this._selMode;
+    const cards = this._selCards;
+
+    if(mode === 'pick1Major'){
+      // AI 选 arcanaId 最高的
+      let bestIdx = 0;
+      for(let i=1; i<cards.length; i++){
+        if(cards[i].arcanaId > cards[bestIdx].arcanaId) bestIdx = i;
+      }
+      this._selIndex = bestIdx;
+    } else if(mode === 'pick1Minor'){
+      // AI 选点数最高的
+      let bestIdx = 0;
+      for(let i=1; i<cards.length; i++){
+        if(cards[i].points > cards[bestIdx].points) bestIdx = i;
+        else if(cards[i].points === cards[bestIdx].points && cards[i].subtype==='court' && cards[bestIdx].subtype!=='court') bestIdx = i;
+      }
+      this._selIndex = bestIdx;
+    } else if(mode === 'pick2Minor'){
+      // AI 选点数最高的2张
+      const indexed = cards.map((c,i)=>({c,i}));
+      indexed.sort((a,b)=>{
+        if(b.c.points !== a.c.points) return b.c.points - a.c.points;
+        return (b.c.subtype==='court'?1:0) - (a.c.subtype==='court'?1:0);
+      });
+      this._selIndices = new Set();
+      for(let i=0; i<Math.min(2, indexed.length); i++){
+        this._selIndices.add(indexed[i].i);
+      }
+    } else if(mode === 'pick1MinorOrSkip'){
+      // AI 检查是否有宫廷牌，有则选点数最高的，没有则选是否抽大牌
+      const hasCourt = cards.some(c=>c.subtype==='court');
+      if(hasCourt){
+        let bestIdx = 0;
+        for(let i=1; i<cards.length; i++){
+          if(cards[i].points > cards[bestIdx].points) bestIdx = i;
+          else if(cards[i].points === cards[bestIdx].points && cards[i].subtype==='court' && cards[bestIdx].subtype!=='court') bestIdx = i;
+        }
+        this._selIndex = bestIdx;
+      } else {
+        // 无宫廷：全部弃掉，抽1大牌（skip模式）
+        this._selIndex = -1;
+      }
+    }
+
+    // AI 确认选择（同步执行）
+    this.addLog(`🤖 AI: 选牌完成`);
+    this.confirmSelection();
+  }
+
+  // === 辅助方法 ===
+  // === v4 一次性大牌效果执行（全部 44 效果） ===
+  _execEffect(p, card, element, orient){
+    const aId = card.arcanaId;
+    const opp = p==='A'?'B':'A';
+    const isU = orient==='upright';
+    const el = this.players[p].elements[element];
+    const oppEl = this.players[opp].elements[element];
+
+    // 记录当前效果上下文，供弃牌堆元数据使用
+    this._curEffectLabel = `${MAJOR_DEFS[aId].name}${isU?'正位':'逆位'}`;
+    this._curEffectOrient = orient;
+    this._curEffectPlayer = p;
+    this._curEffectElement = SUIT_NAMES[element] || '';
+
+    // === 0 愚人正位：选阵双方小牌全弃 + 双方各抽2张小牌打出 ===
+    if(aId===0 && isU){
+      let aCount=0, bCount=0;
+      const aCards=this.players.A.elements[element].cards, bCards=this.players.B.elements[element].cards;
+      while(aCards.length>0){this.minorDiscard.push(aCards.pop());aCount++;}
+      while(bCards.length>0){this.minorDiscard.push(bCards.pop());bCount++;}
+      this.players.A.elements[element].score=0; this.players.B.elements[element].score=0;
+      for(const pl of ['A','B']){
+        for(let i=0;i<2;i++){
+          if(this.minorDeck.length>0){
+            const mc=this.minorDeck.pop();
+            this.playMinorToElement(pl, mc, mc.subtype==='court'?element:mc.suit, true);
+          }
+        }
+      }
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方小牌全弃(A${aCount}B${bCount})，各抽2张打出`;
+    }
+    // === 0 愚人逆位：己方最大点数小牌丢弃(有宫廷选宫廷) + 己方抽2张小牌无视元素打出 ===
+    if(aId===0 && !isU){
+      const cards=el.cards;
+      if(cards.length>0){
+        const courts=cards.filter(c=>c.subtype==='court');
+        const target=courts.length>0?courts[0]:cards.reduce((a,b)=>a.points>b.points?a:b);
+        const idx=cards.indexOf(target);
+        cards.splice(idx,1);
+        el.score-=target.points;
+        this.minorDiscard.push(target);
+        this._effectDetail=`己方${target.name}丢弃`;
+      } else {this._effectDetail=`己方阵无小牌`;}
+      for(let i=0;i<2;i++){
+        if(this.minorDeck.length>0){
+          const mc=this.minorDeck.pop();
+          this.playMinorToElement(p, mc, element, true, true); // 无视元素限制
+        }
+      }
+      this._effectDetail+=`，抽2张小牌打入${SUIT_NAMES[element]}阵(无视元素限制)`;
+    }
+
+    // === 1 魔术师正位：选2阵，第1阵己方选1张小牌→移第2阵己方(无视元素) ===
+    if(aId===1 && isU){
+      if(el.cards.length>0){
+        const others=SUITS.filter(s=>s!==element);
+        const e2=others[Math.floor(Math.random()*others.length)];
+        const moved=el.cards.pop();
+        el.score-=moved.points;
+        this.players[p].elements[e2].cards.push(moved);
+        this.players[p].elements[e2].score+=moved.points;
+        this._effectDetail=`${moved.name}从${SUIT_NAMES[element]}→${SUIT_NAMES[e2]}阵(无视元素限制)`;
+      } else {this._effectDetail=`${SUIT_NAMES[element]}阵无小牌`;}
+    }
+    // === 1 魔术师逆位：选2阵，第1阵己方选敌方1张小牌→移第2阵敌方(无视元素) ===
+    if(aId===1 && !isU){
+      if(oppEl.cards.length>0){
+        const others=SUITS.filter(s=>s!==element);
+        const e2=others[Math.floor(Math.random()*others.length)];
+        const moved=oppEl.cards.pop();
+        oppEl.score-=moved.points;
+        this.players[opp].elements[e2].cards.push(moved);
+        this.players[opp].elements[e2].score+=moved.points;
+        this._effectDetail=`敌方${moved.name}从${SUIT_NAMES[element]}→${SUIT_NAMES[e2]}阵(无视元素限制)`;
+      } else {this._effectDetail=`敌方${SUIT_NAMES[element]}阵无小牌`;}
+    }
+
+    // === 2 女祭司正位：选2阵，第1阵双方小牌→移第2阵各自阵(无视元素) ===
+    if(aId===2 && isU){
+      const others=SUITS.filter(s=>s!==element);
+      const e2=others[Math.floor(Math.random()*others.length)];
+      let count=0;
+      for(const pl of ['A','B']){
+        const src=this.players[pl].elements[element];
+        const tgt=this.players[pl].elements[e2];
+        while(src.cards.length>0){
+          const c=src.cards.pop();
+          tgt.cards.push(c);
+          tgt.score+=c.points;
+          count++;
+        }
+        src.score=0;
+      }
+      this._effectDetail=`双方${SUIT_NAMES[element]}→${SUIT_NAMES[e2]}阵，共${count}张(无视元素限制)`;
+    }
+    // === 2 女祭司逆位：查看小牌堆顶3，选1打出(宫廷触发大牌)，其余放回牌堆底 ===
+    if(aId===2 && !isU){
+      const drawn=[];
+      for(let i=0;i<3;i++){if(this.minorDeck.length>0) drawn.push(this.minorDeck.pop());}
+      if(drawn.length>0){
+        this._enterSelectMode('pick1Minor', drawn, {
+          effectName: '女祭司逆位 - 选择1张小牌打出，其余放回牌堆底',
+          player: p,
+          element: element,
+          onConfirm: (pick, others) => {
+            this.playMinorToElement(p, pick, pick.suit, false);
+            for(const c of others) this.minorDeck.unshift(c);
+            this._effectDetail=`查看顶3张，选${pick.name}(+${pick.points})打出，其余放回牌堆底`;
+          }
+        });
+      } else {this._effectDetail=`小牌堆已空`;}
+    }
+
+    // === 3 女皇正位：抽3张小牌打出(宫廷牌不触发大牌) ===
+    if(aId===3 && isU){
+      let cnt=0;
+      for(let i=0;i<3;i++){
+        if(this.minorDeck.length>0){
+          const mc=this.minorDeck.pop();
+          this.playMinorToElement(p, mc, mc.subtype==='court'?element:mc.suit, true);
+          cnt++;
+        }
+      }
+      this._effectDetail=`抽${cnt}张小牌打出`;
+    }
+    // === 3 女皇逆位：选阵，双方≤3小牌丢弃 ===
+    if(aId===3 && !isU){
+      let cnt=0;
+      for(const pl of ['A','B']){
+        const elCards=this.players[pl].elements[element].cards;
+        for(let i=elCards.length-1;i>=0;i--){
+          if(elCards[i].points<=3 && elCards[i].subtype==='number'){
+            this.minorDiscard.push(elCards[i]);
+            this.players[pl].elements[element].score-=elCards[i].points;
+            elCards.splice(i,1);
+            cnt++;
+          }
+        }
+      }
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方≤3小牌丢弃(${cnt}张)${cnt===0?'，无牌无需丢弃':''}`;
+    }
+
+    // === 4 皇帝正位：全部阵，双方不属于当前元素阵的小牌丢弃 ===
+    if(aId===4 && isU){
+      let cnt=0;
+      for(const s of SUITS){
+        for(const pl of ['A','B']){
+          const elCards=this.players[pl].elements[s].cards;
+          for(let i=elCards.length-1;i>=0;i--){
+            if(elCards[i].suit !== s){
+              this.minorDiscard.push(elCards[i]);
+              this.players[pl].elements[s].score-=elCards[i].points;
+              elCards.splice(i,1);
+              cnt++;
+            }
+          }
+        }
+      }
+      this._effectDetail=`全部阵中不属于当前元素阵的小牌丢弃(${cnt}张)`;
+    }
+    // === 4 皇帝逆位：选阵，双方宫廷牌丢弃 ===
+    if(aId===4 && !isU){
+      let cnt=0;
+      for(const pl of ['A','B']){
+        const elCards=this.players[pl].elements[element].cards;
+        for(let i=elCards.length-1;i>=0;i--){
+          if(elCards[i].subtype==='court'){
+            this.minorDiscard.push(elCards[i]);
+            this.players[pl].elements[element].score-=10;
+            elCards.splice(i,1);
+            cnt++;
+          }
+        }
+      }
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方宫廷牌丢弃(${cnt}张)`;
+    }
+
+    // === 5 教皇正位：小牌弃牌堆洗牌后抽3张，选1张打出(宫廷不触发大牌) ===
+    if(aId===5 && isU){
+      if(this.minorDiscard.length>0){
+        const pool=shuffle([...this.minorDiscard]);
+        const drawn=pool.slice(0,Math.min(3,pool.length));
+        if(drawn.length>0){
+          this._enterSelectMode('pick1Minor', drawn, {
+            effectName: '教皇正位 - 弃牌堆中选1张打出',
+            player: p,
+            element: element,
+            onConfirm: (pick, others) => {
+              const idx=this.minorDiscard.indexOf(pick);
+              if(idx>=0) this.minorDiscard.splice(idx,1);
+              this.playMinorToElement(p, pick, pick.subtype==='court'?element:pick.suit, true);
+              this._effectDetail=`弃牌堆洗牌，选${pick.name}(+${pick.points})打出`;
+            }
+          });
+        } else {this._effectDetail=`小牌弃牌堆为空`;}
+      } else {this._effectDetail=`小牌弃牌堆为空`;}
+    }
+    // === 5 教皇逆位：选阵，己方选2张小牌丢弃，抽1大牌打出 ===
+    if(aId===5 && !isU){
+      const cards=el.cards;
+      if(cards.length>0){
+        const discard=cards.sort((a,b)=>a.points-b.points).slice(0,Math.min(2,cards.length));
+        for(const c of discard){
+          const idx=cards.indexOf(c);
+          if(idx>=0){cards.splice(idx,1);el.score-=c.points;}
+          this.minorDiscard.push(c);
+        }
+        this._effectDetail=`己方丢弃${discard.length}张小牌`;
+      } else {this._effectDetail=`己方阵无小牌可丢弃`;}
+      if(this.majorDeck.length>0){
+        const mc=this.majorDeck.pop();
+        this._pendingDrawnMajor=mc;
+        this._effectDetail+=`，抽大牌${mc.name}待打出`;
+      } else {this._effectDetail+=`，大牌堆空`;}
+    }
+
+    // === 6 恋人正位：抽2张大牌，选1打出，另1丢弃 ===
+    if(aId===6 && isU){
+      const drawn=[];
+      for(let i=0;i<2;i++){if(this.majorDeck.length>0) drawn.push(this.majorDeck.pop());}
+      if(drawn.length>=2){
+        this._enterSelectMode('pick1Major', drawn, {
+          effectName: '恋人正位 - 选择1张大牌打出，另1张丢弃',
+          player: p,
+          element: element,
+          onConfirm: (pick, others) => {
+            this.drawnMajor = pick;
+            this.majorOrientation = 'upright';
+            this.phase = 'play_major';
+            for(const c of others) this.majorDiscard.push(c);
+            this.addLog(`  → 恋人：选择${pick.name}打出，${others.map(c=>c.name).join('和')}丢弃`);
+          }
+        });
+      } else {this._effectDetail=`大牌不够2张`;}
+    }
+    // === 6 恋人逆位：选阵，己方选敌方1张小牌→移己方任意阵 ===
+    if(aId===6 && !isU){
+      if(oppEl.cards.length>0){
+        const target=oppEl.cards.reduce((a,b)=>a.points>b.points?a:b); // 选点数最高
+        const idx=oppEl.cards.indexOf(target);
+        oppEl.cards.splice(idx,1);
+        oppEl.score-=target.points;
+        // 移入己方任意阵
+        const e2=SUITS[Math.floor(Math.random()*4)];
+        this.players[p].elements[e2].cards.push(target);
+        this.players[p].elements[e2].score+=target.points;
+        this._effectDetail=`敌方${target.name}(${target.points}点)→己方${SUIT_NAMES[e2]}阵`;
+      } else {this._effectDetail=`敌方${SUIT_NAMES[element]}阵无小牌`;}
+    }
+
+    // === 7 战车正位：抽2张小牌打出，如果同元素再抽2(可重复，宫廷不触发大牌) ===
+    if(aId===7 && isU){
+      let lastSuit=null;
+      let chain=true;
+      let total=0;
+      while(chain && this.minorDeck.length>0){
+        const pair=[];
+        for(let i=0;i<2;i++){if(this.minorDeck.length>0) pair.push(this.minorDeck.pop());}
+        if(pair.length<2) break;
+        this.playMinorToElement(p, pair[0], pair[0].subtype==='court'?element:pair[0].suit, true);
+        this.playMinorToElement(p, pair[1], pair[1].subtype==='court'?element:pair[1].suit, true);
+        total+=2;
+        if(pair[0].suit===pair[1].suit){
+          chain=true;
+          this.addLog(`  🛡️ 战车连锁：同元素${SUIT_ICONS[pair[0].suit]}，再抽2张`);
+        } else {chain=false;}
+      }
+      this._effectDetail=`战车冲锋，共打出${total}张小牌`;
+    }
+    // === 7 战车逆位：选阵，双方小牌洗混，按原数量重新打出 ===
+    if(aId===7 && !isU){
+      const aCount=el.cards.length, bCount=oppEl.cards.length;
+      const pool=shuffle([...el.cards, ...oppEl.cards]);
+      el.cards=pool.slice(0,aCount);
+      oppEl.cards=pool.slice(aCount,aCount+bCount);
+      el.score=el.cards.reduce((s,c)=>s+c.points,0);
+      oppEl.score=oppEl.cards.reduce((s,c)=>s+c.points,0);
+      this._effectDetail=`${SUIT_NAMES[element]}阵洗混重分配(A:${aCount}B:${bCount})`;
+    }
+
+    // === 8 力量正位：选阵，敌方点数最高1张小牌→移己方该阵 ===
+    if(aId===8 && isU){
+      if(oppEl.cards.length>0){
+        const target=oppEl.cards.reduce((a,b)=>a.points>b.points?a:b);
+        const idx=oppEl.cards.indexOf(target);
+        oppEl.cards.splice(idx,1);
+        oppEl.score-=target.points;
+        el.cards.push(target);
+        el.score+=target.points;
+        this._effectDetail=`敌方${target.name}(${target.points}点)→己方${SUIT_NAMES[element]}阵`;
+      } else {this._effectDetail=`敌方${SUIT_NAMES[element]}阵无小牌`;}
+    }
+    // === 8 力量逆位：选阵(己方≥3)，全弃+抽到宫廷牌打出后结束 ===
+    if(aId===8 && !isU){
+      if(el.cards.length>=3){
+        while(el.cards.length>0){this.minorDiscard.push(el.cards.pop());}
+        el.score=0;
+        let count=0;
+        while(this.minorDeck.length>0){
+          const mc=this.minorDeck.pop();count++;
+          this.playMinorToElement(p, mc, mc.subtype==='court'?element:mc.suit, true);
+          if(mc.subtype==='court') break;
+        }
+        this._effectDetail=`${SUIT_NAMES[element]}阵重置，抽${count}张打出`;
+      } else {this._effectDetail=`${SUIT_NAMES[element]}阵不足3张小牌，无法打出`;}
+    }
+
+    // === 9 隐士正位：抽2小牌，选1打出，另1可选丢弃或放回牌堆顶 ===
+    if(aId===9 && isU){
+      const drawn=[];
+      for(let i=0;i<2;i++){if(this.minorDeck.length>0) drawn.push(this.minorDeck.pop());}
+      if(drawn.length>=2){
+        this._enterSelectMode('pick1Minor', drawn, {
+          effectName: '隐士正位 - 选择1张小牌打出，另1张放回牌堆顶',
+          player: p,
+          element: element,
+          onConfirm: (pick, others) => {
+            this.playMinorToElement(p, pick, pick.subtype==='court'?element:pick.suit, true);
+            for(const c of others) this.minorDeck.push(c);
+            this._effectDetail=`选${pick.name}(+${pick.points})打出，${others.map(c=>c.name).join('和')}放回牌堆顶`;
+          }
+        });
+      } else if(drawn.length===1){
+        this.playMinorToElement(p, drawn[0], drawn[0].subtype==='court'?element:drawn[0].suit, true);
+        this._effectDetail=`仅抽到${drawn[0].name}，直接打出`;
+      } else {this._effectDetail=`小牌堆空`;}
+    }
+    // === 9 隐士逆位：选2阵，第1阵己方小牌→移第2阵己方(无视元素) ===
+    if(aId===9 && !isU){
+      const others=SUITS.filter(s=>s!==element);
+      const e2=others[Math.floor(Math.random()*others.length)];
+      let cnt=0;
+      const tgt=this.players[p].elements[e2];
+      while(el.cards.length>0){
+        const c=el.cards.pop();
+        tgt.cards.push(c);
+        tgt.score+=c.points;
+        cnt++;
+      }
+      el.score=0;
+      this._effectDetail=`己方${SUIT_NAMES[element]}→${SUIT_NAMES[e2]}阵，共${cnt}张(无视元素限制)`;
+    }
+
+    // === 10 命运之轮正位：全部阵己方小牌右移 ===
+    if(aId===10 && isU){
+      const cards=SUITS.map(s=>[...this.players[p].elements[s].cards]);
+      for(let i=0;i<SUITS.length;i++){
+        this.players[p].elements[SUITS[i]].cards=cards[(i-1+4)%4];
+        this.players[p].elements[SUITS[i]].score=this.players[p].elements[SUITS[i]].cards.reduce((s,c)=>s+c.points,0);
+      }
+      this._effectDetail=`${p}方小牌全部右移一格`;
+    }
+    // === 10 命运之轮逆位：全部阵己方小牌左移 ===
+    if(aId===10 && !isU){
+      const cards=SUITS.map(s=>[...this.players[p].elements[s].cards]);
+      for(let i=0;i<SUITS.length;i++){
+        this.players[p].elements[SUITS[i]].cards=cards[(i+1)%4];
+        this.players[p].elements[SUITS[i]].score=this.players[p].elements[SUITS[i]].cards.reduce((s,c)=>s+c.points,0);
+      }
+      this._effectDetail=`${p}方小牌全部左移一格`;
+    }
+
+    // === 11 正义正位：全部阵，高点数方最小牌→对方 ===
+    if(aId===11 && isU){
+      for(const s of SUITS){
+        const aCards=this.players.A.elements[s].cards, bCards=this.players.B.elements[s].cards;
+        const aPts=aCards.reduce((t,c)=>t+c.points,0), bPts=bCards.reduce((t,c)=>t+c.points,0);
+        if(aPts>bPts && aCards.length>0){
+          aCards.sort((a,b)=>a.points-b.points);
+          const m=aCards.shift();
+          bCards.push(m);
+          this.players.A.elements[s].score-=m.points;
+          this.players.B.elements[s].score+=m.points;
+        } else if(bPts>aPts && bCards.length>0){
+          bCards.sort((a,b)=>a.points-b.points);
+          const m=bCards.shift();
+          aCards.push(m);
+          this.players.A.elements[s].score+=m.points;
+          this.players.B.elements[s].score-=m.points;
+        }
+      }
+      this._effectDetail=`各阵高分方最小牌移至对方`;
+    }
+    // === 11 正义逆位：全部阵，多牌方最大牌→对方 ===
+    if(aId===11 && !isU){
+      for(const s of SUITS){
+        const aCards=this.players.A.elements[s].cards, bCards=this.players.B.elements[s].cards;
+        if(aCards.length>bCards.length){
+          aCards.sort((a,b)=>b.points-a.points);
+          const m=aCards.shift();
+          bCards.push(m);
+          this.players.A.elements[s].score-=m.points;
+          this.players.B.elements[s].score+=m.points;
+        } else if(bCards.length>aCards.length){
+          bCards.sort((a,b)=>b.points-a.points);
+          const m=bCards.shift();
+          aCards.push(m);
+          this.players.A.elements[s].score+=m.points;
+          this.players.B.elements[s].score-=m.points;
+        }
+      }
+      this._effectDetail=`各阵多牌方最大牌移至对方`;
+    }
+
+    // === 12 倒吊人正位：选阵己方小牌全弃，抽2大牌选1打出 ===
+    if(aId===12 && isU){
+      let cnt=0;
+      while(el.cards.length>0){this.minorDiscard.push(el.cards.pop());cnt++;}
+      el.score=0;
+      this._effectDetail=`己方${cnt}张小牌丢弃`;
+      const drawn=[];
+      for(let i=0;i<2;i++){if(this.majorDeck.length>0) drawn.push(this.majorDeck.pop());}
+      if(drawn.length>=2){
+        this._enterSelectMode('pick1Major', drawn, {
+          effectName: '倒吊人正位 - 选择1张大牌打出，另1张丢弃',
+          player: p,
+          element: element,
+          onConfirm: (pick, others) => {
+            this.drawnMajor = pick;
+            this.majorOrientation = 'upright';
+            this.phase = 'play_major';
+            for(const c of others) this.majorDiscard.push(c);
+            this.addLog(`  → 倒吊人：选择${pick.name}打出，${others.map(c=>c.name).join('和')}丢弃`);
+          }
+        });
+      } else {this._effectDetail+=`，大牌不够2张`;}
+    }
+    // === 12 倒吊人逆位：选阵敌方小牌全弃，敌抽2大牌选1打出 ===
+    if(aId===12 && !isU){
+      let cnt=0;
+      while(oppEl.cards.length>0){this.minorDiscard.push(oppEl.cards.pop());cnt++;}
+      oppEl.score=0;
+      this._effectDetail=`敌方${cnt}张小牌丢弃`;
+      const drawn=[];
+      for(let i=0;i<2;i++){if(this.majorDeck.length>0) drawn.push(this.majorDeck.pop());}
+      if(drawn.length>=2){
+        this._enterSelectMode('pick1Major', drawn, {
+          effectName: '倒吊人逆位 - 敌方选择1张大牌打出，另1张丢弃',
+          player: opp,
+          element: element,
+          onConfirm: (pick, others) => {
+            this._deferredMajor = pick;
+            for(const c of others) this.majorDiscard.push(c);
+            this.addLog(`  → 倒吊人逆位：敌方选择${pick.name}待打出，${others.map(c=>c.name).join('和')}丢弃`);
+          }
+        });
+      } else {this._effectDetail+=`，大牌不够2张`;}
+    }
+
+    // === 13 死神正位：选阵己方小牌全弃+同数量重抽(宫廷不触发大牌) ===
+    if(aId===13 && isU){
+      const count=el.cards.length;
+      while(el.cards.length>0) this.minorDiscard.push(el.cards.pop());
+      el.score=0;
+      let drawn=0;
+      for(let i=0;i<count;i++){
+        if(this.minorDeck.length>0){
+          const mc=this.minorDeck.pop();
+          this.playMinorToElement(p, mc, mc.subtype==='court'?element:mc.suit, true);
+          drawn++;
+        }
+      }
+      this._effectDetail=`${SUIT_NAMES[element]}阵${drawn}/${count}张重抽`;
+    }
+    // === 13 死神逆位：选阵，双方奇数小牌丢弃 ===
+    if(aId===13 && !isU){
+      let cnt=0;
+      for(const pl of ['A','B']){
+        const elCards=this.players[pl].elements[element].cards;
+        for(let i=elCards.length-1;i>=0;i--){
+          if(elCards[i].points%2===1 && elCards[i].subtype==='number'){
+            this.minorDiscard.push(elCards[i]);
+            this.players[pl].elements[element].score-=elCards[i].points;
+            elCards.splice(i,1);
+            cnt++;
+          }
+        }
+      }
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方奇数小牌丢弃(${cnt}张)`;
+    }
+
+    // === 14 节制正位：选阵双方小牌洗混+交替打出(先在己方) ===
+    if(aId===14 && isU){
+      const aCount=el.cards.length, bCount=oppEl.cards.length;
+      const pool=shuffle([...el.cards, ...oppEl.cards]);
+      el.cards=[];oppEl.cards=[];
+      // 交替在双方打出，先己方
+      let aIdx=0, bIdx=0;
+      for(let i=0;i<pool.length;i++){
+        if(i%2===0){el.cards.push(pool[i]);aIdx++;}
+        else{oppEl.cards.push(pool[i]);bIdx++;}
+      }
+      // 调整到原数量
+      while(el.cards.length>aCount){const c=el.cards.pop();oppEl.cards.push(c);}
+      while(oppEl.cards.length>bCount){const c=oppEl.cards.pop();el.cards.push(c);}
+      el.score=el.cards.reduce((s,c)=>s+c.points,0);
+      oppEl.score=oppEl.cards.reduce((s,c)=>s+c.points,0);
+      this._effectDetail=`${SUIT_NAMES[element]}阵洗混交替分配(A:${aCount}B:${bCount})`;
+    }
+    // === 14 节制逆位：选数字1~10，全部阵该数字小牌丢弃 ===
+    if(aId===14 && !isU){
+      const num=Math.floor(Math.random()*10)+1; // 简化：随机选1~10
+      let cnt=0;
+      for(const s of SUITS){
+        for(const pl of ['A','B']){
+          const elCards=this.players[pl].elements[s].cards;
+          for(let i=elCards.length-1;i>=0;i--){
+            if(elCards[i].points===num && elCards[i].subtype==='number'){
+              this.minorDiscard.push(elCards[i]);
+              this.players[pl].elements[s].score-=elCards[i].points;
+              elCards.splice(i,1);
+              cnt++;
+            }
+          }
+        }
+      }
+      this._effectDetail=`选择数字${num}，全部阵双方该数字小牌丢弃(${cnt}张)`;
+    }
+
+    // === 15 恶魔正位：选阵己方小牌全弃+敌方小牌移己方 ===
+    if(aId===15 && isU){
+      let aCnt=0;
+      while(el.cards.length>0){this.minorDiscard.push(el.cards.pop());aCnt++;}
+      el.score=0;
+      let bCnt=0;
+      while(oppEl.cards.length>0){
+        const c=oppEl.cards.pop();
+        el.cards.push(c);
+        el.score+=c.points;
+        bCnt++;
+      }
+      oppEl.score=0;
+      this._effectDetail=`${SUIT_NAMES[element]}阵己方弃${aCnt}张，夺敌方${bCnt}张`;
+    }
+    // === 15 恶魔逆位：全部阵双方宫廷牌弃+每弃1张抽1小牌打出 ===
+    if(aId===15 && !isU){
+      let courtCnt=0;
+      for(const s of SUITS){
+        for(const pl of ['A','B']){
+          const elCards=this.players[pl].elements[s].cards;
+          for(let i=elCards.length-1;i>=0;i--){
+            if(elCards[i].subtype==='court'){
+              this.minorDiscard.push(elCards[i]);
+              this.players[pl].elements[s].score-=10;
+              elCards.splice(i,1);
+              courtCnt++;
+            }
+          }
+        }
+      }
+      for(let i=0;i<courtCnt;i++){
+        if(this.minorDeck.length>0){
+          const mc=this.minorDeck.pop();
+          this.playMinorToElement(p, mc, mc.subtype==='court'?element:mc.suit, true);
+        }
+      }
+      this._effectDetail=`全部阵${courtCnt}张宫廷牌丢弃，抽${Math.min(courtCnt,this.minorDeck.length+courtCnt)}张小牌打出`;
+    }
+
+    // === 16 塔正位：选阵双方小牌丢弃 ===
+    if(aId===16 && isU){
+      let aCnt=0;while(el.cards.length>0){this.minorDiscard.push(el.cards.pop());aCnt++;}
+      let bCnt=0;while(oppEl.cards.length>0){this.minorDiscard.push(oppEl.cards.pop());bCnt++;}
+      el.score=0; oppEl.score=0;
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方小牌丢弃(A:${aCnt}B:${bCnt})`;
+    }
+    // === 16 塔逆位：双方各自点数之和最高阵的小牌丢弃(并列均生效) ===
+    if(aId===16 && !isU){
+      for(const pl of ['A','B']){
+        let bestV=-1;
+        for(const s of SUITS){
+          const sc=this.players[pl].elements[s].score;
+          if(sc>bestV) bestV=sc;
+        }
+        for(const s of SUITS){
+          if(this.players[pl].elements[s].score===bestV){
+            const elCards=this.players[pl].elements[s];
+            while(elCards.cards.length>0) this.minorDiscard.push(elCards.cards.pop());
+            elCards.score=0;
+          }
+        }
+      }
+      this._effectDetail=`双方各自点数之和最高阵小牌丢弃`;
+    }
+
+    // === 17 星星正位：查看小牌堆顶5，选2打出(宫廷不触发大牌)，其余丢弃 ===
+    if(aId===17 && isU){
+      const drawn=[];
+      for(let i=0;i<5;i++){if(this.minorDeck.length>0) drawn.push(this.minorDeck.pop());}
+      if(drawn.length>0){
+        this._enterSelectMode('pick2Minor', drawn, {
+          effectName: '星星正位 - 选择2张小牌打出，其余丢弃',
+          player: p,
+          element: element,
+          onConfirm: (picks, others) => {
+            for(const c of picks) this.playMinorToElement(p, c, c.subtype==='court'?element:c.suit, true);
+            for(const c of others) this.minorDiscard.push(c);
+            this._effectDetail=`查看顶${drawn.length}张，选${picks.map(c=>c.name).join('和')}打出，其余${others.length}张丢弃`;
+          }
+        });
+      } else {this._effectDetail=`小牌堆空`;}
+    }
+    // === 17 星星逆位：选阵双方小牌互换+敌方抽2小牌打出(宫廷不触发大牌) ===
+    if(aId===17 && !isU){
+      const aCards=[...el.cards], bCards=[...oppEl.cards];
+      el.cards=bCards; oppEl.cards=aCards;
+      el.score=el.cards.reduce((s,c)=>s+c.points,0);
+      oppEl.score=oppEl.cards.reduce((s,c)=>s+c.points,0);
+      for(let i=0;i<2;i++){
+        if(this.minorDeck.length>0){
+          const mc=this.minorDeck.pop();
+          this.playMinorToElement(opp, mc, mc.subtype==='court'?element:mc.suit, true);
+        }
+      }
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方小牌互换，敌方抽2张小牌打出`;
+    }
+
+    // === 18 月亮正位：抽2小牌背朝上打入己方任意阵(双方不能查看)，终局翻开 ===
+    if(aId===18 && isU){
+      const hidden=[];
+      for(let i=0;i<2;i++){if(this.minorDeck.length>0) hidden.push(this.minorDeck.pop());}
+      if(hidden.length>0){
+        const tgt=SUITS[Math.floor(Math.random()*4)];
+        for(const hc of hidden) this.players[p].elements[tgt].cards.push(hc);
+        this.moonHiddenCards.push({player:p, element:tgt, cards:hidden});
+        this._effectDetail=`${hidden.length}张小牌背朝上打入${SUIT_NAMES[tgt]}阵(双方不能查看)`;
+      }
+    }
+    // === 18 月亮逆位：选阵，抽小牌循环：非当前元素→己方打出继续，是→敌方打出停止 ===
+    if(aId===18 && !isU){
+      let cnt=0;
+      while(this.minorDeck.length>0){
+        const mc=this.minorDeck.pop();cnt++;
+        if(mc.suit !== element){
+          this.playMinorToElement(p, mc, 'wands'===element?'cups':'wands', true, true); // 无视元素限制
+          this.addLog(`  🌙 月亮逆位：${mc.name}非${SUIT_NAMES[element]}，${p}方打出，继续`);
+        } else {
+          this.playMinorToElement(opp, mc, element, true, true); // 无视元素限制
+          this.addLog(`  🌙 月亮逆位：${mc.name}是${SUIT_NAMES[element]}，${opp}方打出，停止`);
+          break;
+        }
+      }
+      this._effectDetail=`月亮逆位抽牌循环，共${cnt}张`;
+    }
+
+    // === 19 太阳正位：抽4小牌，选2打出+2交给敌方打出(宫廷不触发大牌) ===
+    if(aId===19 && isU){
+      const drawn=[];
+      for(let i=0;i<4;i++){if(this.minorDeck.length>0) drawn.push(this.minorDeck.pop());}
+      if(drawn.length>0){
+        this._enterSelectMode('pick2Minor', drawn, {
+          effectName: '太阳正位 - 选择2张小牌留给自己打出，其余交给敌方打出',
+          player: p,
+          element: element,
+          onConfirm: (picks, others) => {
+            for(const c of picks) this.playMinorToElement(p, c, c.subtype==='court'?element:c.suit, true);
+            for(const c of others) this.playMinorToElement(opp, c, c.subtype==='court'?element:c.suit, true);
+            this._effectDetail=`抽${drawn.length}张，己方留${picks.map(c=>c.name).join('和')}，其余${others.length}张给敌方`;
+          }
+        });
+      } else {this._effectDetail=`小牌堆空`;}
+    }
+    // === 19 太阳逆位：抽3小牌，有宫廷全打出，无宫廷全弃(宫廷不触发大牌) ===
+    if(aId===19 && !isU){
+      const drawn=[];
+      for(let i=0;i<3;i++){if(this.minorDeck.length>0) drawn.push(this.minorDeck.pop());}
+      if(drawn.length>0){
+        const hasCourt=drawn.some(c=>c.subtype==='court');
+        if(hasCourt){
+          for(const c of drawn) this.playMinorToElement(p, c, c.subtype==='court'?element:c.suit, true);
+          this._effectDetail=`抽3张(有宫廷牌)，全部打出`;
+        } else {
+          for(const c of drawn) this.minorDiscard.push(c);
+          this._effectDetail=`抽3张(无宫廷牌)，全部丢弃`;
+        }
+      } else {this._effectDetail=`小牌堆空`;}
+    }
+
+    // === 20 审判正位：从小牌弃牌堆抽2张小牌打出(宫廷不触发大牌) ===
+    if(aId===20 && isU){
+      if(this.minorDiscard.length>0){
+        const pool=shuffle([...this.minorDiscard]);
+        const drawn=pool.slice(0,Math.min(2,pool.length));
+        for(const c of drawn){
+          const idx=this.minorDiscard.indexOf(c);
+          if(idx>=0) this.minorDiscard.splice(idx,1);
+          this.playMinorToElement(p, c, c.subtype==='court'?element:c.suit, true);
+        }
+        this._effectDetail=`从小牌弃牌堆抽${drawn.length}张打出`;
+      } else {this._effectDetail=`小牌弃牌堆为空`;}
+    }
+    // === 20 审判逆位：抽3小牌，选1打出或全弃掉抽1大牌打出(宫廷触发大牌) ===
+    if(aId===20 && !isU){
+      const drawn=[];
+      for(let i=0;i<3;i++){if(this.minorDeck.length>0) drawn.push(this.minorDeck.pop());}
+      if(drawn.length>0){
+        this._enterSelectMode('pick1MinorOrSkip', drawn, {
+          effectName: '审判逆位 - 选择1张小牌打出，或全部弃掉并抽1张大牌打出',
+          skipLabel: '并抽大牌',
+          player: p,
+          element: element,
+          onConfirm: (selIdx, allCards) => {
+            if(selIdx >= 0){
+              // 选了1张打出
+              const pick = allCards[selIdx];
+              const others = allCards.filter((_,i) => i !== selIdx);
+              this.playMinorToElement(p, pick, pick.suit, false);
+              for(const c of others) this.minorDiscard.push(c);
+              this._effectDetail=`审判逆位：选${pick.name}打出，${others.length}张弃掉`;
+            }
+          },
+          onSkip: () => {
+            // 全部弃掉，抽1大牌打出
+            for(const c of drawn) this.minorDiscard.push(c);
+            if(this.majorDeck.length>0){
+              const mc = this.majorDeck.pop();
+              this._pendingDrawnMajor = mc;
+              this._effectDetail=`审判逆位：${drawn.length}张全部弃掉，抽大牌${mc.name}待打出`;
+            } else {
+              this._effectDetail=`审判逆位：${drawn.length}张全部弃掉（大牌堆空）`;
+            }
+          }
+        });
+      } else {this._effectDetail=`小牌堆空`;}
+    }
+
+    // === 21 世界正位：全部阵合计含1~10全部点数→己方本局胜利 ===
+    if(aId===21 && isU){
+      const allCards=[];
+      for(const s of SUITS){
+        for(const pl of ['A','B']){
+          allCards.push(...this.players[pl].elements[s].cards);
+        }
+      }
+      const numbers=new Set(allCards.filter(c=>c.subtype==='number').map(c=>c.points));
+      const hasAll=[1,2,3,4,5,6,7,8,9,10].every(n=>numbers.has(n));
+      if(hasAll){
+        this.gameOver=true;
+        this.phase='game_over';
+        this.addLog(`🌍 世界正位：阵中合计含1~10全部点数，${p}方本局胜利！`);
+        this._effectDetail=`阵中1~10齐全，${p}方本局胜利！`;
+      } else {
+        this._effectDetail=`阵中1~10不齐全，未触发胜利条件`;
+      }
+    }
+    // === 21 世界逆位：选阵，双方小牌互换 ===
+    if(aId===21 && !isU){
+      const aCards=[...el.cards], bCards=[...oppEl.cards];
+      el.cards=bCards; oppEl.cards=aCards;
+      el.score=el.cards.reduce((s,c)=>s+c.points,0);
+      oppEl.score=oppEl.cards.reduce((s,c)=>s+c.points,0);
+      this._effectDetail=`${SUIT_NAMES[element]}阵双方小牌互换`;
+    }
+  }
+
+  // === 终局结算 ===
+  endGame(){
+    this.gameOver = true;
+    this.phase = 'game_over';
+    this.addLog(`🏆 小牌堆已空，游戏结束！开始结算...`);
+  }
+
+  finalScore(){
+    const result = {A:0, B:0, totalA:0, totalB:0, details:[]};
+
+    // 月亮正位(18U)：翻开背朝上的小牌，计入分数（已被其他效果移除的不再计分）
+    for(const h of this.moonHiddenCards){
+      const el = this.players[h.player].elements[h.element];
+      h.cards = h.cards.filter(hc => el.cards.includes(hc));
+      if(h.cards.length === 0) continue;
+      for(const hc of h.cards) this.players[h.player].elements[h.element].score += hc.points;
+      this.addLog(`🌙 月亮正位翻开：${h.player}方${SUIT_NAMES[h.element]}阵+${h.cards.reduce((t,c)=>t+c.points,0)}`);
+    }
+
+    for(const s of SUITS){
+      const scoreA = this.players.A.elements[s].score;
+      const scoreB = this.players.B.elements[s].score;
+
+      result.totalA += scoreA;
+      result.totalB += scoreB;
+
+      let winner = null;
+      if(scoreA > scoreB) winner = 'A';
+      else if(scoreB > scoreA) winner = 'B';
+
+      const points = winner ? 1 : 0;
+
+      if(winner==='A') result.A += points;
+      else if(winner==='B') result.B += points;
+
+      result.details.push({element:s, winner, scoreA, scoreB, points});
+    }
+
+    return result;
+  }
+
+  determineWinner(result){
+    if(result.A > result.B) return 'A';
+    if(result.B > result.A) return 'B';
+    if(result.totalA > result.totalB) return 'A';
+    if(result.totalB > result.totalA) return 'B';
+    return 'A';
+  }
+
+  // === AI 逻辑（与人类规则相同） ===
+  aiAct(){
+    const p = 'B';
+    if(this.currentPlayer !== 'B' || this.gameOver) return;
+
+    if(this.phase === 'play_minor'){
+      const card = this.drawnMinor;
+      if(card.subtype === 'number'){
+        let target = card.suit;
+        // 检查隐士逆位/死神逆位等持续性效果，选择不会被丢弃的阵
+        this.playMinorToElement(p, card, target);
+        this.addLog(`🤖 AI: ${card.name}→${SUIT_NAMES[target]}(+${card.points})`);
+        if(this.drawnMajor){
+          // 倒吊人逆位延迟大牌：进入大牌选择阶段
+          this.phase = 'play_major';
+          this.majorOrientation = 'upright';
+        } else {
+          this.endTurn();
+        }
+      } else {
+        // 宫廷牌：必须打入相同花色阵
+        let target = card.suit;
+        this.courtSelectElement(target);
+        this.addLog(`🤖 AI: 宫廷牌→${SUIT_NAMES[target]}`);
+      }
+    }
+
+    if(this.phase === 'play_major'){
+      const card = this.drawnMajor;
+      const play = Math.random() > 0.15;
+      if(play){
+        const orient = Math.random() > 0.3 ? 'upright' : 'reversed';
+        let target = 'wands', maxDiff = -Infinity;
+        for(const s of SUITS){
+          const diff = this.players.B.elements[s].score - this.players.A.elements[s].score;
+          if(diff > maxDiff){ maxDiff=diff; target=s; }
+        }
+        if(maxDiff < 0) target = SUITS[Math.floor(Math.random()*4)];
+        this.majorOrientation = orient;
+        this.addLog(`🤖 AI: 打出${card.name}(${orient==='upright'?'正位':'逆位'})→${SUIT_NAMES[target]}`);
+        this.majorDecision(true, target, orient);
+      } else {
+        this.addLog(`🤖 AI: 弃掉${card.name}`);
+        this.majorDecision(false);
+      }
+    }
+  }
+}
+
+// ==================== 卡牌飞行动效 ====================
+/**
+ * 处理动效队列——在 render() 末尾调用，使用双重 RAF 等 DOM 渲染完成后执行
+ */
+function processFlyAnimations(){
+  if(!game._flyAnimations || game._flyAnimations.length === 0) return;
+  const anims = [...game._flyAnimations];
+  game._flyAnimations = [];
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      for(let i = 0; i < anims.length; i++){
+        setTimeout(() => executeFlyAnimation(anims[i]), i * 80);
+      }
+    });
+  });
+}
+
+function executeFlyAnimation(anim){
+  let sourceEl, targetEl, isMajor;
+
+  if(anim.type === 'draw'){
+    // 从小牌堆飞到抽牌区
+    sourceEl = document.querySelector('#deck-info .deck-count.minor');
+    targetEl = document.querySelector('#draw-area');
+    isMajor = false;
+  } else {
+    // play_minor / play_major: 从抽牌区飞到目标元素阵
+    sourceEl = document.querySelector('#draw-area');
+    targetEl = document.querySelector(`#zone-${anim.targetPlayer}-${anim.targetSuit}`);
+    isMajor = anim.type === 'play_major';
+  }
+
+  if(!sourceEl || !targetEl) return;
+
+  const sr = sourceEl.getBoundingClientRect();
+  const tr = targetEl.getBoundingClientRect();
+
+  const flyEl = document.createElement('div');
+  flyEl.className = `card-fly${isMajor?' major-fly':''}`;
+
+  const icon = anim.card.icon || '🃏';
+  const name = anim.card.name || '';
+  const detail = isMajor ? '大牌' : (anim.card.points ? anim.card.points + '点' : '');
+
+  flyEl.innerHTML = `
+    <div class="cf-icon">${icon}</div>
+    <div class="cf-name">${name}</div>
+    ${detail ? `<div class="cf-detail">${detail}</div>` : ''}
+  `;
+
+  // 初始位置：源元素中心
+  const w0 = Math.min(Math.max(sr.width, 70), 120);
+  const h0 = Math.min(Math.max(sr.height, 90), 150);
+  flyEl.style.cssText = `
+    position:fixed; z-index:10000; pointer-events:none;
+    left:${sr.left + sr.width/2 - w0/2}px;
+    top:${sr.top + sr.height/2 - h0/2}px;
+    width:${w0}px; height:${h0}px;
+    opacity:0.95;
+  `;
+
+  document.body.appendChild(flyEl);
+
+  // 触发飞行动画
+  flyEl.offsetHeight; // force layout
+
+  const scale = anim.type === 'draw' ? 1 : 0.55;
+  const tw = Math.min(48, tr.width * 0.4);
+  const th = Math.min(66, tr.height * 0.35);
+  flyEl.style.transition = 'all 0.52s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+  flyEl.style.left = `${tr.left + tr.width/2 - tw/2}px`;
+  flyEl.style.top = `${tr.top + tr.height/2 - th/2}px`;
+  flyEl.style.width = `${tw}px`;
+  flyEl.style.height = `${th}px`;
+  flyEl.style.opacity = '0.65';
+  flyEl.style.transform = `scale(${scale})`;
+
+  // 到达目标后高亮闪烁目标阵
+  highlightTargetZone(targetEl);
+
+  // 清理
+  setTimeout(() => {
+    flyEl.style.transition = 'opacity 0.15s';
+    flyEl.style.opacity = '0';
+    setTimeout(() => flyEl.remove(), 160);
+  }, 520);
+}
+
+function highlightTargetZone(el){
+  el.style.transition = 'box-shadow 0.15s';
+  el.style.boxShadow = '0 0 28px rgba(255,215,0,0.6), 0 0 60px rgba(255,215,0,0.2)';
+  setTimeout(() => {
+    el.style.boxShadow = '';
+    setTimeout(() => { el.style.transition = ''; }, 400);
+  }, 400);
+}
+
+// ==================== UI ====================
+let game;
+
+// === 调试模式 ===
+let debugMode = false;
+let debugSelectedCard = null;
+let debugSelectedOrient = 'upright';
+let debugUsedCardIds = new Set(); // 追踪调试模式下已打出/弃掉的牌ID
+let debugDrawnFromDeck = false; // 当前debugSelectedCard是否从实际牌堆抽出
+
+function toggleDebugMode(){
+  debugMode = !debugMode;
+  if(debugMode){
+    // 进入调试模式：放回已抽但未出的牌，暂停游戏自动流程
+    if(game.drawnMinor){
+      game.minorDeck.push(game.drawnMinor);
+      game.drawnMinor = null;
+    }
+    if(game.drawnMajor){
+      game.majorDeck.push(game.drawnMajor);
+      game.drawnMajor = null;
+    }
+    game.phase = 'play_minor';
+    debugSelectedCard = null;
+    debugSelectedOrient = 'upright';
+    debugDrawnFromDeck = false;
+    debugUsedCardIds = new Set();
+    showToast('🔧 调试模式开启 - 双方均由你操控，AI暂停','info');
+  } else {
+    // 退出调试模式：清除调试状态，恢复正常流程
+    if(debugSelectedCard){
+      if(debugDrawnFromDeck){
+        if(debugSelectedCard.type==='major'){
+          game.majorDeck.push(debugSelectedCard);
+        } else {
+          game.minorDeck.push(debugSelectedCard);
+        }
+      }
+      debugSelectedCard = null;
+    }
+    debugDrawnFromDeck = false;
+    showToast('调试模式已关闭，恢复自动流程','info');
+    // 触发继续流程
+    setTimeout(() => continueFlow(), 400);
+  }
+  render();
+}
+
+function showCardSelector(){
+  // 构建所有牌的数据
+  const minorDeck = createMinorDeck();
+  const majorDeck = createMajorDeck();
+
+  // 收集所有已在场上/弃牌堆的牌ID（调试模式下不可重复打出）
+  const inPlayIds = new Set(debugUsedCardIds);
+  for(const pl of ['A','B']){
+    for(const s of SUITS){
+      for(const c of game.players[pl].elements[s].cards){
+        inPlayIds.add(c.id);
+      }
+    }
+  }
+  for(const c of game.minorDiscard) inPlayIds.add(c.id);
+  for(const c of game.majorDiscard) inPlayIds.add(c.id);
+
+  let html = '';
+  // 小牌 - 按花色分组
+  for(const suit of SUITS){
+    const suitCards = minorDeck.filter(c=>c.suit===suit);
+    const numbers = suitCards.filter(c=>c.subtype==='number');
+    const courts = suitCards.filter(c=>c.subtype==='court');
+    html += `<div class="cs-section">
+      <div class="cs-section-title">${SUIT_ICONS[suit]} ${SUIT_NAMES[suit]} (数字牌×10 + 宫廷牌×4)</div>
+      <div class="cs-grid">`;
+    for(const c of numbers){
+      if(inPlayIds.has(c.id)) continue;
+      html += `<div class="cs-card" onclick="onDebugSelectCard('${c.id}')" title="${c.name} · ${c.points}点">
+        <span class="cs-icon">${c.icon}</span>
+        <span>${c.name}</span>
+        <span class="cs-val">${c.points}点</span>
+      </div>`;
+    }
+    for(const c of courts){
+      if(inPlayIds.has(c.id)) continue;
+      html += `<div class="cs-card cs-court" onclick="onDebugSelectCard('${c.id}')" title="${c.name} · 10点 · 👑宫廷牌">
+        <span class="cs-icon">${c.icon}</span>
+        <span>👑${c.name.split('·')[0]}</span>
+        <span class="cs-val">10点</span>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+
+  // 大牌
+  html += `<div class="cs-section">
+    <div class="cs-section-title">🌟 大阿尔卡纳 (共22张)</div>
+    <div class="cs-grid">`;
+  for(const m of majorDeck){
+    if(inPlayIds.has(m.id)) continue;
+    html += `<div class="cs-card cs-major" onclick="onDebugSelectCard('${m.id}')" title="${m.name}\\n正位:${m.effectDesc}\\n逆位:${m.revEffectDesc}">
+      <span class="cs-icon">🌟</span>
+      <span>${m.name}</span>
+      <span class="cs-val">#${m.arcanaId}</span>
+    </div>`;
+  }
+  html += `</div></div>`;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'card-selector-overlay';
+  overlay.onclick = (e) => { if(e.target===overlay) overlay.remove(); };
+  overlay.innerHTML = `
+    <div class="card-selector-panel">
+      <h3>🃏 选择卡牌</h3>
+      <div class="cs-subtitle">点击卡牌选中，然后选择元素阵打出</div>
+      ${html}
+      <div style="text-align:center;margin-top:12px;">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#aaa;border:1px solid rgba(255,255,255,0.2);" onclick="this.closest('.card-selector-overlay').remove()">取消</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function onDebugSelectCard(cardId){
+  // 关闭选择器
+  const overlay = document.querySelector('.card-selector-overlay');
+  if(overlay) overlay.remove();
+
+  // 从完整牌组中找到对应卡牌
+  const allMinors = createMinorDeck();
+  const allMajors = createMajorDeck();
+  const allCards = [...allMinors, ...allMajors];
+  debugSelectedCard = allCards.find(c=>c.id===cardId);
+
+  if(!debugSelectedCard){
+    showToast('卡牌未找到','warn');
+    return;
+  }
+
+  debugDrawnFromDeck = false; // 从选择器选出的，不是从牌堆抽出的
+  debugSelectedOrient = 'upright';
+  const cardType = debugSelectedCard.type==='major'?'大牌':'小牌';
+  showToast(`已选择: ${debugSelectedCard.name} (${cardType})，请点击元素阵打出`,'success');
+  render();
+}
+
+function forceEndGame(){
+  if(game.gameOver) return;
+  game.addLog('🔧 [调试] 手动触发立刻结算');
+  game.gameOver = true;
+  game.phase = 'game_over';
+  showGameOver();
+}
+
+// === 调试模式：随机抽牌 ===
+function debugRandomMinor(){
+  if(game.minorDeck.length === 0){
+    showToast('小牌堆已空，无法抽牌','warn');
+    return;
+  }
+  const card = game.minorDeck.pop();
+  debugSelectedCard = card;
+  debugDrawnFromDeck = true;
+  debugSelectedOrient = 'upright';
+  const isCourt = card.subtype==='court';
+  showToast(`随机抽出小牌: ${card.name} (${card.points}点)${isCourt?' 👑宫廷牌(不触发大牌)':''}`,'info');
+  render();
+}
+
+function debugQuickPlayMinor(){
+  if(game.minorDeck.length === 0){
+    showToast('小牌堆已空，无法抽牌','warn');
+    return;
+  }
+  const card = game.minorDeck.pop();
+  const isCourt = card.subtype === 'court';
+
+  // 随机选玩家 A 或 B
+  const targetPlayer = Math.random() < 0.5 ? 'A' : 'B';
+
+  let targetSuit;
+  if(isCourt){
+    // 宫廷牌：必须打入对应花色阵
+    targetSuit = card.suit;
+  } else {
+    // 数字牌：只能打对应花色阵，2选1（己方或敌方该花色阵）
+    targetSuit = card.suit;
+  }
+
+
+
+  game.playMinorToElement(targetPlayer, card, targetSuit);
+  game.addLog(`🔧 [调试] ⚡${targetPlayer==='A'?'🔵A':'🔴B'} 随机打入 ${card.name} → ${SUIT_NAMES[targetSuit]}阵(+${card.points})`);
+
+  // 追踪已使用
+  debugUsedCardIds.add(card.id);
+
+  render();
+}
+
+function debugRandomMajor(){
+  if(game.majorDeck.length === 0){
+    showToast('大牌堆已空，无法抽牌','warn');
+    return;
+  }
+  const card = game.majorDeck.pop();
+  debugSelectedCard = card;
+  debugDrawnFromDeck = true;
+  debugSelectedOrient = 'upright';
+  showToast(`随机抽出大牌: ${card.name}`, 'success');
+  render();
+}
+
+function endDebugPlay(){
+  if(debugDrawnFromDeck && debugSelectedCard){
+    // 从牌堆抽出的牌，放回去
+    if(debugSelectedCard.type === 'major'){
+      game.majorDeck.push(debugSelectedCard);
+    } else {
+      game.minorDeck.push(debugSelectedCard);
+    }
+  }
+  debugSelectedCard = null;
+  debugDrawnFromDeck = false;
+  debugSelectedOrient = 'upright';
+  render();
+}
+
+function init(){
+  // 重置调试状态
+  debugSelectedCard = null;
+  debugSelectedOrient = 'upright';
+  debugUsedCardIds = new Set();
+  debugDrawnFromDeck = false;
+
+  game = new TarotGame();
+  game.addLog('🎴 游戏开始！小牌/宫廷牌均须打入相同花色元素阵');
+  game.addLog('🔵 玩家A先手行动');
+  render();
+  setTimeout(() => {
+    if(!debugMode){
+      game.startTurn();
+      continueFlow();
+    }
+    render();
+  }, 400);
+}
+
+function showToast(msg,type='info'){
+  const existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2600);
+}
+
+// ====== 核心渲染 ======
+function render(){
+  const app = document.getElementById('app');
+  const cp = game.currentPlayer;
+  const isHumanTurn = (cp === 'A' && !game.gameOver);
+  const canClick = isHumanTurn && (game.phase==='play_minor' || game.phase==='play_major');
+
+  let html = '';
+
+  // 顶部栏
+  let phaseText = game.phase==='play_minor'?'出小牌':game.phase==='play_major'?'出大牌':game.phase==='select_card'?'选牌中':'等待中';
+  html += `<div id="top-bar">
+    <div id="round-info">🃏 行动 <span>${game.totalActions}</span> 次</div>
+    <div id="phase-info" class="${debugMode?'phase-a':(cp==='A'?'phase-a':'phase-b')}">
+      ${debugMode?'🔧 调试模式':(cp==='A'?'🔵 玩家A':'🔴 玩家B')} - ${debugMode?'手动操控':phaseText}
+    </div>
+    <div id="deck-info">
+      <span class="deck-count minor">小:${game.minorDeck.length}</span>
+      <span class="deck-count major">大:${game.majorDeck.length}</span>
+      <button class="btn-deck-view" onclick="showDrawPileViewer('minor');event.stopPropagation();" title="查看小牌抽牌堆">🃏 小抽牌堆</button>
+      <button class="btn-deck-view major" onclick="showDrawPileViewer('major');event.stopPropagation();" title="查看大牌抽牌堆">🌟 大抽牌堆</button>
+      <button class="btn btn-sm" style="padding:2px 10px;font-size:11px;background:rgba(255,255,255,0.08);color:#aaa;border:1px solid rgba(255,255,255,0.2);border-radius:8px;" onclick="showLogViewer();event.stopPropagation();">📋 日志</button>
+      <button class="btn-debug${debugMode?' active':''}" onclick="toggleDebugMode();event.stopPropagation();">🔧 调试</button>
+    </div>
+  </div>`;
+
+  // 调试横幅
+  if(debugMode){
+    html += `<div id="debug-banner">🔧 调试模式 — 自由抽牌出牌，但仍需遵守花色与大牌效果限制</div>`;
+  }
+
+  // 日志
+  const recentLogs = game.logs.slice(-3);
+  html += `<div id="log-area">${recentLogs.join(' | ') || '点击元素阵出牌...'}</div>`;
+
+  // 战场 - 8个独立区域：上排敌方(B)×4元素，下排己方(A)×4元素
+  html += `<div id="battlefield">`;
+
+  // 敌方区域 (B)
+  html += `<div class="battle-row-label enemy">── ${debugMode?'🔧 敌方区域(可操控)':'⚔️ 敌方区域'} ──</div>`;
+  html += `<div class="battle-row">`;
+  for(const suit of SUITS){
+    const zoneId = `zone-B-${suit}`;
+    let cls = `element-zone elem-${suit} zone-enemy`;
+    if(canClick) cls += ' selectable enemy';
+    if(debugSelectedCard) cls += ' selectable enemy';
+    const preview = buildZonePreview('B', suit);
+
+    html += `<div class="${cls}" id="${zoneId}" onclick="onElementClick('B','${suit}')" title="${preview}">
+      <div class="element-header"><span class="icon">${SUIT_ICONS[suit]}</span>${SUIT_NAMES[suit]}</div>
+      <div class="player-zone">
+        <div class="player-label"><span class="dot b">●</span>玩家B</div>
+        ${renderElementContent('B',suit,true)}
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // 己方区域 (A) - 卡牌模式
+  html += `<div class="battle-row-label friendly">── ${debugMode?'🔧 己方区域(可操控)':'🛡️ 己方区域'} ──</div>`;
+  html += `<div class="battle-row">`;
+  for(const suit of SUITS){
+    const zoneId = `zone-A-${suit}`;
+    let cls = `element-zone elem-${suit} zone-friendly`;
+    if(canClick){
+      cls += ' selectable friendly';
+    }
+    if(debugSelectedCard) cls += ' selectable friendly';
+    const preview = buildZonePreview('A', suit);
+
+    html += `<div class="${cls}" id="${zoneId}" onclick="onElementClick('A','${suit}')" title="${preview}">
+      <div class="element-header"><span class="icon">${SUIT_ICONS[suit]}</span>${SUIT_NAMES[suit]}</div>
+      <div class="player-zone">
+        <div class="player-label"><span class="dot a">●</span>玩家A</div>
+        ${renderElementContent('A',suit,true)}
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  html += `</div>`;
+
+  // 抽牌展示区
+  html += renderDrawArea(cp);
+
+  // 按钮区
+  html += `<div id="action-bar">`;
+  if(game.gameOver){
+    html += `<button class="btn btn-primary" onclick="showGameOver()">🏆 查看结算</button>`;
+  } else if(isHumanTurn && game.phase==='play_major'){
+    html += `<button class="btn btn-warn btn-sm" onclick="onDiscardMajor()">🗑️ 弃掉大牌</button>`;
+  }
+  // 调试模式按钮
+  if(debugMode && !game.gameOver){
+    html += `<button class="btn btn-warn btn-sm" onclick="forceEndGame()" style="background:linear-gradient(135deg,#8a3a3a,#ba5a3a);">🏆 立刻结算</button>`;
+    if(debugSelectedCard){
+      html += `<button class="btn btn-warn btn-sm" onclick="endDebugPlay()">取消选中</button>`;
+    }
+  }
+  html += `<button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#aaa;border:1px solid rgba(255,255,255,0.2);" onclick="init()">🔄 重新开始</button>`;
+  html += `</div>`;
+
+  // 弃牌堆查看入口（最下方出牌区右侧）
+  html += `<div id="discard-bar">
+    <button class="btn-discard-view" onclick="showDiscardViewer('minor');event.stopPropagation();">🗑️ 小牌弃牌堆 <span class="dc-count">(${game.minorDiscard.length})</span></button>
+    <button class="btn-discard-view major" onclick="showDiscardViewer('major');event.stopPropagation();">🌟 大牌弃牌堆 <span class="dc-count">(${game.majorDiscard.length})</span></button>
+  </div>`;
+
+  app.innerHTML = html;
+  processFlyAnimations();
+}
+
+function renderElementContent(player, suit, cardMode = false){
+  const el = game.players[player].elements[suit];
+  let html = '';
+
+  if(cardMode){
+    // 所有牌统一叠放
+    if(el.cards.length > 0){
+      html += '<div class="card-stack">';
+      let count = 0;
+      const maxShow = 24;
+      const showCards = el.cards.slice(-maxShow);
+      for(const c of showCards){
+        count++;
+        const isCourt = c.subtype==='court';
+        // 宫廷牌：左上10 + 右上品级 + 中间图标
+        if(isCourt){
+          html += `<div class="tarot-card stacked court-card suit-${c.suit}" title="${c.name} · 10点 · 👑宫廷牌" style="z-index:${count}">
+            <div class="card-top">
+              <span class="card-val">10</span>
+              <span class="card-rank-stacked">${c.rank?RANK_NAMES[c.rank]:'宫廷'}</span>
+            </div>
+            <div class="card-suit-icon">${c.icon}</div>
+          </div>`;
+        } else {
+          html += `<div class="tarot-card stacked suit-${c.suit}" title="${c.name} · ${c.points}点" style="z-index:${count}">
+            <div class="card-top"><span class="card-val">${c.points}</span></div>
+            <div class="card-suit-icon">${c.icon}</div>
+            <div class="card-name">${c.name}</div>
+          </div>`;
+        }
+      }
+      if(el.cards.length > maxShow) html += `<span style="font-size:10px;color:#666;align-self:flex-end;margin-left:2px;">+${el.cards.length-maxShow}张</span>`;
+      html += '</div>';
+    } else {
+      html += `<div style="min-height:74px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#444;width:100%;user-select:none;">—— 暂无卡牌 ——</div>`;
+    }
+  } else {
+    // === 紧凑模式：敌方区域，迷你徽章 ===
+    html += '<div class="cards-row">';
+    for(const c of el.cards.slice(-6)){
+      const isCourt = c.subtype==='court';
+      html += `<span class="card-mini ${isCourt?'court':''}" title="${c.name}(${c.points}点)">${c.icon}${c.points}</span>`;
+    }
+    if(el.cards.length>6) html += `<span style="font-size:10px;color:#666;">+${el.cards.length-6}</span>`;
+    if(el.cards.length===0) html += `<span style="font-size:10px;color:#444;">-</span>`;
+    html += '</div>';
+  }
+
+  // 得分（v4: 无持续性大牌，不显示大牌双牌堆）
+  html += `<div class="score-display"><span class="score-label">得分</span>
+    <span class="score-num">${el.score}</span></div>`;
+
+  return html;
+}
+
+function renderSelectionArea(cp){
+  const mode = game._selMode;
+  const cards = game._selCards;
+  const ctx = game._selContext;
+  const isMajor = mode === 'pick1Major';
+  const isMinorSingle = mode === 'pick1Minor';
+  const isMinorDouble = mode === 'pick2Minor';
+  const isMinorOrSkip = mode === 'pick1MinorOrSkip';
+  const maxPick = isMinorDouble ? 2 : 1;
+
+  let html = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">`;
+  html += `<div style="color:#ffd700;font-size:16px;font-weight:bold;">${ctx.effectName || '选牌'}</div>`;
+
+  if(isMinorDouble){
+    html += `<div style="color:#888;font-size:12px;">点击牌选择（最多选${maxPick}张），再次点击取消，然后点确认</div>`;
+  } else if(isMinorOrSkip){
+    html += `<div style="color:#888;font-size:12px;">点击牌选择1张打出，或点"全部弃掉"跳过</div>`;
+  } else {
+    html += `<div style="color:#888;font-size:12px;">点击牌选择，然后点确认</div>`;
+  }
+
+  html += `<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">`;
+
+  for(let i=0; i<cards.length; i++){
+    const c = cards[i];
+    let isSelected = false;
+    if(isMinorDouble){
+      isSelected = game._selIndices.has(i);
+    } else {
+      isSelected = game._selIndex === i;
+    }
+
+    let cardCls = '';
+    if(isMajor){
+      cardCls = 'major-preview';
+    } else if(c && c.subtype==='court'){
+      cardCls = 'court-preview';
+    }
+
+    if(isMajor){
+      html += `<div class="draw-preview-card ${cardCls} selectable-card${isSelected?' card-selected':''}" onclick="game.selectCard(${i})">
+        <div class="pc-icon">🌟</div>
+        <div class="pc-name">${c.name}</div>
+        <div class="pc-detail">大阿尔卡纳 #${c.arcanaId}</div>
+        <div style="font-size:10px;color:#888;">正位：${(c.effectDesc||'').substring(0,25)}...</div>
+        <div style="font-size:10px;color:#666;">逆位：${(c.revEffectDesc||'').substring(0,25)}...</div>
+      </div>`;
+    } else {
+      const isCourt = c.subtype==='court';
+      html += `<div class="draw-preview-card ${cardCls} selectable-card${isSelected?' card-selected':''}" onclick="game.selectCard(${i})">
+        <div class="pc-icon">${c.icon}</div>
+        <div class="pc-name">${c.name}</div>
+        <div class="pc-detail">${isCourt?'👑宫廷牌':'数字牌'} · ${c.points}点 · ${SUIT_ICONS[c.suit]}${SUIT_NAMES[c.suit]}</div>
+      </div>`;
+    }
+  }
+
+  html += `</div>`;
+
+  // 按钮
+  html += `<div style="display:flex;gap:10px;">`;
+  const canConfirm = isMinorDouble ? (game._selIndices.size >= 1) : (game._selIndex >= 0);
+  const btnDisabled = !canConfirm || cp === 'B';
+  html += `<button class="btn btn-success" ${btnDisabled?'disabled':''} onclick="event.stopPropagation();game.confirmSelection()">✅ 确认选择</button>`;
+  if(isMinorOrSkip){
+    html += `<button class="btn btn-warn" ${cp==='B'?'disabled':''} onclick="event.stopPropagation();game.skipSelection()">🗑️ 全部弃掉${ctx.skipLabel||'并抽大牌'}</button>`;
+  }
+  html += `</div>`;
+
+  html += `</div>`;
+  return html;
+}
+
+function renderDrawArea(cp){
+  let html = `<div id="draw-area">`;
+
+  if(game.gameOver){
+    html += `<div style="font-size:18px;color:#ffd700;">🏆 游戏结束 - 小牌堆已空</div>`;
+  }
+  // === 选牌模式 ===
+  else if(game._selMode){
+    html += renderSelectionArea(cp);
+  }
+  // === 调试模式：显示调试面板（默认）或选中卡牌预览 ===
+  else if(debugMode && !debugSelectedCard){
+    html += `<div id="debug-panel">
+      <div class="debug-panel-title">🔧 调试操控台</div>
+      <div class="debug-panel-btns">
+        <button class="btn-debug-action minor-btn" onclick="event.stopPropagation();debugRandomMinor()">
+          🃏 随机抽小牌
+          <span class="sub">剩余:${game.minorDeck.length}张</span>
+        </button>
+        <button class="btn-debug-action minor-btn" onclick="event.stopPropagation();debugQuickPlayMinor()" style="border-color:rgba(120,200,120,0.4);background:rgba(120,200,120,0.06);color:#a8d8a8;">
+          ⚡ 随机抽/出小牌
+          <span class="sub">自动打入随机阵</span>
+        </button>
+        <button class="btn-debug-action major-btn" onclick="event.stopPropagation();debugRandomMajor()">
+          🌟 随机抽大牌
+          <span class="sub">剩余:${game.majorDeck.length}张</span>
+        </button>
+        <button class="btn-debug-action" onclick="event.stopPropagation();showCardSelector()">
+          🃏 选抽牌
+        </button>
+      </div>
+    </div>`;
+  }
+  // 调试模式：显示已选中卡牌
+  else if(debugSelectedCard){
+    const card = debugSelectedCard;
+    const isMajor = card.type==='major';
+    const isCourt = card.subtype==='court';
+    let cardCls = isCourt?'court-preview':'';
+
+    if(!isMajor){
+      html += `<div class="draw-preview-card ${cardCls} debug-preview">
+        <div class="pc-icon">${card.icon}</div>
+        <div class="pc-name">${card.name}</div>
+        <div class="pc-detail">${isCourt?'👑宫廷牌':'数字牌'} · ${card.points}点</div>`;
+      if(!isCourt){
+        html += `<div class="pc-restrict">仅可打入${SUIT_ICONS[card.suit]}${SUIT_NAMES[card.suit]}阵</div>`;
+      }
+      html += `<div style="color:#e8a840;font-size:11px;margin-top:auto;">← 点击任意阵打出</div>`;
+      html += `</div>`;
+    } else {
+      const orient = debugSelectedOrient;
+      const desc = orient==='upright' ? card.effectDesc : card.revEffectDesc;
+      const etype = orient==='upright' ? card.effectType : card.revEffectType;
+      html += `<div class="draw-preview-card major-preview debug-preview">
+        <div class="pc-icon">🌟</div>
+        <div class="pc-name">${card.name}</div>
+        <div class="pc-detail">${orient==='upright'?'☀️正位':'🌑逆位'} (${etype==='instant'?'一次性':etype==='persistent'?'持续性':'触发性'})：${desc}</div>`;
+      html += `<div class="toggle-orient" style="margin-top:auto;" onclick="event.stopPropagation();debugToggleOrient()" title="点击切换正位/逆位">
+        <span class="arrow">${orient==='upright'?'☀️':'🌑'}</span>
+        <span>${orient==='upright'?'正位':'逆位'}</span>
+        <span style="font-size:10px;color:#888;">↔切换</span>
+      </div>`;
+      html += `<div style="color:#ffd700;font-size:11px;">← 点击元素阵打出大牌</div>`;
+      html += `</div>`;
+    }
+  }
+  else if(cp === 'B'){
+    // AI回合：不展示AI的牌
+    html += `<div class="placeholder">🤖 AI思考中...</div>`;
+  } else if(game.drawnMinor){
+    const card = game.drawnMinor;
+    const isCourt = card.subtype==='court';
+    let cardCls = isCourt?'court-preview':'';
+    const isDualMode = isCourt && game.drawnMajor && cp === 'A';
+
+    // === 宫廷牌双选模式：两张牌均可选择先打出 ===
+    if(isDualMode){
+      const activeTarget = game._courtDualActive;
+      const mc = game.drawnMajor;
+      const orient = game.majorOrientation;
+      const desc = orient==='upright' ? mc.effectDesc : mc.revEffectDesc;
+
+      // 宫廷牌卡片（可选）
+      const minorSelected = activeTarget === 'minor';
+      html += `<div class="draw-preview-card court-preview dual-select-card${minorSelected?' court-dual-selected':''}" onclick="onDualSelectCard('minor')" title="点击选择先打宫廷牌">
+        <div class="pc-icon">${card.icon}</div>
+        <div class="pc-name">${card.name}</div>
+        <div class="pc-detail">👑宫廷牌 · ${card.points}点</div>
+        <div class="pc-restrict">仅可打入${SUIT_ICONS[card.suit]}${SUIT_NAMES[card.suit]}阵</div>
+        ${minorSelected?`<div class="dual-active-tag">← 当前选中</div>`:`<div class="dual-select-hint">点击选择</div>`}
+      </div>`;
+
+      // 大牌卡片（可选）
+      const majorSelected = activeTarget === 'major';
+      html += `<div class="draw-preview-card major-preview dual-select-card${majorSelected?' court-dual-selected':''}" onclick="onDualSelectCard('major')" title="点击选择先打大牌">
+        <div class="pc-icon">🌟</div>
+        <div class="pc-name">${mc.name}</div>
+        <div class="pc-detail">${orient==='upright'?'☀️正位':'🌑逆位'}：${desc}</div>
+        <div class="toggle-orient" style="margin-top:auto;" onclick="event.stopPropagation();onDualToggleOrient()" title="点击切换正位/逆位">
+          <span class="arrow">${orient==='upright'?'☀️':'🌑'}</span>
+          <span>${orient==='upright'?'正位':'逆位'}</span>
+          <span style="font-size:10px;color:#888;">↔切换</span>
+        </div>
+        ${majorSelected?`<div class="dual-active-tag">← 当前选中</div>`:`<div class="dual-select-hint">点击选择</div>`}
+      </div>`;
+
+      html += `</div>`;
+      return html;
+    }
+
+    // 小牌 - 卡片式预览
+    html += `<div class="draw-preview-card ${cardCls}">
+      <div class="pc-icon">${card.icon}</div>
+      <div class="pc-name">${card.name}</div>
+      <div class="pc-detail">${isCourt?'👑宫廷牌':'数字牌'} · ${card.points}点</div>
+      <div class="pc-restrict">仅可打入${SUIT_ICONS[card.suit]}${SUIT_NAMES[card.suit]}阵</div>`;
+    if(game.phase==='play_minor'){
+      html += `<div style="color:#8ab8e0;font-size:11px;margin-top:auto;">← 点击上方出牌</div>`;
+    }
+    html += `</div>`;
+
+    // 大牌预览
+    if(game.drawnMajor){
+      const mc = game.drawnMajor;
+      const orient = game.majorOrientation;
+      const desc = orient==='upright' ? mc.effectDesc : mc.revEffectDesc;
+      const isPlayable = game.phase==='play_major';
+      html += `<div class="draw-preview-card major-preview">
+        <div class="pc-icon">🌟</div>
+        <div class="pc-name">${mc.name}</div>
+        <div class="pc-detail">${orient==='upright'?'☀️正位':'🌑逆位'}：${desc}</div>`;
+      html += `<div class="toggle-orient" style="margin-top:auto;" onclick="event.stopPropagation();toggleOrientation()" title="点击切换正位/逆位">
+        <span class="arrow">${orient==='upright'?'☀️':'🌑'}</span>
+        <span>${orient==='upright'?'正位':'逆位'}</span>
+        <span style="font-size:10px;color:#888;">↔${isPlayable?'切换':'预览'}</span>
+      </div>`;
+      if(game.phase==='play_minor' && isCourt){
+        html += `<div style="color:#ffcc88;font-size:11px;">先出宫廷牌→再出大牌</div>`;
+      } else if(isPlayable){
+        html += `<div style="color:#ffd700;font-size:11px;">← 点击元素阵打出大牌</div>`;
+      }
+      html += `</div>`;
+    }
+  } else if(game.drawnMajor && game.phase === 'play_major'){
+    // 宫廷牌已打出，仅剩大牌需要处理
+    const mc = game.drawnMajor;
+    const orient = game.majorOrientation;
+    const desc = orient==='upright' ? mc.effectDesc : mc.revEffectDesc;
+    html += `<div class="draw-preview-card major-preview">
+      <div class="pc-icon">🌟</div>
+      <div class="pc-name">${mc.name}</div>
+      <div class="pc-detail">${orient==='upright'?'☀️正位':'🌑逆位'}：${desc}</div>
+      <div class="toggle-orient" style="margin-top:auto;" onclick="event.stopPropagation();toggleOrientation()" title="点击切换正位/逆位">
+        <span class="arrow">${orient==='upright'?'☀️':'🌑'}</span>
+        <span>${orient==='upright'?'正位':'逆位'}</span>
+        <span style="font-size:10px;color:#888;">↔切换</span>
+      </div>
+      <div style="color:#ffd700;font-size:11px;">← 点击元素阵打出大牌</div>
+    </div>`;
+  } else {
+    html += `<div class="placeholder">等待抽牌...</div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+// ====== 交互 ======
+function onElementClick(targetPlayer, suit){
+  if(game.gameOver) return;
+
+  // ===== 调试模式：自由选牌打出 =====
+  if(debugSelectedCard){
+    const card = debugSelectedCard;
+    const orient = debugSelectedOrient;
+
+    if(card.type === 'minor'){
+      if(card.subtype === 'number' && card.suit !== suit){
+        showToast(`🔧 [调试] ${card.name}只能打入${SUIT_NAMES[card.suit]}阵`,'warn');
+        return;
+      }
+      // 宫廷牌在调试模式下也必须打入对应花色阵
+      if(card.subtype === 'court' && card.suit !== suit){
+        showToast(`🔧 [调试] 👑${card.name}是${SUIT_NAMES[card.suit]}宫廷牌，只能打入${SUIT_NAMES[card.suit]}阵`,'warn');
+        return;
+      }
+      game.addLog(`🔧 [调试] ${targetPlayer==='A'?'🔵A':'🔴B'} 手动打出小牌 ${card.name}`);
+      game.playMinorToElement(targetPlayer, {...card}, suit);
+    } else if(card.type === 'major'){
+      game.addLog(`🔧 [调试] ${targetPlayer==='A'?'🔵A':'🔴B'} 手动打出大牌 ${card.name}(${orient==='upright'?'正位':'逆位'}) → ${SUIT_NAMES[suit]}阵`);
+      game._execEffect(targetPlayer, {...card}, suit, orient);
+      game.majorDiscard.push({...card});
+    }
+
+    debugUsedCardIds.add(debugSelectedCard.id);
+    debugSelectedCard = null;
+    debugDrawnFromDeck = false;
+    debugSelectedOrient = 'upright';
+    render();
+    return;
+  }
+
+  // ===== 正常游戏模式 =====
+  if(game.currentPlayer !== 'A') return;
+
+  // 选牌模式下不允许操作元素阵
+  if(game._selMode){
+    return;
+  }
+
+  // 仅允许操作己方区域
+  if(targetPlayer !== 'A'){
+    showToast('当前回合只能操作己方区域','warn');
+    return;
+  }
+
+  if(game.phase === 'play_minor'){
+    const card = game.drawnMinor;
+    if(!card) return;
+
+    // 数字牌必须打入对应花色阵
+    if(card.subtype === 'number' && card.suit !== suit){
+      showToast(`${card.name}只能打入${SUIT_NAMES[card.suit]}阵`,'warn');
+      return;
+    }
+
+    // 宫廷牌：也必须打入对应花色阵
+    if(card.subtype === 'court'){
+
+      // === 宫廷牌双选模式：drawnMajor已存在，可先打宫廷牌或大牌 ===
+      if(game.drawnMajor && game._courtDualActive !== undefined){
+        if(game._courtDualActive === null){
+          showToast('请先在下方点击选择要打出的牌（宫廷牌或大牌）','warn');
+          return;
+        }
+        if(game._courtDualActive === 'minor'){
+          // 先打宫廷牌：需检查花色
+          if(card.suit !== suit){
+            showToast(`${card.name}只能打入${SUIT_NAMES[card.suit]}阵`,'warn');
+            return;
+          }
+          game.playMinorToElement('A', card, suit);
+          game.addLog(`  → ${card.name}打入己方${SUIT_NAMES[suit]}阵(+${card.points})`);
+          game.drawnMinor = null;
+          game._courtDualActive = null;
+          // 大牌仍在 drawnMajor，进入 play_major 阶段
+          game.phase = 'play_major';
+          render();
+          return;
+        }
+        if(game._courtDualActive === 'major'){
+          // 先打大牌：大牌无元素限制，不检查宫廷牌花色
+          const savedMinor = card;
+          game._courtPendingMinor = savedMinor;
+          game._courtSkipTrigger = true; // 后续打宫廷牌时不重复触发抽大牌
+          game.majorDecision(true, suit);
+
+          if(game._selMode){
+            game._courtDualActive = null;
+            render();
+            return;
+          }
+
+          if(!game._selMode){
+            game._courtPendingMinor = null;
+            if(!game.drawnMinor && savedMinor && game.phase !== 'play_major'){
+              game.drawnMinor = savedMinor;
+              game.phase = 'play_minor';
+            }
+          }
+          game._courtDualActive = null;
+          render();
+          if(game.phase === 'play_major' && game.drawnMajor){
+            return;
+          }
+          setTimeout(() => continueFlow(), 400);
+          return;
+        }
+      }
+
+      // 宫廷牌打出（无待处理大牌，或先打大牌后补打宫廷牌）
+      if(card.suit !== suit){
+        showToast(`${card.name}只能打入${SUIT_NAMES[card.suit]}阵`,'warn');
+        return;
+      }
+
+      game.courtSelectElement(suit);
+      render();
+      if(game.phase === 'play_major'){ return; }
+      setTimeout(() => continueFlow(), 400);
+      return;
+    }
+
+    // 数字牌打出
+    game.playMinorToElement('A', card, suit);
+    game.addLog(`  → ${card.name}打入己方${SUIT_NAMES[suit]}阵(+${card.points})`);
+    if(game.drawnMajor){
+      game.phase = 'play_major';
+      game.majorOrientation = 'upright';
+      render();
+      return;
+    }
+    game.endTurn();
+    render();
+    setTimeout(() => continueFlow(), 400);
+    return;
+  }
+
+  if(game.phase === 'play_major'){
+    game.majorDecision(true, suit);
+    render();
+    setTimeout(() => continueFlow(), 400);
+  }
+}
+
+function toggleOrientation(){
+  game.majorOrientation = game.majorOrientation==='upright'?'reversed':'upright';
+  render();
+}
+
+function onDualSelectCard(target){
+  // 宫廷牌双选模式：点击选择先打哪张
+  if(game.drawnMinor?.subtype !== 'court' || !game.drawnMajor) return;
+  game._courtDualActive = target; // 'minor' 或 'major'
+  render();
+}
+
+function onDualToggleOrient(){
+  // 双选模式下切换大牌正逆位
+  if(game.drawnMinor?.subtype !== 'court' || !game.drawnMajor) return;
+  game.majorOrientation = game.majorOrientation==='upright'?'reversed':'upright';
+  render();
+}
+
+function debugToggleOrient(){
+  debugSelectedOrient = debugSelectedOrient==='upright'?'reversed':'upright';
+  render();
+}
+
+function onDiscardMajor(){
+  if(game.phase !== 'play_major' || game.currentPlayer !== 'A') return;
+  game.majorDecision(false);
+  render();
+  setTimeout(() => continueFlow(), 400);
+}
+
+function buildZonePreview(player, suit){
+  const el = game.players[player].elements[suit];
+  const label = player==='A'?'己方':'敌方';
+  const cardNames = el.cards.map(c=>`${c.icon}${c.name}(${c.points}点)`).join('、') || '空';
+  return `${label}${SUIT_NAMES[suit]}阵 | 得分:${el.score} | 小牌:${cardNames}`;
+}
+
+function showLogViewer(){
+  const overlay = document.createElement('div');
+  overlay.className = 'major-detail-overlay';
+  overlay.onclick = (e) => { if(e.target===overlay) overlay.remove(); };
+  let logHTML = '';
+  for(const log of game.logs){
+    logHTML += `<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;color:#ccc;">${log}</div>`;
+  }
+  overlay.innerHTML = `
+    <div class="major-detail-panel" style="max-width:600px;max-height:70vh;overflow-y:auto;">
+      <h4>📋 出牌日志</h4>
+      <div style="margin-bottom:8px;">${logHTML||'暂无记录'}</div>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#aaa;" onclick="this.closest('.major-detail-overlay').remove()">关闭</button>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ====== 抽牌堆查看器 ======
+function showDrawPileViewer(kind){
+  const isMajor = kind==='major';
+  const deck = isMajor ? game.majorDeck : game.minorDeck;
+  const title = isMajor ? '🌟 大牌抽牌堆' : '🃏 小牌抽牌堆';
+  const total = deck.length;
+  let body = '';
+  if(total===0){
+    body = `<div class="pile-empty">🂠 ${title}已空</div>`;
+  } else {
+    body += `<div class="pile-note">共 ${total} 张${isMajor?'（大牌无正逆位区分，顺序随机）':'（含数字牌与宫廷牌，顺序随机）'} · 列表自牌堆顶向下</div>`;
+    body += `<div class="pile-list">`;
+    deck.forEach((c,i)=>{
+      if(isMajor){
+        body += `<div class="pile-row">
+          <span class="pr-idx">#${i+1}</span>
+          <div class="pr-card major">
+            <span class="pr-icon">🌟</span>
+            <span class="pr-name">${c.name}</span>
+            <span class="pr-sub">#${c.arcanaId}</span>
+          </div>
+          <div class="pr-info">
+            <div>☀️正位：${c.effectDesc}</div>
+            <div>🌑逆位：${c.revEffectDesc}</div>
+          </div>
+        </div>`;
+      } else {
+        const isCourt = c.subtype==='court';
+        body += `<div class="pile-row">
+          <span class="pr-idx">#${i+1}</span>
+          <div class="pr-card suit-${c.suit}">
+            <span class="pr-icon">${c.icon}</span>
+            <span class="pr-name">${c.name}</span>
+            <span class="pr-sub">${isCourt?'👑宫廷牌 · 10点':c.points+'点'}</span>
+          </div>
+          <div class="pr-info">
+            <div>花色：${SUIT_ICONS[c.suit]}${SUIT_NAMES[c.suit]}阵</div>
+            <div>${isCourt?'打入对应花色阵并触发大牌预览':'打入对应花色阵'}</div>
+          </div>
+        </div>`;
+      }
+    });
+    body += `</div>`;
+  }
+  const overlay = document.createElement('div');
+  overlay.className = 'discard-grid-overlay';
+  overlay.onclick = (e) => { if(e.target===overlay) overlay.remove(); };
+  overlay.innerHTML = `<div class="discard-grid-panel">
+    <h4>${title}（剩余 ${total}）</h4>
+    <div class="dg-sub">查看抽牌堆内容（不影响游戏进行）</div>
+    ${body}
+    <div style="text-align:center;margin-top:12px;"><button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#aaa;border:1px solid rgba(255,255,255,0.2);" onclick="this.closest('.discard-grid-overlay').remove()">关闭</button></div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ====== 弃牌堆查看器（详细记录：什么牌 / 什么效果 / 对什么产生影响） ======
+function showDiscardViewer(kind){
+  const isMajor = kind==='major';
+  const arr = isMajor ? game.majorDiscard : game.minorDiscard;
+  const title = isMajor ? '🌟 大牌弃牌堆' : '🃏 小牌弃牌堆';
+  const total = arr.length;
+  let body = '';
+  if(total===0){
+    body = `<div class="pile-empty">🗑️ ${title}为空</div>`;
+  } else {
+    body += `<div class="pile-note">共 ${total} 张 · 自最新到最旧排列</div>`;
+    body += `<div class="pile-list">`;
+    for(let i=arr.length-1;i>=0;i--){
+      const c = arr[i];
+      const m = c._discardMeta || {};
+      const playerLabel = m.player==='A'?'🔵玩家A':m.player==='B'?'🔴玩家B':'';
+      if(isMajor){
+        const ori = m.orient==='reversed'?'🌑逆位':m.orient==='upright'?'☀️正位':'';
+        body += `<div class="pile-row">
+          <span class="pr-idx">#${i+1}</span>
+          <div class="pr-card major">
+            <span class="pr-icon">🌟</span>
+            <span class="pr-name">${c.name}</span>
+            <span class="pr-ori">${ori||'—'}</span>
+          </div>
+          <div class="pr-info">
+            <div>效果来源：<span class="pr-effect">${m.effect||'未知'}</span>${m.played?'（已打出）':'（未打出/被弃）'}</div>
+            <div class="pr-impact">影响：${m.element?m.element+'阵':''}${playerLabel?(' · '+playerLabel):''}${m.turn?' · 第'+m.turn+'行动':''}</div>
+          </div>
+        </div>`;
+      } else {
+        const isCourt = c.subtype==='court';
+        body += `<div class="pile-row">
+          <span class="pr-idx">#${i+1}</span>
+          <div class="pr-card suit-${c.suit}">
+            <span class="pr-icon">${c.icon}</span>
+            <span class="pr-name">${c.name}</span>
+            <span class="pr-sub">${isCourt?'👑宫廷牌':'数字牌'} · ${c.points}点</span>
+          </div>
+          <div class="pr-info">
+            <div>效果来源：<span class="pr-effect">${m.effect||'未知'}</span></div>
+            <div class="pr-impact">影响：${m.element?m.element+'阵':''}${playerLabel?(' · '+playerLabel):''}${m.turn?' · 第'+m.turn+'行动':''}</div>
+          </div>
+        </div>`;
+      }
+    }
+    body += `</div>`;
+  }
+  const overlay = document.createElement('div');
+  overlay.className = 'discard-grid-overlay';
+  overlay.onclick = (e) => { if(e.target===overlay) overlay.remove(); };
+  overlay.innerHTML = `<div class="discard-grid-panel">
+    <h4>${title}（${total} 张）</h4>
+    <div class="dg-sub">详细记录：什么牌 / 具体什么效果 / 对什么产生影响</div>
+    ${body}
+    <div style="text-align:center;margin-top:12px;"><button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#aaa;border:1px solid rgba(255,255,255,0.2);" onclick="this.closest('.discard-grid-overlay').remove()">关闭</button></div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ====== 流程控制 ======
+function continueFlow(){
+  if(debugMode) return; // 调试模式下暂停自动流程
+  if(game.gameOver) {
+    showGameOver();
+    return;
+  }
+
+  // 选牌模式：暂停自动流程，等用户点击
+  if(game._selMode){
+    if(game.currentPlayer === 'B'){
+      // AI 已经自动选择了，不需要额外处理
+      return;
+    }
+    render();
+    return;
+  }
+
+  if(game.currentPlayer === 'B'){
+    runAITurn();
+  } else if(game.currentPlayer === 'A'){
+    // A的回合刚开始
+    if(game.phase === 'play_minor' && !game.drawnMinor){
+      game.startTurn();
+    }
+    render();
+    if(game.gameOver){ showGameOver(); return; }
+    // 等待用户点击元素出牌
+  }
+}
+
+function runAITurn(){
+  if(debugMode) return; // 调试模式下暂停AI
+  if(game.gameOver) { showGameOver(); return; }
+
+  // 检查是否已在 B 回合中（例如选牌后触发的新大牌）
+  if(game.phase === 'play_major' && game.drawnMajor && game.currentPlayer === 'B'){
+    // B 已有待打出的新大牌，直接处理
+    render();
+    setTimeout(() => {
+      game.aiAct();
+      render();
+      if(game.gameOver){ showGameOver(); return; }
+      // AI 打出大牌后可能还有连锁
+      setTimeout(() => {
+        if(game.gameOver){ showGameOver(); return; }
+        if(game._selMode && game.currentPlayer === 'B'){
+          render();
+          return;
+        }
+        if(game.phase === 'play_major' && game.drawnMajor && game.currentPlayer === 'B'){
+          game.aiAct();
+          render();
+          if(game.gameOver){ showGameOver(); return; }
+          setTimeout(() => continueFlow(), 400);
+          return;
+        }
+        if(game.currentPlayer === 'B'){
+          // B 回合仍活跃
+          if(game.phase === 'play_minor' && !game.drawnMinor){
+            game.startTurn();
+            render();
+            setTimeout(() => {
+              game.aiAct();
+              render();
+              setTimeout(() => continueFlow(), 400);
+            }, 500);
+          } else {
+            setTimeout(() => continueFlow(), 400);
+          }
+        } else {
+          setTimeout(() => continueFlow(), 400);
+        }
+      }, 500);
+    }, 500);
+    return;
+  }
+
+  // 检查是否在 B 回合并已抽牌
+  if(game.drawnMinor && game.currentPlayer === 'B'){
+    // 已有一张牌，直接 AI 操作
+    render();
+    setTimeout(() => {
+      game.aiAct();
+      render();
+      if(game.gameOver){ showGameOver(); return; }
+      setTimeout(() => continueFlow(), 400);
+    }, 500);
+    return;
+  }
+
+  game.startTurn();
+  render();
+
+  if(game.gameOver){ showGameOver(); return; }
+
+  setTimeout(() => {
+    // AI出小牌
+    game.aiAct();
+    render();
+
+    if(game.gameOver){ showGameOver(); return; }
+
+    // AI可能需要出大牌
+    if(game.phase === 'play_major' && game.currentPlayer === 'B'){
+      setTimeout(() => {
+        game.aiAct();
+        render();
+
+        if(game.gameOver){ showGameOver(); return; }
+
+        // B回合完成，A开始
+        setTimeout(() => {
+          if(game.gameOver){ showGameOver(); return; }
+          game.startTurn();
+          render();
+
+          if(game.gameOver){ showGameOver(); return; }
+
+          // A等用户操作
+          if(game.currentPlayer === 'A' && game.phase === 'play_minor'){
+            return;
+          }
+          if(game.currentPlayer === 'B'){
+            setTimeout(() => continueFlow(), 400);
+          }
+        }, 500);
+      }, 500);
+      return;
+    }
+
+    // 无大牌（空堆或数字牌），直接到A
+    setTimeout(() => {
+      if(game.gameOver){ showGameOver(); return; }
+      game.startTurn();
+      render();
+
+      if(game.gameOver){ showGameOver(); return; }
+
+      if(game.currentPlayer === 'A' && game.phase === 'play_minor'){
+        return;
+      }
+      if(game.currentPlayer === 'B'){
+        setTimeout(() => continueFlow(), 400);
+      }
+    }, 500);
+  }, 500);
+}
+
+function showGameOver(){
+  const result = game.finalScore();
+  const winner = game.determineWinner(result);
+
+  let detailHTML = '';
+  for(const d of result.details){
+    detailHTML += `<tr>
+      <td>${SUIT_ICONS[d.element]} ${SUIT_NAMES[d.element]}</td>
+      <td>${d.scoreA}</td><td>${d.scoreB}</td>
+      <td>${d.winner==='A'?'🔵A':d.winner==='B'?'🔴B':'平局'}</td>
+      <td>${d.points}分</td>
+    </tr>`;
+  }
+
+  const existOverlay = document.querySelector('.game-over-overlay');
+  if(existOverlay) existOverlay.remove();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'game-over-overlay';
+  overlay.innerHTML = `
+    <div class="game-over-panel">
+      <h2>🏆 游戏结束</h2>
+      <div style="color:#aaa;font-size:13px;">小牌堆已空 · 共${game.totalActions}次行动</div>
+      <div class="winner">${winner==='A'?'🔵 玩家A 获胜！':'🔴 玩家B 获胜！'}</div>
+      <table class="score-table">
+        <tr><th>元素</th><th>A分数</th><th>B分数</th><th>胜者</th><th>得分</th></tr>
+        ${detailHTML}
+        <tr style="font-weight:bold;color:#ffd700;">
+          <td>总计</td><td>${result.totalA}</td><td>${result.totalB}</td>
+          <td colspan="2">A:${result.A}分 | B:${result.B}分</td>
+        </tr>
+      </table>
+      ${result.A===result.B?`<div class="detail">⚖️ 得分平局！${result.totalA>result.totalB?'A总点数领先':result.totalB>result.totalA?'B总点数领先':'先手方A获胜'}</div>`:''}
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="init();this.closest('.game-over-overlay').remove();">🔄 再来一局</button>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ==================== 启动 ====================
+console.log('🃏 塔罗对决 v4 - 引擎已就绪 (全部一次性效果)');
+console.log('规则：大小牌独立牌堆 | 手动选阵出牌 | 宫廷牌触发大牌 | 小牌堆空=终局');
+init();
+</script>
+</body>
+</html>

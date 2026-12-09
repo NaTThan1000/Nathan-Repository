@@ -39,6 +39,15 @@ async function verify(){
     run('tests/realtime-spawn.browser.cjs');
     run('tests/realtime-timing.browser.cjs');
     run('tests/realtime-status.browser.cjs');
+    run('tests/realtime-pistol.browser.cjs');
+    run('tests/realtime-break-gauge.browser.cjs');
+    run('tests/realtime-enemy-actions.browser.cjs');
+    run('tests/realtime-feedback-fixes.browser.cjs');
+    run('tests/timed-onslaught.browser.cjs');
+    run('tests/timed-feedback.browser.cjs');
+    run('tests/timed-balance.browser.cjs');
+    run('tests/timed-jumper.browser.cjs');
+    run('tests/timed-ammo.browser.cjs');
     console.log('PASS: 正式版、自定义场、机制原型与旧规则回归检查通过');
   }finally{
     for(const name of ['combat-playtest.html','bullet-time-playtest.html']){

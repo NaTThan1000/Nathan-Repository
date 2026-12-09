@@ -580,7 +580,7 @@ for(const [id,label,icon] of [['fire-rate','射速','ap'],['agility','敏捷','m
 function stepMoveSidebarControls(sidebar){
  const resources=document.getElementById('scrap-res'),hud=document.getElementById('scrap-hud');
  const placeResources=width=>{
-  const fits=width>=850;
+  const fits=width>=850||document.body.classList.contains('timed-onslaught');
   hud.classList.toggle('step-hud-resources',fits);
   const destination=fits?hud:sidebar;
   if(resources.parentElement!==destination)destination.prepend(resources);

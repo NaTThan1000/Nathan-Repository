@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const errors=[],main=await browser.newPage({viewport:{width:1280,height:1100}});
- main.on('pageerror',e=>errors.push(e.message));await main.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);
+ main.on('pageerror',e=>errors.push(e.message));await main.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=realtime');
  await main.waitForFunction(()=>rtRunState()&&RESOURCE_DB.rt_coin_13);await main.clock.install({time:new Date(0)});await main.clock.pauseAt(new Date(60000));await main.click('#btn-start-game');
  await main.evaluate(()=>{
   const check=(v,m)=>{if(!v)throw Error(m);};

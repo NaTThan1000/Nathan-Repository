@@ -1,0 +1,39 @@
+{
+  "id": "onslaught",
+  "name": "限时激战版",
+  "initialSeconds": 20,
+  "pressureStartsAt": 20,
+  "returnFadeSeconds": 60,
+  "enemyHp": {"fixed": 6, "fighter": 10, "mobile": 8, "big": 12, "small": 4},
+  "bossHp": {"boss_jumper_i": 180, "boss_jumper_ii": 260, "boss_jumper_iii": 500, "duke_fly": 320},
+  "jumperSlam": {"shakeSeconds": 0.5, "vanishSeconds": 0.5, "recoverSeconds": 0.5},
+  "ammoCapacity": 6,
+  "ammoRecoveryPerSecond": 2,
+  "recoveryItem": {"id":"onslaught_fire_rate","name":"回弹速度+","stackable":true,"icon":"➤","desc":"弹药恢复速度 +0.5发/秒，可重复获得并叠加。","quality":"common","effects":{"fireRate":0.5},"specials":[],"price":40},
+  "killSeconds": {"normal": 0.4, "heavy": 0.6, "small": 0.15, "boss": 3},
+  "breakSeconds": 4,
+  "killCoins": {"normal": 1, "heavy": 2, "small": 1, "boss": 15},
+  "coinGroundSeconds": 1,
+  "coinFlightSeconds": 0.35,
+  "combo": {"threshold": 20, "windowSeconds": 1, "damageMultiplier": 2},
+  "stream": {
+    "totals": [48, 64, 80],
+    "initialCount": 1,
+    "fastIntervalSeconds": 0.75,
+    "crowdThreshold": 3,
+    "crowdIntervalScale": 2,
+    "aliveLimit": 12,
+    "lateAliveLimit": 16,
+    "warningSeconds": 0.6
+  },
+  "clearBonusCoins": 12,
+  "eventShopPrices": [40, 75, 120],
+  "eventShopQualityMultipliers": {"common": 1, "rare": 1.5, "legendary": 2.2},
+  "events": ["treasure", "shop", "recovery", "curse"],
+  "guaranteedStats": ["single_step_attack", "single_step_health", "single_step_attack", "single_step_range"],
+  "templates": [
+    {"id":"onslaught_open","name":"激战场地","tiles":["XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX"]},
+    {"id":"onslaught_cover","name":"激战掩体","tiles":["XX.........XX","XX.........XX","XX..#...#..XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX"]},
+    {"id":"onslaught_corner","name":"激战缺角","tiles":["XXX.......XXX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XX.........XX","XXX.......XXX"]}
+  ]
+}

@@ -1,9 +1,22 @@
 {
   "beatSeconds": 1,
+  "redWindupSeconds": 0.6,
+  "yellowWindupMinSeconds": 1,
+  "yellowWindupMaxSeconds": 1.8,
+  "yellowWindupPerCellSeconds": 0.15,
+  "attackAlertSeconds": 0.6,
+  "breakGauge": {
+    "targets": {},
+    "windupSeconds": 2.5,
+    "stunSeconds": 2,
+    "damageMultiplier": 1.5
+  },
   "moveCooldown": 0.05,
   "moveDuration": 0.05,
   "enemyMoveDuration": 0.1,
   "magazine": 6,
+  "pistolIntervalSeconds": 0.5,
+  "pistolBulletTimeIntervalScale": 0.5,
   "reloadSeconds": 2,
   "rechargePerSecond": 1,
   "chargeSeconds": 0.75,
@@ -14,5 +27,56 @@
   "projectileVisualSeconds": 0.06,
   "projectileTrailSeconds": 0.16,
   "hitFlashSeconds": 0.08,
-  "activeReloadWindowSeconds": 0.2
+  "activeReloadWindowSeconds": 0.2,
+  "enemyBehaviors": {
+    "attackModes": {
+      "normalYellow": {
+        "id": "normal-yellow",
+        "color": "yellow"
+      },
+      "red": {
+        "id": "red",
+        "color": "red"
+      },
+      "breakYellow": {
+        "id": "break-yellow",
+        "color": "yellow"
+      }
+    },
+    "fixed": {
+      "range": 5,
+      "diagonal": true
+    },
+    "mobile": {
+      "meleeRange": 3
+    },
+    "slime": {
+      "cloneChance": 0.25,
+      "cloneWindup": 2,
+      "cloneCapacity": 6,
+      "aliveLimit": 4
+    },
+    "jumper": {
+      "weights": {
+        "move": 300,
+        "slam": 200,
+        "shot": 100
+      },
+      "lobCount": 4,
+      "lobWindup": 3,
+      "lobInterval": 1,
+      "lockSeconds": 0.5,
+      "lobCapacity": 10,
+      "repeatCapacity": 4
+    },
+    "fly": {
+      "stepSeconds": 1,
+      "summonWindup": 3,
+      "summonCount": 3,
+      "summonLimit": 6,
+      "summonCapacity": 12,
+      "retryWarning": 0.6
+    },
+    "diagonalRangeScale": 0.7
+  }
 }

@@ -17,7 +17,7 @@ arenaPanel.innerHTML = `
       <option value="interrupt" selected>黄格打断红格闪避版</option>
       <option value="realtime">即时走格版</option>
     </select></label>
-    <label>新版枪械<select id="arena-gun"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option></select></label>
+    <label>新版枪械<select id="arena-gun"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>
     <label>类别<select id="arena-kind" disabled>
       <option value="dummy">无限生命木桩</option><option value="item">道具</option><option value="terrain">地形／障碍</option>
       <option value="monster">怪物</option><option value="resource">补给</option><option value="start">玩家起点</option>
@@ -224,7 +224,7 @@ function arenaLoad(editing, advance) {
   inCombat = monsters.some(m => !m.arenaDummy);
   resetItemRoomEffects();
   singleStepReset();
-  if(RT.enabled){RT.clock=0;RT.moveReady=RT.reload=RT.recharge=RT.charge=0;RT.ammo=RT_CONFIG.magazine;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
+  if(RT.enabled){RT.clock=0;RT.moveReady=RT.reload=RT.recharge=RT.charge=0;RT.pistolCharge=1;RT.ammo=RT_CONFIG.magazine;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
   updateUI();
   updateActionBar();
   arenaResetDamage();
