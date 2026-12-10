@@ -1,6 +1,7 @@
 {
   "beatSeconds": 1,
-  "redWindupSeconds": 0.6,
+  "redWindupSeconds": 1,
+  "redDodgeWindowSeconds": 0.3,
   "yellowWindupMinSeconds": 1,
   "yellowWindupMaxSeconds": 1.8,
   "yellowWindupPerCellSeconds": 0.15,

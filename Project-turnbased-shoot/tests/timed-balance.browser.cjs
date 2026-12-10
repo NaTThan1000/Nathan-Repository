@@ -9,11 +9,11 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   const shoot=dir=>{RT.ammo=Math.max(1,RT.ammo);return rtShoot(dir);};
   function scene(id){arenaBossEncounter=null;document.querySelector('#onslaught-stream').checked=false;arena.start={col:2,row:3};arena.placements=new Map([['6,3',{kind:'monster',id,col:6,row:3}]]);arenaLoad(false);playerInventory=[];recalcAllStats();playerStats.hp=playerStats.maxHp=100;return monsters[0];}
   const result=[];
-  for(const [id,hp,hits,reward]of [['step_fixed',6,3,.4],['step_mobile',8,4,.4],['step_fighter',10,5,.6],['step_big',12,6,.6],['step_small',4,2,.15]]){
+  for(const [id,hp,hits,reward]of [['step_fixed',20,10,.4],['step_mobile',24,12,.4],['step_fighter',30,15,.6],['step_big',40,20,.6],['step_small',2,1,.15],['step_small_mobile',2,1,.4]]){
    const m=scene(id);check(playerStats.attack===2&&m.hp===hp&&m.maxHp===hp,id+'出生生命及开局攻击');const before=TO.room.remaining;let count=0;
    while(m.hp>0&&count<20){check(shoot('right'),'实际射击有效');count++;}
    check(count===hits&&m.hp===0,id+'实际发数 '+count);check(near(TO.room.remaining,before+reward),id+'射击不扣时，击杀返时只结算一次');result.push([id,count]);
-   if(id==='step_big')check(monsters.filter(c=>c.cfgId==='step_small').length===2&&monsters.filter(c=>c.cfgId==='step_small').every(c=>c.hp===4),'分裂小史莱姆也使用新生命值');
+   if(id==='step_big')check(monsters.filter(c=>c.cfgId==='step_small').length===2&&monsters.filter(c=>c.cfgId==='step_small').every(c=>c.hp===2),'分裂小史莱姆也使用新生命值');
   }
   const trial=scene('step_fixed');TO.room.remaining=.01;rtPlayerTick(.02);const ended=TO.room,shotsBefore=totalShots,kills=ended.kills;check(ended.ended&&toHUD.hidden,'时间到即隐藏倒计时区域');
   currentRoomGrid[4][3]=TILE.POOP;initTileData();check(shoot('right')&&shoot('up')&&shoot('left'),'倒计时归零后仍可试射');check(totalShots===shotsBefore+3&&ended.remaining===0&&ended.kills===kills&&ended.combo===0&&currentRoomGrid[4][3]===TILE.FLOOR,'免费试射真实命中木箱，不消费时间或重开战斗');
@@ -22,7 +22,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   toSetMode('realtime');check(MONSTER_DB.step_fixed.hp===18&&MONSTER_DB.step_mobile.hp===18&&MONSTER_DB.step_fighter.hp===24&&MONSTER_DB.step_big.hp===20&&MONSTER_DB.step_small.hp===6,'原即时版恢复原生命值');
   check(MONSTER_DB.boss_jumper_i.hp===60&&MONSTER_DB.boss_jumper_ii.hp===80&&MONSTER_DB.boss_jumper_iii.hp===105&&MONSTER_DB.duke_fly.hp===100,'原即时版恢复原Boss生命');
   toSetMode('interrupt');check(MONSTER_DB.step_fixed.hp===7,'旧单步生命值恢复');
-  toSetMode('onslaught');check(MONSTER_DB.step_fixed.hp===6&&MONSTER_DB.boss_jumper_i.hp===bossHp,'切回限时版重新应用普通怪和Boss生命');
+  toSetMode('onslaught');check(MONSTER_DB.step_fixed.hp===20&&MONSTER_DB.boss_jumper_i.hp===bossHp,'切回限时版重新应用普通怪和Boss生命');
   const m=scene('step_fixed');m.hp=100;TO.room.elapsed=50;const before=TO.room.remaining;shoot('right');damageMonster(m,100);check(near(TO.room.remaining,before+.2),'压力中点返时减半，射击不扣时');
   check(TO_CONFIG.killSeconds.boss===3&&TO_CONFIG.breakSeconds===4,'Boss击杀返时减少，打断返时不变');
   return result;

@@ -4,7 +4,7 @@
   "initialSeconds": 20,
   "pressureStartsAt": 20,
   "returnFadeSeconds": 60,
-  "enemyHp": {"fixed": 6, "fighter": 10, "mobile": 8, "big": 12, "small": 4},
+  "enemyHp": {"fixed": 20, "fighter": 30, "mobile": 24, "big": 40, "small": 2, "small_mobile": 2},
   "bossHp": {"boss_jumper_i": 180, "boss_jumper_ii": 260, "boss_jumper_iii": 500, "duke_fly": 320},
   "jumperSlam": {"shakeSeconds": 0.5, "vanishSeconds": 0.5, "recoverSeconds": 0.5},
   "ammoCapacity": 6,
@@ -18,6 +18,9 @@
   "combo": {"threshold": 20, "windowSeconds": 1, "damageMultiplier": 2},
   "stream": {
     "totals": [48, 64, 80],
+    "fodder": ["step_small_mobile", "step_small"],
+    "fodderPerOrdinary": 4,
+    "bossFodderTotals": [16, 20, 24],
     "initialCount": 1,
     "fastIntervalSeconds": 0.75,
     "crowdThreshold": 3,

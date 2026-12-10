@@ -47,7 +47,7 @@ function rtSetMode(enabled){RT.enabled=enabled;rtCatalog();if(ITEMS_DB.single_st
 function rtRecoveryStat(){document.getElementById('step-fire-rate').textContent=Math.round(rtRecoverySpeed()*100)+'%';}
 updateUI=function(){const result=rtLegacy.ui();if(RT.enabled)rtRecoveryStat();return result;};
 function rtClearHeld(){RT.held.clear();RT.padHeld.clear();}
-function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;rtSyncPlans();}
+function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;stepTimeFx.precise=null;rtSyncPlans();}
 singleStepReset=function(){
  const charge=RT.charge;rtLegacy.reset();if(!RT.enabled)return;
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
@@ -208,7 +208,7 @@ function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
  if(RT.freeze>0)return;
  const avoided=[],shots=SINGLE_STEP.shots.length;
  for(const m of [...monsters]){const s=RT.plans.get(m.id),p=s?.plan;
-  if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p))continue;
+  if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p)||!rtRedDodgeWindow(s))continue;
   if(p.cells.some(c=>stepVariantCellMatches(c,old))&&!p.cells.some(c=>stepVariantCellMatches(c,player))){s.early=true;rtApply(m,p);avoided.push(m);}
  }
  if(!avoided.length)return;
@@ -219,6 +219,7 @@ function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
  RT.freeze=RT_CONFIG.bulletTimeSeconds+playerInventory.reduce((n,id)=>n+(ITEMS_DB[id]?.agilityBonus||0)*RT_CONFIG.agilitySeconds,0);
  RT.freezeLead=Math.max(RT_CONFIG.projectileVisualSeconds,...triggerShots.map(s=>s.travel/1000));
  stepSetTimeEffect(false);
+ stepBeginPreciseDodge(old,{col:player.col,row:player.row});
  RT.freezeMax=RT.freeze;rtAlignFrozenWorld();
  recordRunStat('bulletTime');stepTestHooks.onDodge?.(old,avoided);
  // 反杀时间会在回调中同步击杀最后一个敌人，禁止在清房后重新打开冻结效果。
@@ -386,7 +387,7 @@ function rtPollGamepad(){
  const before=RT.padHeld;
  for(const key of next)if(!before.has(key)){
   if(key==='KeyM'){toggleWorldMap();rtClearHeld();}
-  else if(key==='Escape'){if(worldMapOpen)toggleWorldMap(false);else if(stepSettings.open)stepSettings.close();else stepSettings.showModal();rtClearHeld();}
+  else if(key==='Escape'){if(worldMapOpen)toggleWorldMap(false);else if(stepSettings.open)stepSettings.close();else stepOpenSettings();rtClearHeld();}
   else if(!rtPaused())rtKey(key,true);
  }
  for(const key of before)if(!next.has(key))rtKey(key,false);
@@ -422,7 +423,7 @@ updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)r
  const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
  document.getElementById('start-menu-subtitle').textContent='即时走格 · 可选弹匣枪／回充枪／蓄力枪／无限弹药手枪';
  document.getElementById('start-menu-controls').textContent=text;
- document.getElementById('help-details').textContent=text+'。手枪长按方向连续射击；其他枪械保持原输入。长按不连续移动。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
+ document.getElementById('help-details').textContent=text+'。手枪长按方向连续射击；其他枪械保持原输入。长按不连续移动。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。Esc打开设置并暂停，再按Esc或选择返回游戏继续。红招充能1秒，最后0.3秒红格扩散闪烁；仅在闪烁期间离开红格，才令对应攻击提前执行并触发子弹时间。';
 };
 const rtActionBar=updateActionBar;
 updateActionBar=function(){if(!RT.enabled)return rtActionBar();document.getElementById('action-bar').textContent='WASD移动 · 方向键射击／按住蓄力 · R换弹 · E炸弹 · M地图';};
@@ -473,6 +474,9 @@ function rtDrawReloadTrack(p=project(player.px,player.py)){
 const rtDrawPlayer=drawPlayer;
 drawPlayer=function(){rtDrawPlayer();rtDrawAmmo();};
 function rtPlanProgress(s){return Math.min(1,Math.max(0,(RT.world-s.start)/(s.due-s.start||RT_CONFIG.beatSeconds)));}
+function rtRedDodgeWindow(s){return RT.world+1e-8>=s.due-RT_CONFIG.redDodgeWindowSeconds&&RT.world<s.due;}
+function rtRedChargeColor(progress){return 'rgb('+[255,190,190].map((v,i)=>Math.round(v+([205,28,42][i]-v)*progress)).join(',')+')';}
+function rtYellowChargeColor(progress){return 'rgb('+[255,229,143].map((v,i)=>Math.round(v+([255,180,24][i]-v)*progress*progress)).join(',')+')';}
 function rtActionFill(p,cells,progress){
  const left=Math.min(...cells.map(c=>c.col)),top=Math.min(...cells.map(c=>c.row));
  const width=Math.max(...cells.map(c=>c.col+1))-left,height=Math.max(...cells.map(c=>c.row+1))-top;
@@ -487,16 +491,27 @@ drawDangerOverlay=function(){
  if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen)return;ctx.save();
  for(const m of monsters){const s=RT.plans.get(m.id);if(!s||m.hp<=0||s.early||s.until)continue;const p=singleStepResolvePlan(m,s.plan,{preview:true,turn:arenaEffects.turn});
   let cells=singleStepIsAttackPlan(p)?p.cells:[];let color=p.attackColor==='yellow'?'#ffcd48':'#ff7474';
-  if(!cells.length&&p.path?.length&&RT.freeze<=0){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#ffcd48';}
+  const movementWarning=!cells.length&&p.path?.length&&RT.freeze<=0;
+  if(movementWarning){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#ffcd48';}
   if(!cells.length)continue;
   const progress=rtVisualProgress(m,p,s),fill=rtActionFill(p,cells,progress);
+  const yellowWarning=movementWarning||p.attackColor==='yellow'&&singleStepIsAttackPlan(p);
+  const yellowUrgency=yellowWarning?Math.pow(Math.min(1,Math.max(0,1-(s.due-RT.world)/.3)),.6):0;
+  if(p.attackColor==='red')color=rtRedChargeColor(progress);
+  else if(yellowWarning)color=rtYellowChargeColor(progress);
   ctx.save();ctx.beginPath();for(const c of cells){const q=cellRect(c.col,c.row);ctx.rect(q.xL+1,q.yT+1,q.w-2,q.h-2);}ctx.clip();
-  ctx.globalAlpha=.48;ctx.fillStyle=color;ctx.beginPath();
+  ctx.globalAlpha=yellowWarning ? .22+.18*progress+.3*yellowUrgency : .48;ctx.fillStyle=color;ctx.beginPath();
   const polygon=typeof rtEnemyFillPolygon==='function'?rtEnemyFillPolygon(p,cells,progress):null;
   for(const [i,[x,y]]of (polygon||[[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]]).entries()){
    const q=project(FLOOR_L+x*CELL,FLOOR_T+y*CELL);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);
   }ctx.closePath();ctx.fill();ctx.restore();
-  for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+  for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5+1.5*yellowUrgency;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+  if(p.attackColor==='red'&&rtRedDodgeWindow(s)){
+   const phase=Math.max(0,RT.world-(s.due-RT_CONFIG.redDodgeWindowSeconds))/.15%1;
+   ctx.save();ctx.strokeStyle='#ff303f';ctx.fillStyle='#ff303f';ctx.lineWidth=2;
+   for(const c of cells){const q=cellRect(c.col,c.row),spread=phase*CELL*.24;ctx.globalAlpha=.65*(1-phase);ctx.strokeRect(q.xL+1-spread,q.yT+1-spread,q.w-2+spread*2,q.h-2+spread*2);ctx.globalAlpha=.22*(1-phase);ctx.fillRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+   ctx.restore();
+  }
  }
  ctx.restore();
 };

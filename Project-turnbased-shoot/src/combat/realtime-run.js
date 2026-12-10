@@ -354,6 +354,7 @@ render=function(){rtRunRender();if(!RT.enabled)return;
  for(const coin of RT_RUN.flights){const t=Math.min(1,(now-coin.start)/coin.duration),from=project(coin.px,coin.py),to=project(player.px,player.py),ease=1-(1-t)**3;rtRunDrawCoin(coin,{x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease},1-t*.6);}
  }
  rtTopTimeField();
+ stepDrawPreciseDodge();
 };
 const rtCombatTop=document.createElement('div');rtCombatTop.id='rt-combat-top';document.querySelector('.scrap-state').before(rtCombatTop);
 const rtBulletTime=document.createElement('div');rtBulletTime.id='rt-bullet-time';rtBulletTime.setAttribute('role','progressbar');rtBulletTime.setAttribute('aria-label','子弹时间剩余');rtBulletTime.setAttribute('aria-valuemin','0');rtBulletTime.innerHTML='<i></i><span>子弹时间</span>';document.getElementById('scrap-footer').append(rtBulletTime);

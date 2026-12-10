@@ -1197,6 +1197,10 @@ const SFX = (() => {
 
   // ===== 音效预设 =====
   const P = {
+    dodge:      () => {
+      tone('dodgeChime', 1568, { to: 2350, dur: 0.065, type: 'triangle', vol: 0.20, throttle: 100 });
+      tone('dodgeImpact', 125, { to: 55, dur: 0.14, type: 'sine', vol: 0.24, throttle: 100 });
+    },
     shoot:      () => tone('shoot', 880, { to: 440, dur: 0.06, vol: 0.08, throttle: 30 }),
     hit:        () => tone('hit', 300, { to: 140, dur: 0.07, type: 'triangle', vol: 0.10, throttle: 30 }),
     kill:       () => tone('kill', 180, { to: 55, dur: 0.20, type: 'sawtooth', vol: 0.14 }),
@@ -8599,7 +8603,7 @@ console.log(`  资源库: ${Object.keys(RESOURCE_DB).length} 种资源 (金币/�
 console.log(`  AP=${playerStats.fireRate}  MP=${playerStats.moveSpeed}  HP=${playerStats.hp}/${playerStats.maxHp}`);
 
 // SINGLE_STEP_FORMAL_START
-const RUN_BUILD_UPDATED_AT="2026-12-08T15:22:41.884Z";
+const RUN_BUILD_UPDATED_AT="2026-12-10T08:43:53.633Z";
 const STEP_DIFFICULTY_TEST=false;
 const STEP_FULL_RECOVERY_ENABLED=true;
 const STEP_ATTACK_REWARDS_ENABLED=!STEP_DIFFICULTY_TEST;
@@ -9329,7 +9333,8 @@ const stepOldEnterFloor=enterFloor;
 enterFloor=function(n){stepOldEnterFloor(n);singleStepReset();};
 document.removeEventListener('keydown',processHistoryKey);
 document.addEventListener('keydown',e=>{
- if(stepSettings.open||stepHistoryDialog.open)return;
+ if(stepSettings.open){if(e.code==='Escape'){e.preventDefault();if(!e.repeat)stepSettings.close();}return;}
+ if(stepHistoryDialog.open)return;
  if(e.code==='Space'&&e.target.id==='step-settings-button')return;
  const help=document.getElementById('help-modal');
  if(help.classList.contains('open')){
@@ -9340,6 +9345,7 @@ document.addEventListener('keydown',e=>{
  if(!gameStarted||gameOver||document.getElementById('start-menu-modal').classList.contains('show')){handlePlayerKey(e);return;}
  if(e.code==='KeyM'){e.preventDefault();if(!e.repeat)toggleWorldMap();return;}
  if(worldMapOpen){if(e.code==='Escape')toggleWorldMap(false);return;}
+ if(e.code==='Escape'){e.preventDefault();if(!e.repeat)stepOpenSettings();return;}
  const dirs={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
  if(dirs[e.code]||['Space','Escape','KeyE','KeyR'].includes(e.code))e.preventDefault();if(e.repeat)return;
  if(dirs[e.code])singleStepInputAction(e.code.startsWith('Arrow')?'shoot':'move',dirs[e.code]);
@@ -9518,7 +9524,7 @@ const stepStats=document.querySelector('.scrap-stats');
 document.querySelector('.scrap-state').innerHTML='<div>回合 <span id="scrap-phase" class="scrap-phase"></span></div><span id="scrap-turn"></span>';
 const stepHUDControls=document.createElement('div');
 stepHUDControls.className='step-hud-controls';
-stepHUDControls.innerHTML='<button type="button" id="step-settings-button" aria-haspopup="dialog" aria-controls="step-settings">设置</button>';
+stepHUDControls.innerHTML='<button type="button" id="step-settings-button" aria-haspopup="dialog" aria-controls="step-settings" aria-keyshortcuts="Escape" title="设置（Esc）">设置</button>';
 const stepSettings=document.createElement('dialog');
 stepSettings.id='step-settings';
 stepSettings.setAttribute('aria-labelledby','step-settings-title');
@@ -9541,7 +9547,8 @@ restart.onclick=()=>{
 };
 stepSettings.querySelector('.step-settings-options').append(sound,helpButton,restart);
 document.body.append(stepSettings);
-stepHUDControls.firstElementChild.onclick=()=>{refreshSoundLabel();stepSettings.showModal();};
+function stepOpenSettings(){refreshSoundLabel();if(!stepSettings.open)stepSettings.showModal();if(typeof rtClearHeld==='function')rtClearHeld();}
+stepHUDControls.firstElementChild.onclick=stepOpenSettings;
 document.getElementById('scrap-hud').append(stepHUDControls);
 document.getElementById('scrap-tools').remove();
 for(const [id,label] of [['scrap-atk','攻击力'],['scrap-range','射程']]){
@@ -9630,6 +9637,7 @@ loadMonsterDB=async function(){
  const response=await (async () => { const d = "{\n  \"_description\": \"正式版普通怪物与小队；普通怪使用整数 HP。Boss使用原配置。\",\n  \"monsters\": {\n    \"fixed\": {\n      \"id\": \"step_fixed\",\n      \"name\": \"固定射手\",\n      \"hp\": 7,\n      \"damage\": 1,\n      \"chase\": 0,\n      \"range\": 3,\n      \"mode\": \"shot\",\n      \"recover\": true,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"nearest\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"mobile\": {\n      \"id\": \"step_mobile\",\n      \"movementTags\": [\n        \"飞行\"\n      ],\n      \"name\": \"移动射手\",\n      \"hp\": 7,\n      \"damage\": 1,\n      \"chase\": 5,\n      \"range\": 3,\n      \"mode\": \"shot\",\n      \"recover\": true,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"nearest\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"big\": {\n      \"id\": \"step_big\",\n      \"name\": \"大史莱姆\",\n      \"hp\": 11,\n      \"damage\": 1,\n      \"chase\": 3,\n      \"range\": 1,\n      \"mode\": \"charge\",\n      \"recover\": false,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"farthest\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"small\": {\n      \"id\": \"step_small\",\n      \"name\": \"小史莱姆\",\n      \"hp\": 4,\n      \"damage\": 1,\n      \"chase\": 3,\n      \"range\": 1,\n      \"mode\": \"charge\",\n      \"recover\": false,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"none\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"fighter\": {\n      \"id\": \"step_fighter\",\n      \"name\": \"近战者\",\n      \"hp\": 11,\n      \"damage\": 1,\n      \"chase\": 4,\n      \"range\": 2,\n      \"mode\": \"strike\",\n      \"recover\": true,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"farthest\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"bomber\": {\n      \"id\": \"step_bomber\",\n      \"name\": \"自爆者\",\n      \"hp\": 8,\n      \"damage\": 1,\n      \"chase\": 3,\n      \"range\": 1,\n      \"mode\": \"blast\",\n      \"recover\": false,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"none\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"charger\": {\n      \"id\": \"step_charger\",\n      \"name\": \"冲锋者\",\n      \"hp\": 11,\n      \"damage\": 1,\n      \"chase\": 5,\n      \"range\": 4,\n      \"mode\": \"charge\",\n      \"recover\": true,\n      \"jump\": false,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"target\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"x\": {\n      \"id\": \"step_x\",\n      \"name\": \"X射手\",\n      \"hp\": 7,\n      \"damage\": 1,\n      \"chase\": 5,\n      \"range\": 5,\n      \"mode\": \"fan\",\n      \"recover\": true,\n      \"jump\": true,\n      \"diagonal\": true,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"none\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    },\n    \"cross\": {\n      \"id\": \"step_cross\",\n      \"name\": \"十字射手\",\n      \"hp\": 7,\n      \"damage\": 1,\n      \"chase\": 5,\n      \"range\": 5,\n      \"mode\": \"fan\",\n      \"recover\": true,\n      \"jump\": true,\n      \"diagonal\": false,\n      \"aiType\": \"stationary\",\n      \"size\": 1,\n      \"tint\": \"#88cbd4\",\n      \"actions\": [\n        {\n          \"type\": \"stationary\"\n        }\n      ],\n      \"actionMode\": {\n        \"mode\": \"sequence\"\n      },\n      \"attacks\": {\n        \"yellow\": {\n          \"interrupt\": \"none\",\n          \"earlyWarningTurns\": 0\n        },\n        \"red\": {\n          \"earlyWarningTurns\": 0\n        }\n      }\n    }\n  },\n  \"squads\": {\n    \"step_turret_mobile\": {\n      \"monsters\": [\n        \"step_fixed\",\n        \"step_mobile\"\n      ],\n      \"budget\": 6,\n      \"minFloor\": 1,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_slime_pair\": {\n      \"monsters\": [\n        \"step_big\",\n        \"step_small\"\n      ],\n      \"budget\": 6,\n      \"minFloor\": 1,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_fighter_pair\": {\n      \"monsters\": [\n        \"step_fighter\",\n        \"step_fighter\"\n      ],\n      \"budget\": 6,\n      \"minFloor\": 1,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_mobile_pair\": {\n      \"monsters\": [\n        \"step_mobile\",\n        \"step_mobile\"\n      ],\n      \"budget\": 5,\n      \"minFloor\": 1,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_bomber_escort\": {\n      \"monsters\": [\n        \"step_fighter\",\n        \"step_bomber\"\n      ],\n      \"budget\": 5,\n      \"minFloor\": 1,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_charge_escort\": {\n      \"monsters\": [\n        \"step_charger\",\n        \"step_mobile\"\n      ],\n      \"budget\": 7,\n      \"minFloor\": 2,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_jump_pair\": {\n      \"monsters\": [\n        \"step_x\",\n        \"step_cross\"\n      ],\n      \"budget\": 7,\n      \"minFloor\": 2,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_split_escort\": {\n      \"monsters\": [\n        \"step_big\",\n        \"step_fighter\"\n      ],\n      \"budget\": 7,\n      \"minFloor\": 2,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_charge_blast\": {\n      \"monsters\": [\n        \"step_charger\",\n        \"step_bomber\",\n        \"step_bomber\"\n      ],\n      \"budget\": 8,\n      \"minFloor\": 3,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_cross_escort\": {\n      \"monsters\": [\n        \"step_cross\",\n        \"step_fighter\",\n        \"step_mobile\"\n      ],\n      \"budget\": 9,\n      \"minFloor\": 3,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    },\n    \"step_x_escort\": {\n      \"monsters\": [\n        \"step_x\",\n        \"step_big\",\n        \"step_mobile\"\n      ],\n      \"budget\": 9,\n      \"minFloor\": 3,\n      \"roomTypes\": [\n        \"normal\"\n      ],\n      \"movementTags\": [\n        \"地面\"\n      ],\n      \"role\": \"mixed\"\n    }\n  },\n  \"bosses\": {\n    \"jumper\": {\n      \"actions\": [\n        {\n          \"id\": \"move\",\n          \"weight\": 300,\n          \"condition\": \"default\"\n        },\n        {\n          \"id\": \"shot\",\n          \"weight\": 200,\n          \"condition\": \"in_range\"\n        },\n        {\n          \"id\": \"slam\",\n          \"weight\": 100,\n          \"condition\": \"default\"\n        }\n      ]\n    },\n    \"fly\": {\n      \"actions\": [\n        {\n          \"id\": \"move\",\n          \"weight\": 100,\n          \"condition\": \"default\"\n        },\n        {\n          \"id\": \"summon\",\n          \"weight\": 200,\n          \"condition\": \"default\"\n        },\n        {\n          \"id\": \"shot\",\n          \"weight\": 200,\n          \"condition\": \"in_range\"\n        }\n      ],\n      \"summonLimit\": 6\n    }\n  }\n}\n"; return { ok: true, json: async () => JSON.parse(d), text: async () => d }; })();
  if(!response.ok)throw Error('新怪物配置加载失败');
  const config=await response.json();STEP_BOSSES=config.bosses;STEP_ENEMIES=config.monsters;window.stepSquads=config.squads;
+ STEP_ENEMIES.small_mobile={...cloneHistoryValue(STEP_ENEMIES.mobile),id:'step_small_mobile',name:'小移动射手',hp:2,sprite:'ranged',visualScale:.7};
  for(const d of Object.values(STEP_ENEMIES))MONSTER_DB[d.id]={...d,loot:cloneHistoryValue(MONSTER_DB[d.mode==='shot'||d.mode==='fan'?'flying_eye_i':'crack_maw_i'].loot)};
  MONSTER_POOL_NORMAL=Object.values(STEP_ENEMIES).map(d=>d.id);
  MONSTER_POOL_ALL=[...MONSTER_POOL_NORMAL,...Object.keys(MONSTER_DB).filter(k=>MONSTER_DB[k]?.aiType?.startsWith('boss_'))];
@@ -9799,7 +9807,7 @@ damageMonster=function(m,amount,...args){
 };
 
 // 正式版单步表现：规则立即生效，输入只等实际动作到位，余效独立消散。
-const stepVisualEvents=[],stepTimeFx={active:false,enter:null,release:null};
+const stepVisualEvents=[],stepTimeFx={active:false,enter:null,release:null,precise:null};
 const stepHealthTimings = new WeakMap();
 const STEP_HEALTH_FX_DURATION = 1000;
 const STEP_HEALTH_FLASH_DURATION = 200;
@@ -9921,10 +9929,14 @@ drawBombs = function() {
 let stepInputUntil=0;
 function stepSetTimeEffect(active,now=performance.now()){
  if(active===stepTimeFx.active)return;stepTimeFx.active=active;
- if(active){stepTimeFx.enter={at:now};stepTimeFx.release=null;}else{stepTimeFx.enter=null;stepTimeFx.release={at:now};}
+ if(active){const precise=stepTimeFx.precise;stepTimeFx.enter={at:now,...(precise&&RT.enabled&&RT.clock-precise.clockAt<=.5?{origin:{...precise.to},clockAt:RT.clock,duration:.12}:{})};stepTimeFx.release=null;}else{stepTimeFx.enter=null;stepTimeFx.release={at:now};}
+}
+function stepBeginPreciseDodge(from,to){
+ const dx=to.col-from.col,dy=to.row-from.row,dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+ stepTimeFx.precise={from:{...from},to:{...to},dir,clockAt:RT.clock};SFX.dodge();
 }
 const stepResetOriginal=singleStepReset;
-singleStepReset=function(){stepResetOriginal();stepInputUntil=0;stepVisualEvents.length=0;stepBossDefeats.clear();stepHealthDefeats.clear();stepTimeFx.active=false;stepTimeFx.enter=null;stepTimeFx.release=null;};
+singleStepReset=function(){stepResetOriginal();stepInputUntil=0;stepVisualEvents.length=0;stepBossDefeats.clear();stepHealthDefeats.clear();stepTimeFx.active=false;stepTimeFx.enter=null;stepTimeFx.release=null;stepTimeFx.precise=null;};
 function singleStepInputAction(type,dir){
  const required=stepRequiredExtraAction();
  if(required&&type!==required)return singleStepAct(type,dir);
@@ -9981,13 +9993,15 @@ animateMonsters=function(dt){
 };
 function stepDrawTimeField(now=performance.now()){
  const image=scrapImages['time-freeze-board'],fx=stepTimeFx;if(!image?.complete||!fx.active&&!fx.release)return;
- const w=FLOOR_R-FLOOR_L,h=FLOOR_B-FLOOR_T,cx=w/2,cy=h/2,surface=fx.surface||(fx.surface=document.createElement('canvas'));
+ const w=FLOOR_R-FLOOR_L,h=FLOOR_B-FLOOR_T,origin=fx.active&&fx.enter?.origin?gridToPixel(fx.enter.origin.col,fx.enter.origin.row):null;
+ const cx=origin?origin.x-FLOOR_L:w/2,cy=origin?origin.y-FLOOR_T:h/2,reach=Math.max(Math.hypot(cx,cy),Math.hypot(w-cx,cy),Math.hypot(cx,h-cy),Math.hypot(w-cx,h-cy)),surface=fx.surface||(fx.surface=document.createElement('canvas'));
  if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h;}
  const c=surface.getContext('2d');c.clearRect(0,0,w,h);c.globalCompositeOperation='source-over';c.globalAlpha=1;
  if(fx.active){
-  const t=fx.enter?Math.min(1,(now-fx.enter.at)/360):1;
-  ctx.save();ctx.globalAlpha=.25;ctx.drawImage(image,FLOOR_L,FLOOR_T,w,h);ctx.restore();c.globalAlpha=.5;c.drawImage(image,0,0,w,h);
-  if(t<1){const feather=w*150/720,outer=Math.max(.01,t*(Math.hypot(cx,cy)+feather)),inner=Math.max(0,outer-feather),g=c.createRadialGradient(cx,cy,inner,cx,cy,outer);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=g;c.fillRect(0,0,w,h);}else fx.enter=null;
+  const t=fx.enter?Math.min(1,fx.enter.clockAt===undefined?(now-fx.enter.at)/360:(RT.clock-fx.enter.clockAt)/fx.enter.duration):1;
+  ctx.save();ctx.globalAlpha=.25*(origin?t:1);ctx.drawImage(image,FLOOR_L,FLOOR_T,w,h);ctx.restore();c.globalAlpha=.5+(origin ? .18*Math.sin(Math.PI*t) : 0);c.drawImage(image,0,0,w,h);
+  if(t<1){const feather=w*150/720,outer=Math.max(.01,t*(reach+feather)),inner=Math.max(0,outer-feather),g=c.createRadialGradient(cx,cy,inner,cx,cy,outer);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=g;c.fillRect(0,0,w,h);}else fx.enter=null;
+  if(origin&&t<1){const radius=Math.max(1,t*reach),band=CELL*.35,g=c.createRadialGradient(cx,cy,Math.max(0,radius-band),cx,cy,radius+band);g.addColorStop(0,'#78eaff00');g.addColorStop(.35,'#78eaff88');g.addColorStop(.5,'#e4fdff');g.addColorStop(.65,'#78eaff88');g.addColorStop(1,'#78eaff00');c.globalCompositeOperation='source-over';c.globalAlpha=.7*Math.pow(1-t,.4);c.fillStyle=g;c.fillRect(0,0,w,h);}
  }else{
   const t=Math.max(0,(now-fx.release.at)/320);if(t>=1){fx.release=null;return;}
   c.globalAlpha=.625*(1-t*.65);c.drawImage(image,0,0,w,h);
@@ -10079,7 +10093,7 @@ drawMonsters=function(){
   const p=project(m.px,m.py),key=stepMonsterArt(m,now,ready),action=m._stepAction;
   const poison=stepPoisonAlpha(m,now);
   if(key){const size=CELL*(m.cfgId==='step_small'?.55:m.cfgId==='step_big'?1.05:.95),shake=m.cfgId==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
-  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30,p.y-38,60,68,poison,m);}
+  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;const scale=stepEnemyDefinition(m)?.visualScale||1;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30*scale,p.y-38*scale,60*scale,68*scale,poison,m);}
   if(m.cfgId==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
   if(m.weaponPoison?.appliedAt<=now){
    ctx.save();ctx.fillStyle='#9bea74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
@@ -10117,6 +10131,18 @@ drawMonsters=function(){
   }else if(e.type==='blast'&&age>=0&&age<360){const q=gridToPixel(e.col,e.row),p=project(q.x,q.y);scrapDraw('unit-effects-blast',p.x-CELL*1.5,p.y-CELL*1.5,CELL*3,CELL*3);}
  }
 };
+const stepDodgeMasks=new Map();
+function stepDrawPreciseDodge(){
+ const e=stepTimeFx.precise;if(!e)return;
+ const age=RT.clock-e.clockAt;if(!RT.enabled||age>=.35){stepTimeFx.precise=null;return;}if(age<0)return;
+ const key='hero-'+e.dir+'-move1',image=scrapImages[key];if(!image?.complete||!image.naturalWidth)return;
+ let mask=stepDodgeMasks.get(key);
+ if(!mask){mask=document.createElement('canvas');mask.width=image.naturalWidth;mask.height=image.naturalHeight;const c=mask.getContext('2d');c.drawImage(image,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#b8faff';c.fillRect(0,0,mask.width,mask.height);stepDodgeMasks.set(key,mask);}
+ ctx.save();ctx.globalCompositeOperation='screen';
+ for(let i=0;i<4;i++){const t=i/4,a=gridToPixel(e.from.col+(e.to.col-e.from.col)*t,e.from.row+(e.to.row-e.from.row)*t),p=project(a.x,a.y);ctx.globalAlpha=.65*(1-i*.16)*Math.pow(1-Math.max(0,age-.1)/.25,1.1);ctx.drawImage(mask,p.x-19.8,p.y-24,39.6,41.8);}
+ if(age<.06){const p=project(player.px,player.py);ctx.globalAlpha=.85*(1-age/.06);for(const [x,y]of [[-1,0],[1,0],[0,-1],[0,1]])ctx.drawImage(mask,p.x-19.8+x,p.y-24+y,39.6,41.8);}
+ ctx.restore();
+}
 function stepDrawDodge(now=performance.now()){
  for(const e of stepVisualEvents){if(e.type!=='dodge')continue;const age=now-e.at,ms=e.duration,a=gridToPixel(e.from.col,e.from.row),b=gridToPixel(e.to.col,e.to.row);
   if(age<ms+360){ctx.save();ctx.globalCompositeOperation='screen';ctx.filter='brightness(1.8)';for(let i=5;i>=1;i--){const sample=ms*(5-i)/5,life=age-sample;if(life<0||life>=360)continue;const t=sample/ms,p=project(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);scrapDraw('hero-'+e.dir+'-move'+(1+Math.min(2,Math.floor(sample/50))),p.x-19.8,p.y-24,39.6,41.8,.68*(1-Math.max(0,life-80)/280));}ctx.restore();}
@@ -11470,7 +11496,8 @@ drawDangerOverlay=function(){stepMoveOverlayBase();if(gameStarted&&!worldMapOpen
 const RT_IS_ARENA=false;
 const RT_CONFIG={
   "beatSeconds": 1,
-  "redWindupSeconds": 0.6,
+  "redWindupSeconds": 1,
+  "redDodgeWindowSeconds": 0.3,
   "yellowWindupMinSeconds": 1,
   "yellowWindupMaxSeconds": 1.8,
   "yellowWindupPerCellSeconds": 0.15,
@@ -11600,7 +11627,7 @@ function rtSetMode(enabled){RT.enabled=enabled;rtCatalog();if(ITEMS_DB.single_st
 function rtRecoveryStat(){document.getElementById('step-fire-rate').textContent=Math.round(rtRecoverySpeed()*100)+'%';}
 updateUI=function(){const result=rtLegacy.ui();if(RT.enabled)rtRecoveryStat();return result;};
 function rtClearHeld(){RT.held.clear();RT.padHeld.clear();}
-function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;rtSyncPlans();}
+function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;stepTimeFx.precise=null;rtSyncPlans();}
 singleStepReset=function(){
  const charge=RT.charge;rtLegacy.reset();if(!RT.enabled)return;
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
@@ -11761,7 +11788,7 @@ function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
  if(RT.freeze>0)return;
  const avoided=[],shots=SINGLE_STEP.shots.length;
  for(const m of [...monsters]){const s=RT.plans.get(m.id),p=s?.plan;
-  if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p))continue;
+  if(m.hp<=0||!s||s.early||s.until||p.attackColor!=='red'||!singleStepIsAttackPlan(p)||!rtRedDodgeWindow(s))continue;
   if(p.cells.some(c=>stepVariantCellMatches(c,old))&&!p.cells.some(c=>stepVariantCellMatches(c,player))){s.early=true;rtApply(m,p);avoided.push(m);}
  }
  if(!avoided.length)return;
@@ -11772,6 +11799,7 @@ function rtDodge(old,healthBefore=playerStats.hp+playerResources.blueHearts){
  RT.freeze=RT_CONFIG.bulletTimeSeconds+playerInventory.reduce((n,id)=>n+(ITEMS_DB[id]?.agilityBonus||0)*RT_CONFIG.agilitySeconds,0);
  RT.freezeLead=Math.max(RT_CONFIG.projectileVisualSeconds,...triggerShots.map(s=>s.travel/1000));
  stepSetTimeEffect(false);
+ stepBeginPreciseDodge(old,{col:player.col,row:player.row});
  RT.freezeMax=RT.freeze;rtAlignFrozenWorld();
  recordRunStat('bulletTime');stepTestHooks.onDodge?.(old,avoided);
  // 反杀时间会在回调中同步击杀最后一个敌人，禁止在清房后重新打开冻结效果。
@@ -11939,7 +11967,7 @@ function rtPollGamepad(){
  const before=RT.padHeld;
  for(const key of next)if(!before.has(key)){
   if(key==='KeyM'){toggleWorldMap();rtClearHeld();}
-  else if(key==='Escape'){if(worldMapOpen)toggleWorldMap(false);else if(stepSettings.open)stepSettings.close();else stepSettings.showModal();rtClearHeld();}
+  else if(key==='Escape'){if(worldMapOpen)toggleWorldMap(false);else if(stepSettings.open)stepSettings.close();else stepOpenSettings();rtClearHeld();}
   else if(!rtPaused())rtKey(key,true);
  }
  for(const key of before)if(!next.has(key))rtKey(key,false);
@@ -11975,7 +12003,7 @@ updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)r
  const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
  document.getElementById('start-menu-subtitle').textContent='即时走格 · 可选弹匣枪／回充枪／蓄力枪／无限弹药手枪';
  document.getElementById('start-menu-controls').textContent=text;
- document.getElementById('help-details').textContent=text+'。手枪长按方向连续射击；其他枪械保持原输入。长按不连续移动。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。离开红格令对应攻击提前执行并触发子弹时间。';
+ document.getElementById('help-details').textContent=text+'。手枪长按方向连续射击；其他枪械保持原输入。长按不连续移动。手柄左摇杆／十字键移动、右摇杆射击，X换弹、B炸弹。Esc打开设置并暂停，再按Esc或选择返回游戏继续。红招充能1秒，最后0.3秒红格扩散闪烁；仅在闪烁期间离开红格，才令对应攻击提前执行并触发子弹时间。';
 };
 const rtActionBar=updateActionBar;
 updateActionBar=function(){if(!RT.enabled)return rtActionBar();document.getElementById('action-bar').textContent='WASD移动 · 方向键射击／按住蓄力 · R换弹 · E炸弹 · M地图';};
@@ -12026,6 +12054,9 @@ function rtDrawReloadTrack(p=project(player.px,player.py)){
 const rtDrawPlayer=drawPlayer;
 drawPlayer=function(){rtDrawPlayer();rtDrawAmmo();};
 function rtPlanProgress(s){return Math.min(1,Math.max(0,(RT.world-s.start)/(s.due-s.start||RT_CONFIG.beatSeconds)));}
+function rtRedDodgeWindow(s){return RT.world+1e-8>=s.due-RT_CONFIG.redDodgeWindowSeconds&&RT.world<s.due;}
+function rtRedChargeColor(progress){return 'rgb('+[255,190,190].map((v,i)=>Math.round(v+([205,28,42][i]-v)*progress)).join(',')+')';}
+function rtYellowChargeColor(progress){return 'rgb('+[255,229,143].map((v,i)=>Math.round(v+([255,180,24][i]-v)*progress*progress)).join(',')+')';}
 function rtActionFill(p,cells,progress){
  const left=Math.min(...cells.map(c=>c.col)),top=Math.min(...cells.map(c=>c.row));
  const width=Math.max(...cells.map(c=>c.col+1))-left,height=Math.max(...cells.map(c=>c.row+1))-top;
@@ -12040,16 +12071,27 @@ drawDangerOverlay=function(){
  if(!RT.enabled)return rtLegacy.overlay();if(!gameStarted||worldMapOpen)return;ctx.save();
  for(const m of monsters){const s=RT.plans.get(m.id);if(!s||m.hp<=0||s.early||s.until)continue;const p=singleStepResolvePlan(m,s.plan,{preview:true,turn:arenaEffects.turn});
   let cells=singleStepIsAttackPlan(p)?p.cells:[];let color=p.attackColor==='yellow'?'#ffcd48':'#ff7474';
-  if(!cells.length&&p.path?.length&&RT.freeze<=0){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#ffcd48';}
+  const movementWarning=!cells.length&&p.path?.length&&RT.freeze<=0;
+  if(movementWarning){cells=singleStepFootprint(m,p.path.at(-1).col,p.path.at(-1).row);color='#ffcd48';}
   if(!cells.length)continue;
   const progress=rtVisualProgress(m,p,s),fill=rtActionFill(p,cells,progress);
+  const yellowWarning=movementWarning||p.attackColor==='yellow'&&singleStepIsAttackPlan(p);
+  const yellowUrgency=yellowWarning?Math.pow(Math.min(1,Math.max(0,1-(s.due-RT.world)/.3)),.6):0;
+  if(p.attackColor==='red')color=rtRedChargeColor(progress);
+  else if(yellowWarning)color=rtYellowChargeColor(progress);
   ctx.save();ctx.beginPath();for(const c of cells){const q=cellRect(c.col,c.row);ctx.rect(q.xL+1,q.yT+1,q.w-2,q.h-2);}ctx.clip();
-  ctx.globalAlpha=.48;ctx.fillStyle=color;ctx.beginPath();
+  ctx.globalAlpha=yellowWarning ? .22+.18*progress+.3*yellowUrgency : .48;ctx.fillStyle=color;ctx.beginPath();
   const polygon=typeof rtEnemyFillPolygon==='function'?rtEnemyFillPolygon(p,cells,progress):null;
   for(const [i,[x,y]]of (polygon||[[fill.left,fill.top],[fill.left+fill.width,fill.top],[fill.left+fill.width,fill.top+fill.height],[fill.left,fill.top+fill.height]]).entries()){
    const q=project(FLOOR_L+x*CELL,FLOOR_T+y*CELL);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);
   }ctx.closePath();ctx.fill();ctx.restore();
-  for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+  for(const c of cells){const q=cellRect(c.col,c.row);ctx.strokeStyle=color;ctx.lineWidth=1.5+1.5*yellowUrgency;ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+  if(p.attackColor==='red'&&rtRedDodgeWindow(s)){
+   const phase=Math.max(0,RT.world-(s.due-RT_CONFIG.redDodgeWindowSeconds))/.15%1;
+   ctx.save();ctx.strokeStyle='#ff303f';ctx.fillStyle='#ff303f';ctx.lineWidth=2;
+   for(const c of cells){const q=cellRect(c.col,c.row),spread=phase*CELL*.24;ctx.globalAlpha=.65*(1-phase);ctx.strokeRect(q.xL+1-spread,q.yT+1-spread,q.w-2+spread*2,q.h-2+spread*2);ctx.globalAlpha=.22*(1-phase);ctx.fillRect(q.xL+1,q.yT+1,q.w-2,q.h-2);}
+   ctx.restore();
+  }
  }
  ctx.restore();
 };
@@ -12890,6 +12932,7 @@ render=function(){rtRunRender();if(!RT.enabled)return;
  for(const coin of RT_RUN.flights){const t=Math.min(1,(now-coin.start)/coin.duration),from=project(coin.px,coin.py),to=project(player.px,player.py),ease=1-(1-t)**3;rtRunDrawCoin(coin,{x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease},1-t*.6);}
  }
  rtTopTimeField();
+ stepDrawPreciseDodge();
 };
 const rtCombatTop=document.createElement('div');rtCombatTop.id='rt-combat-top';document.querySelector('.scrap-state').before(rtCombatTop);
 const rtBulletTime=document.createElement('div');rtBulletTime.id='rt-bullet-time';rtBulletTime.setAttribute('role','progressbar');rtBulletTime.setAttribute('aria-label','子弹时间剩余');rtBulletTime.setAttribute('aria-valuemin','0');rtBulletTime.innerHTML='<i></i><span>子弹时间</span>';document.getElementById('scrap-footer').append(rtBulletTime);
@@ -12924,7 +12967,7 @@ stepEnemyAttackPlan=function(m,target){
   return cells.some(c=>stepVariantCellMatches(c,target))?rtTagAttack({type:'shot',cells,dir,origin:{col:m.col,row:m.row}}):null;
  }
  const p=rtActionAttackBase(m,target);if(!p)return p;
- if(m.cfgId==='step_mobile'&&p.attackColor==='yellow'){
+ if(['step_mobile','step_small_mobile'].includes(m.cfgId)&&p.attackColor==='yellow'){
   const cells=singleStepRay(m,p.dir.dx,p.dir.dy,RT_ENEMY.mobile.meleeRange);
   return cells.some(c=>stepVariantCellMatches(c,target))?rtTagAttack({...p,type:'strike',cells}):null;
  }
@@ -13110,7 +13153,7 @@ const TO_CONFIG={
   "initialSeconds": 20,
   "pressureStartsAt": 20,
   "returnFadeSeconds": 60,
-  "enemyHp": {"fixed": 6, "fighter": 10, "mobile": 8, "big": 12, "small": 4},
+  "enemyHp": {"fixed": 20, "fighter": 30, "mobile": 24, "big": 40, "small": 2, "small_mobile": 2},
   "bossHp": {"boss_jumper_i": 180, "boss_jumper_ii": 260, "boss_jumper_iii": 500, "duke_fly": 320},
   "jumperSlam": {"shakeSeconds": 0.5, "vanishSeconds": 0.5, "recoverSeconds": 0.5},
   "ammoCapacity": 6,
@@ -13124,6 +13167,9 @@ const TO_CONFIG={
   "combo": {"threshold": 20, "windowSeconds": 1, "damageMultiplier": 2},
   "stream": {
     "totals": [48, 64, 80],
+    "fodder": ["step_small_mobile", "step_small"],
+    "fodderPerOrdinary": 4,
+    "bossFodderTotals": [16, 20, 24],
     "initialCount": 1,
     "fastIntervalSeconds": 0.75,
     "crowdThreshold": 3,
@@ -13158,7 +13204,7 @@ rtEncounterStats=function(){
 function toState(){return toActive()?TO.room:null;}
 function toReturnScale(s=toState()){return s?Math.max(0,1-Math.max(0,s.elapsed-TO_CONFIG.pressureStartsAt)/TO_CONFIG.returnFadeSeconds):0;}
 function toNotice(text,color='#ffe294'){damageNumbers.push({x:player.px,y:player.py-16,text,life:1,maxLife:1,vx:0,vy:-12,color});}
-function toCredit(seconds){const s=toState();if(!s||s.ended)return 0;const amount=seconds*toReturnScale(s);s.remaining+=amount;s.returned+=amount;return amount;}
+function toCredit(seconds){const s=toState();if(!s||s.ended||s.bossRoom)return 0;const amount=seconds*toReturnScale(s);s.remaining+=amount;s.returned+=amount;return amount;}
 function toRecoveryRate(){return Math.max(1,TO_CONFIG.ammoRecoveryPerSecond+playerStats.fireRate-STEP_BASE_STATS.fireRate);}
 const toBaseCapacity=rtCapacity,toBasePistolTick=rtPistolTick;
 rtCapacity=function(){return toActive()?TO_CONFIG.ammoCapacity:toBaseCapacity();};
@@ -13233,7 +13279,7 @@ function toCatalog(){
   const text='限时激战 · WASD按次走格 · 方向键按次射击 · 射击不扣时 · 击杀续时 · 20 Combo双倍伤害 · G前进';
   document.getElementById('start-menu-subtitle').textContent='限时激战 · 6发回弹手枪 · 射击无间隔';
   document.getElementById('start-menu-controls').textContent=text;
-  document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒；累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
+  document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒（仅普通场）；Boss场无倒计时，Boss死亡立即停止补怪并取消出生预告，清完现有小怪后结算。普通场累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。两种一枪怪交替补入，每4只穿插1只普通怪；Boss场也补入一枪怪。红招充能1秒，仅最后0.3秒闪避可触发子弹时间。Esc打开设置并暂停，再按Esc或选择返回游戏继续。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
  }
  document.body.classList.toggle('timed-onslaught',toActive());
  const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive();if(toActive())weapon.value='pistol';
@@ -13260,15 +13306,37 @@ rtRunBuild=function(){
  finally{RT_RUN_CONFIG.stages=stages;RT_RUN_CONFIG.templates=templates;}
  for(const floor of Object.values(allFloors))if(floor.rooms[0].type==='boss')floor.rooms[0].grid=rtRunGrid(templates[1]);
 };
-function toMakeState(roster,total,initial=0){
+function toMakeState(roster,total,initial=0,scheduled=null){
  const kinds=[...new Set(roster)],offset=initial?(kinds.indexOf(roster.at(-1))+1)%kinds.length:0,queue=Array.from({length:Math.max(0,total-initial)},(_,i)=>kinds[(i+offset)%kinds.length]);
- return {remaining:TO_CONFIG.initialSeconds,timerMax:TO_CONFIG.initialSeconds,elapsed:0,returned:0,combo:0,lastHit:-Infinity,kills:0,total,initial,spawned:initial,queue,pending:[],coinDrops:[],nextSpawn:0,spawnInterval:TO_CONFIG.stream.fastIntervalSeconds,ended:false,eventDone:false,reason:null};
+ const bossRoom=roster.some(id=>MONSTER_DB[id]?.aiType?.startsWith('boss_'));
+ return {bossRoom,bossSeen:bossRoom&&monsters.some(m=>m.hp>0&&m.aiType?.startsWith('boss_')),bossDefeated:false,remaining:bossRoom?null:TO_CONFIG.initialSeconds,timerMax:TO_CONFIG.initialSeconds,elapsed:0,returned:0,combo:0,lastHit:-Infinity,kills:0,total,initial,spawned:initial,queue:scheduled??queue,pending:[],coinDrops:[],nextSpawn:0,spawnInterval:TO_CONFIG.stream.fastIntervalSeconds,ended:false,eventDone:false,reason:null};
+}
+function toUpdateBossState(s=toState()){
+ if(!s?.bossRoom||s.ended)return;
+ const alive=monsters.some(m=>m.hp>0&&m.aiType?.startsWith('boss_'));
+ if(alive)s.bossSeen=true;
+ if(!s.bossSeen||alive)return;
+ s.bossDefeated=true;s.queue.length=0;s.pending.length=0;s.total=s.spawned;
+ RT.enemySpawns=[];RT_RUN.deferred=RT_RUN.deferred.filter(d=>d.kind!=='monster');
+}
+const toBaseSpawnActor=rtSpawnActor,toBaseRunSpawn=rtRunSpawn;
+rtSpawnActor=function(...args){if(toState()?.bossDefeated)return null;return toBaseSpawnActor(...args);};
+rtRunSpawn=function(...args){if(toState()?.bossDefeated)return false;return toBaseRunSpawn(...args);};
+function toMixedQueue(roster,count,{boss=null}={}){
+ const fodder=TO_CONFIG.stream.fodder,ordinary=[...new Set(roster)].filter(id=>!fodder.includes(id)&&!MONSTER_DB[id]?.aiType?.startsWith('boss_'));
+ let light=0,heavy=0;const queue=[];
+ for(let i=0;i<count;i++){
+  if(boss&&i===0){queue.push(boss);continue;}
+  const index=boss?i-1:i;
+  queue.push(!boss&&ordinary.length&&(index+1)%(TO_CONFIG.stream.fodderPerOrdinary+1)===0?ordinary[heavy++%ordinary.length]:fodder[light++%fodder.length]);
+ }
+ return queue;
 }
 function toSpawnInterval(){return TO_CONFIG.stream.fastIntervalSeconds*(monsters.filter(m=>m.hp>0&&!m.arenaDummy).length>=TO_CONFIG.stream.crowdThreshold?TO_CONFIG.stream.crowdIntervalScale:1);}
 function toNewLayer(){
  const room=rtRunRoom(),run=rtRunState(),stage=currentFloor.stage||1;
- const roster=room.type==='boss'?[room.boss]:room.roster.map(id=>'step_'+id),total=room.type==='boss'?1:TO_CONFIG.stream.totals[stage-1];
- TO.room=toMakeState(roster,total);run.pending=TO.room.pending;run.waves=[];run.nextWave=0;run.gapUntil=null;
+ const boss=room.type==='boss'?room.boss:null,roster=boss?[boss]:room.roster.map(id=>'step_'+id),total=boss?1+TO_CONFIG.stream.bossFodderTotals[stage-1]:TO_CONFIG.stream.totals[stage-1];
+ TO.room=toMakeState(roster,total,0,toMixedQueue(roster,total,{boss}));run.pending=TO.room.pending;run.waves=[];run.nextWave=0;run.gapUntil=null;
  toQueue(TO_CONFIG.stream.initialCount);TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();
 }
 const toBaseEnter=enterFloor;
@@ -13276,7 +13344,7 @@ enterFloor=function(...args){if(toActive()){TO.room=null;toCloseEvent();}const r
 const toBaseQueue=rtRunQueueWave;
 rtRunQueueWave=function(){if(!toActive())return toBaseQueue();};
 function toQueue(count){
- const s=toState();if(!s||s.ended)return;const limit=s.elapsed>=TO_CONFIG.pressureStartsAt?TO_CONFIG.stream.lateAliveLimit:TO_CONFIG.stream.aliveLimit;
+ const s=toState();if(!s||s.ended||s.bossDefeated)return;const limit=s.elapsed>=TO_CONFIG.pressureStartsAt?TO_CONFIG.stream.lateAliveLimit:TO_CONFIG.stream.aliveLimit;
  count=Math.min(count,s.queue.length,Math.max(0,limit-monsters.filter(m=>m.hp>0&&!m.arenaDummy).length-s.pending.length));
  for(let i=0;i<count;i++){const id=s.queue[0],cell=rtRunChooseSpawn(id);if(!cell)break;s.queue.shift();s.pending.push({id,cell,start:RT.world,due:RT.world+TO_CONFIG.stream.warningSeconds});}
 }
@@ -13289,12 +13357,14 @@ const toBaseSpawnLegal=rtSpawnLegal;
 rtSpawnLegal=function(cell,...args){return toBaseSpawnLegal(cell,...args)&&(!toActive()||!toState()?.pending.some(e=>e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(c=>stepVariantCellMatches(c,cell))));};
 function toCheckClear(){
  const s=toState();if(!s||s.ended||s.practice||stepSplitting||TO.shot)return;
+ toUpdateBossState(s);
  if(!s.queue.length&&!s.pending.length&&!hasMonstersAlive()&&!RT_RUN.deferred.some(d=>d.kind==='monster'))toFinish('cleared');
 }
 const toBaseRunTick=rtRunTick;
 rtRunTick=function(){
  if(!toActive())return toBaseRunTick();const s=toState();if(!s)return;
  if(s.ended){if(!RT_IS_ARENA)toBaseRunTick();return;}
+ toUpdateBossState(s);
  if(RT.freeze>0)return;
  rtFlushDeferred();
  for(const entry of [...s.pending])if(entry.due<=RT.world&&rtRunSpawn(entry)){s.pending.splice(s.pending.indexOf(entry),1);s.spawned++;}
@@ -13342,6 +13412,7 @@ rtMove=function(dir){
 };
 function toRewardBreak(m){
  const s=toState();if(!s||s.ended||m._toBreakPaid)return;m._toBreakPaid=true;
+ if(s.bossRoom)return;
  const amount=toCredit(TO_CONFIG.breakSeconds);toNotice('打断 +'+amount.toFixed(1)+'s');
 }
 const toBaseBreak=rtBreakMonster;
@@ -13356,6 +13427,8 @@ damageMonster=function(m,amount,...args){
  const dealt=Math.max(0,hp-m.hp);
  if(gauge&&dealt>0){gauge.breakHp=Math.max(0,gauge.breakHp-dealt);if(m.hp<=0){gauge.breakActive=false;toRewardBreak(m);recordRunStat('interrupts');}else if(gauge.breakHp<=0)rtBreakMonster(m,gauge);}
  if(hp>0&&m.hp<=0&&!m.arenaDummy&&!m._toKillPaid){m._toKillPaid=true;s.kills++;toCredit(TO_CONFIG.killSeconds[toKind(m)]);rtRunDropCoin(TO_CONFIG.killCoins[toKind(m)],m.col,m.row);}
+ toUpdateBossState(s);
+ if(s.bossDefeated)toCheckClear();
  return result;
 };
 const toBaseCoins=rtRunMonsterCoin;
@@ -13366,7 +13439,8 @@ const toBaseWorldTick=stepTestHooks.beforeRealtimeWorld;
 stepTestHooks.beforeRealtimeWorld=function(dt){
  if(toBaseWorldTick?.(dt)===false)return false;
  const s=toState();if(!s||s.ended)return;
- s.elapsed+=dt;s.remaining=Math.max(0,s.remaining-dt);
+ s.elapsed+=dt;if(s.bossRoom)return;
+ s.remaining=Math.max(0,s.remaining-dt);
  if(s.remaining<=0){toFinish('timeout');return false;}
 };
 // Combo跟随可操作的玩家时间，子弹时间内仍需保持命中。
@@ -13383,7 +13457,7 @@ const toBasePaused=rtPaused;
 rtPaused=function(){return Boolean(toActive()&&toEventDialog.open)||toBasePaused();};
 function toGiveItem(id){if(!ITEMS_DB[id])return;playerInventory.push(id);itemsCollected.push(id);recalcAllStats();updateItemBar();updateUI();}
 function toFinish(reason){
- const s=toState();if(!s||s.ended||gameOver)return;s.ended=true;s.reason=reason;s.combo=0;s.remaining=Math.max(0,s.remaining);rtClearHeld();rtEndFreeze();
+ const s=toState();if(!s||s.ended||gameOver)return;s.ended=true;s.reason=reason;s.combo=0;if(!s.bossRoom)s.remaining=Math.max(0,s.remaining);rtClearHeld();rtEndFreeze();
  s.queue=[];s.pending.length=0;RT.enemySpawns=[];RT.enemyMotions=[];RT.plans.clear();SINGLE_STEP.plans.clear();SINGLE_STEP.shots=[];monsters=[];RT_RUN.deferred=RT_RUN.deferred.filter(d=>d.kind!=='monster');inCombat=false;
  if(RT_IS_ARENA){toNotice(reason==='cleared'?'全部击杀 · 测试完成':'倒计时结束 · 测试完成');return;}
  toBaseClear();
@@ -13441,8 +13515,8 @@ new ResizeObserver(toLayout).observe(document.getElementById('main-column'));
 function toUpdateHUD(){
  const s=toState();toHUD.hidden=!toActive()||Boolean(s?.ended);rtHUD.hidden=!RT.enabled||toActive();if(!s)return;
  s.timerMax=Math.max(s.timerMax,s.remaining);
- document.getElementById('onslaught-time').textContent=(s.ended?(s.reason==='cleared'?'全部击杀':'时间到'):s.remaining.toFixed(1)+'s')+(RT.freeze>0?' · 冻结':'');
- const timer=document.getElementById('onslaught-timer'),ratio=Math.max(0,Math.min(1,s.remaining/s.timerMax));timer.firstElementChild.style.transform='scaleX('+ratio+')';
+ document.getElementById('onslaught-time').textContent=s.bossRoom?'':(s.ended?(s.reason==='cleared'?'全部击杀':'时间到'):s.remaining.toFixed(1)+'s')+(RT.freeze>0?' · 冻结':'');
+ const timer=document.getElementById('onslaught-timer'),ratio=s.bossRoom?0:Math.max(0,Math.min(1,s.remaining/s.timerMax));timer.hidden=Boolean(s.bossRoom);timer.firstElementChild.style.transform='scaleX('+ratio+')';
  timer.setAttribute('aria-valuenow',String(s.remaining));timer.setAttribute('aria-valuemax',String(s.timerMax));timer.classList.toggle('danger',!s.ended&&s.remaining<=10);timer.classList.toggle('frozen',RT.freeze>0);
  document.getElementById('onslaught-progress').textContent='击杀 '+s.kills+' · 已出现 '+s.spawned+'/'+s.total+' · 场上 '+monsters.filter(m=>m.hp>0&&!m.arenaDummy).length;
  toCombo.hidden=s.combo<2||s.ended;
@@ -13451,7 +13525,7 @@ function toUpdateHUD(){
  document.getElementById('onslaught-combo-bonus').textContent=boosted?'伤害 ×2':TO_CONFIG.combo.threshold+'连击 · 伤害×2';
  const comboTime=Math.max(0,TO_CONFIG.combo.windowSeconds-(RT.clock-s.lastHit)),comboBar=document.getElementById('onslaught-combo-timer');comboBar.firstElementChild.style.transform='scaleX('+Math.min(1,comboTime/TO_CONFIG.combo.windowSeconds)+')';comboBar.setAttribute('aria-valuenow',String(comboTime));
  if(TO.shownCombo!==s.combo){TO.shownCombo=s.combo;if(s.combo>=2){TO.comboAnimation?.cancel();TO.comboAnimation=toCombo.animate?.([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:150,easing:'ease-out'});}}
- document.getElementById('onslaught-pressure').textContent='弹药 '+RT.ammo+'/'+rtCapacity()+' · '+(s.elapsed<TO_CONFIG.pressureStartsAt?Math.ceil(TO_CONFIG.pressureStartsAt-s.elapsed)+'s后返时衰减':'返时效率 '+Math.round(toReturnScale(s)*100)+'%');
+ document.getElementById('onslaught-pressure').textContent='弹药 '+RT.ammo+'/'+rtCapacity()+(s.bossRoom?'':(' · '+(s.elapsed<TO_CONFIG.pressureStartsAt?Math.ceil(TO_CONFIG.pressureStartsAt-s.elapsed)+'s后返时衰减':'返时效率 '+Math.round(toReturnScale(s)*100)+'%')));
 }
 const toBaseHUD=rtUpdateHUD;
 rtUpdateHUD=function(){toBaseHUD();toUpdateHUD();};
@@ -13515,7 +13589,8 @@ if(RT_IS_ARENA){
   }
   const live=monsters.filter(m=>!m.arenaDummy),roster=live.length?live.map(m=>m.cfgId):['step_fixed','step_fighter'];
   const stream=document.getElementById('onslaught-stream').checked,total=stream?Math.max(live.length,Math.min(200,Math.max(1,Number(document.getElementById('onslaught-total').value)||48))):live.length;
-  TO.room=toMakeState(roster,total,live.length);TO.room.practice=!stream&&!live.length;toQueue(Math.max(0,TO_CONFIG.stream.initialCount-live.length));TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();toUpdateHUD();return r;
+  const boss=live.some(m=>m.aiType?.startsWith('boss_'));
+  TO.room=toMakeState(roster,total,live.length,stream?toMixedQueue(boss?[]:roster,total-live.length):[]);TO.room.practice=!stream&&!live.length;toQueue(Math.max(0,TO_CONFIG.stream.initialCount-live.length));TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();toUpdateHUD();return r;
  };
  for(const id of ['onslaught-stream','onslaught-total'])document.getElementById(id).onchange=()=>arenaLoad(arena.editing);
 }

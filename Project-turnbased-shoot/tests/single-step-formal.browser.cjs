@@ -224,7 +224,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   check(currentRoomGrid[6][1]===TILE.LADDER&&currentFloor===bossFloor&&!itemRoom.bossLadderPending,'实际移动离开后才开启梯口');
   itemRoom.roomClearDrop=originalClearDrop;itemRoom.itemDropped=false;
   m=stepFixture();const itemId=Object.keys(ITEMS_DB).find(k=>!playerInventory.includes(k)&&ITEMS_DB[k].effects?.attack);if(itemId){recalcAllStats();spawnItemOnGrid(2,2,itemId);const attack=playerStats.attack;singleStepAct('move','up');check(playerInventory.includes(itemId)&&playerStats.attack>attack,'正式版道具自动拾取与攻击加成');}
-  check(Object.keys(STEP_ENEMIES).length===9,'九种新怪物配置');
+  check(Object.keys(STEP_ENEMIES).length===10&&STEP_ENEMIES.small_mobile.hp===2,'原九种怪物与新增小移动射手配置');
   check(Object.values(SQUAD_TEMPLATES.squads).filter(s=>s.roomTypes.includes('normal')).every(s=>s.monsters.every(id=>id.startsWith('step_'))),'普通房间小队全部替换');
   m=stepFixture('step_mobile',3,4);check(SINGLE_STEP.plans.get(m.id).type==='chase','射手暂定四方向，不在对角攻击');
   m=stepFixture('step_mobile',5,5);check(JSON.stringify(stepEnemyChase(m))===JSON.stringify({col:4,row:5}),'横向距离较大先沿横轴靠近');
@@ -496,6 +496,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   stepFreezeFixture();document.getElementById('floor-banner').classList.remove('show');particles=[];damageNumbers=[];
  },require('../Configs/item-db.json').singleStepItems);
  const before=await page.evaluate(()=>({step:SINGLE_STEP.step,col:player.col,row:player.row}));await page.keyboard.press('Space');await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>({step:SINGLE_STEP.step,col:player.col,row:player.row})),before,'空格/Esc不推进不回溯');
+ assert.equal(await page.evaluate(()=>stepSettings.open),true,'Esc打开设置但不推进战斗');await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>stepSettings.open),false,'关闭设置后继续测试战斗输入');
  await page.keyboard.press('w');assert.equal(await page.evaluate(()=>SINGLE_STEP.bonus),2);
  assert.equal(await page.evaluate(()=>stepTimeFx.active&&!!stepTimeFx.enter),true,'触发输入立即启动冻结效果');
  await page.keyboard.press('w');assert.equal(await page.evaluate(()=>SINGLE_STEP.step),1,'实际动作未完成时丢弃连按');

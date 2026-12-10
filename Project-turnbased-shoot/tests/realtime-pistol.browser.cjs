@@ -16,7 +16,7 @@ const {pathToFileURL}=require('node:url'),{chromium}=require('../tools/runtime-d
   RT.freeze=.1;RT.freezeLead=0;RT.pistolCharge=0;rtPlayerTick(.2);check(near(RT.pistolCharge,.6),'跨出子弹时间只加速其中0.1秒');
   RT.freeze=2;RT.freezeLead=.06;RT.pistolCharge=0;rtPlayerTick(.1);check(near(RT.pistolCharge,.28),'攻击表现引导阶段不提前享受射速加成');
   scene();rtShoot('right');rtPlayerTick(.1);const enemy=monsters[0],red={type:'shot',attackColor:'red',origin:{col:enemy.col,row:enemy.row},dir:{dx:-1,dy:0},cells:[{col:2,row:3}]};
-  SINGLE_STEP.plans.set(enemy.id,red);RT.plans.set(enemy.id,rtPlanState(red,RT.world));Object.assign(player,{col:2,row:4});rtDodge({col:2,row:3});check(RT.freeze>0,'实际闪避触发子弹时间');
+  SINGLE_STEP.plans.set(enemy.id,red);RT.plans.set(enemy.id,rtPlanState(red,RT.world));Object.assign(player,{col:2,row:4});RT.world=RT.plans.get(enemy.id).due-.3;rtDodge({col:2,row:3});check(RT.freeze>0,'实际闪避触发子弹时间');
   const lead=RT.freezeLead;rtPlayerTick(lead);const afterLead=RT.pistolCharge;rtPlayerTick(.1);check(near(RT.pistolCharge,Math.min(1,afterLead+.4)),'实际闪避触发后恢复速度翻倍');
   scene();rtShoot('right');rtPlayerTick(.2);RT.freeze=2;RT.freezeLead=0;rtPlayerTick(.1);check(near(RT.pistolCharge,.8),'中途触发子弹时间保留已恢复进度');rtEndFreeze();rtPlayerTick(.1);check(near(RT.pistolCharge,1),'结束后按正常速度完成剩余进度');
   rtShoot('right');rtPlayerTick(.2);const progress=RT.pistolCharge;rtNewRoom();check(RT.pistolCharge===progress,'换房保留射击冷却进度');

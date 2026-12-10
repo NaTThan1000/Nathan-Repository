@@ -21,20 +21,20 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   check(m.col===alternate.col&&m.row===alternate.row,'重新规划后确实移动');
   m=scene();arenaStatusUntil(m,'rooted',2);const move={type:'chase',cells:[],path:[{col:5,row:3}]};SINGLE_STEP.plans.set(m.id,move);RT.plans.set(m.id,{plan:move,start:0,due:1});
   check(singleStepResolvePlan(m,move,{preview:true,turn:arenaEffects.turn}).type==='wait','束缚时预告显示等待而非移动');
-  let movement=false;const stroke=ctx.strokeRect;try{ctx.strokeRect=function(...args){if(ctx.strokeStyle==='#ffcd48')movement=true;return stroke.apply(this,args);};drawDangerOverlay();}finally{ctx.strokeRect=stroke;}check(!movement,'不能行动时不显示虚假移动预告');
+  let movement=false;const stroke=ctx.strokeRect;try{ctx.strokeRect=function(...args){movement=true;return stroke.apply(this,args);};drawDangerOverlay();}finally{ctx.strokeRect=stroke;}check(!movement,'不能行动时不显示虚假移动预告');
   m=scene();const yellow={type:'shot',breakCapacity:0,attackColor:'yellow',dir:{dx:-1,dy:0},cells:[{col:5,row:3},{col:4,row:3},{col:3,row:3}],origin:{col:6,row:3}};
   SINGLE_STEP.plans.set(m.id,yellow);RT.plans.set(m.id,{plan:yellow,start:0,due:1});
   const outlines=[],originalStroke=ctx.strokeRect;
-  try{ctx.strokeRect=function(...args){outlines.push({color:ctx.strokeStyle,width:ctx.lineWidth});return originalStroke.apply(this,args);};
+  try{ctx.strokeRect=function(...args){outlines.push({color:ctx.strokeStyle,width:ctx.lineWidth,args});return originalStroke.apply(this,args);};
    for(const time of [0,.1,.3,.599,.6,.9]){RT.world=time;drawDangerOverlay();}
-   check(outlines.every(o=>o.color==='#ffcd48'&&o.width===1.5),'黄招范围仅保留黄色外框，没有白格闪光、扩框或灰色残留');
+   check(outlines.length===18&&new Set(outlines.map(o=>o.color)).size>1&&outlines.every((o,i)=>o.color.startsWith('#ff')&&o.width>=1.5&&o.width<=3&&JSON.stringify(o.args)===JSON.stringify(outlines[i%3].args)),'黄招渐变并加粗原位外框，没有白格闪光、扩散或灰色残留');
    RT.world=.2;stepTestHooks.onDirectWeaponHit(m,performance.now());check(!RT.plans.get(m.id).until,'普通黄招不再一击打断');
   }finally{ctx.strokeRect=originalStroke;}
   // 冻结只暂停世界和进度，不隐藏其他怪物锁定的攻击范围。
   m=scene();SINGLE_STEP.plans.set(m.id,yellow);RT.plans.set(m.id,rtPlanState(yellow,0));RT.world=.7;RT.freeze=2;RT.freezeLead=0;
-  let frozenOutlines=0;const frozenStroke=ctx.strokeRect,progress=rtVisualProgress(m,yellow,RT.plans.get(m.id));
-  try{ctx.strokeRect=function(...a){if(ctx.strokeStyle==='#ffcd48')frozenOutlines++;return frozenStroke.apply(this,a);};drawDangerOverlay();rtPlayerTick(.2);drawDangerOverlay();}finally{ctx.strokeRect=frozenStroke;}
-  check(frozenOutlines===6&&rtVisualProgress(m,yellow,RT.plans.get(m.id))===progress,'冻结中红黄地格保留，充能进度不变');rtEndFreeze();
+  const frozenOutlines=[],frozenStroke=ctx.strokeRect,progress=rtVisualProgress(m,yellow,RT.plans.get(m.id));
+  try{ctx.strokeRect=function(...a){frozenOutlines.push([ctx.strokeStyle,ctx.lineWidth]);return frozenStroke.apply(this,a);};drawDangerOverlay();rtPlayerTick(.2);drawDangerOverlay();}finally{ctx.strokeRect=frozenStroke;}
+  check(frozenOutlines.length===6&&JSON.stringify(frozenOutlines.slice(0,3))===JSON.stringify(frozenOutlines.slice(3))&&rtVisualProgress(m,yellow,RT.plans.get(m.id))===progress,'冻结中红黄地格保留，充能进度和渐变强调不变');rtEndFreeze();
   // 无状态道具的普通命中，窗口外不能悄悄取消已经锁定的攻击。
   m=scene();playerInventory=[];recalcAllStats();m.hp=m.maxHp=100;const lock={type:'shot',breakCapacity:0,attackColor:'yellow',origin:{col:6,row:3},dir:{dx:-1,dy:0},cells:[{col:5,row:3},{col:4,row:3},{col:3,row:3},{col:2,row:3}]};
   SINGLE_STEP.plans.set(m.id,lock);RT.plans.set(m.id,rtPlanState(lock,0));RT.world=.7;const due=RT.plans.get(m.id).due;

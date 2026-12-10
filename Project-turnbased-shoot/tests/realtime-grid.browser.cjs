@@ -108,15 +108,15 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    scene('monster');const enemy=monsters[0],red={type:'shot',attackColor:'red',cells:[{col:2,row:3}],dir:{dx:-1,dy:0}};
    SINGLE_STEP.plans.set(enemy.id,red);RT.plans.set(enemy.id,{plan:red,start:0,due:2,early:false});
    let calls=0;const apply=singleStepApplyPlan;singleStepApplyPlan=(m,p)=>{calls++;return apply(m,p);};
-   rtMove('down');rtPlayerTick(.051);check(calls===1&&RT.plans.get(enemy.id).early,'离开红格立即提前执行');
+   RT.world=RT.clock=1.7;rtMove('down');rtPlayerTick(.051);check(calls===1&&RT.plans.get(enemy.id).early,'离开红格立即提前执行');
    check(RT.freeze>1.9,'立即获得2秒子弹时间');const world=RT.world;
    RT.reload=1;rtPlayerTick(.5);check(RT.world===world&&near(RT.reload,.5),'冻结世界但换弹继续');
-   RT.freeze=0;rtPlayerTick(2);check(calls===1,'到原定出手节点不重复攻击');singleStepApplyPlan=apply;
+   RT.freeze=0;rtPlayerTick(.35);check(calls===1,'到原定出手节点不重复攻击');singleStepApplyPlan=apply;
    check(!RT.plans.get(enemy.id).early,'原节点进入后续阶段');
    scene('monster');const a=monsters[0];
    const first={type:'shot',attackColor:'red',cells:[{col:2,row:3}],dir:{dx:-1,dy:0}};
    SINGLE_STEP.plans.set(a.id,first);RT.plans.set(a.id,{plan:first,start:0,due:2,early:false});
-   Object.assign(player,{col:2,row:4});rtDodge({col:2,row:3});RT.freeze=1;
+   RT.world=1.7;Object.assign(player,{col:2,row:4});rtDodge({col:2,row:3});RT.freeze=1;
    const second={type:'shot',attackColor:'red',cells:[{col:2,row:4}],dir:{dx:-1,dy:0}};
    SINGLE_STEP.plans.set(a.id,second);RT.plans.set(a.id,{plan:second,start:0,due:2,early:false});
    Object.assign(player,{col:2,row:5});rtDodge({col:2,row:4});check(RT.freeze===1&&!RT.plans.get(a.id).early,'冻结中移动不触发其他怪提前出招，也不刷新子弹时间');

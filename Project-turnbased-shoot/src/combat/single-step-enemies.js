@@ -9,6 +9,7 @@ loadMonsterDB=async function(){
  const response=await fetch('Configs/single-step-enemies.json?'+Date.now());
  if(!response.ok)throw Error('新怪物配置加载失败');
  const config=await response.json();STEP_BOSSES=config.bosses;STEP_ENEMIES=config.monsters;window.stepSquads=config.squads;
+ STEP_ENEMIES.small_mobile={...cloneHistoryValue(STEP_ENEMIES.mobile),id:'step_small_mobile',name:'小移动射手',hp:2,sprite:'ranged',visualScale:.7};
  for(const d of Object.values(STEP_ENEMIES))MONSTER_DB[d.id]={...d,loot:cloneHistoryValue(MONSTER_DB[d.mode==='shot'||d.mode==='fan'?'flying_eye_i':'crack_maw_i'].loot)};
  MONSTER_POOL_NORMAL=Object.values(STEP_ENEMIES).map(d=>d.id);
  MONSTER_POOL_ALL=[...MONSTER_POOL_NORMAL,...Object.keys(MONSTER_DB).filter(k=>MONSTER_DB[k]?.aiType?.startsWith('boss_'))];

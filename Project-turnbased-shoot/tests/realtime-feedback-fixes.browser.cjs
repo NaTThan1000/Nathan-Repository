@@ -10,7 +10,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   m=scene();stepSpawnOriginal('step_mobile',['飞行'],null,{col:8,row:5});const other=monsters.find(o=>o!==m);other.hp=100;
   const red={type:'shot',attackColor:'red',cells:[{col:2,row:3}],dir:{dx:-1,dy:0},origin:{col:6,row:3}},idle={type:'chase',cells:[],path:[{col:8,row:4}]};
   SINGLE_STEP.plans.set(m.id,red);RT.plans.set(m.id,rtPlanState(red,0,m));SINGLE_STEP.plans.set(other.id,idle);RT.plans.set(other.idleId||other.id,rtPlanState(idle,0,other));
-  Object.assign(player,{col:2,row:4});rtDodge({col:2,row:3});check(RT.freeze>0,'首只红招正常触发冻结');const s=RT.plans.get(other.id),start=s.start,due=s.due;
+  Object.assign(player,{col:2,row:4});RT.world=RT.plans.get(m.id).due-.3;rtDodge({col:2,row:3});check(RT.freeze>0,'首只红招正常触发冻结');const s=RT.plans.get(other.id),start=s.start,due=s.due;
   let plans=0;const attack=stepEnemyAttackPlan;try{stepEnemyAttackPlan=function(...a){plans++;return attack(...a);};Object.assign(player,{col:8,row:2});rtSyncPlans();rtShoot('up');rtEnemyTick();rtEnemyActionTick();}finally{stepEnemyAttackPlan=attack;}
   check(plans===0&&RT.plans.get(other.id)===s&&s.plan===idle&&s.start===start&&s.due===due,'冻结期间移动与射击均不重新判断其他怪物攻击');
   const second={...red,cells:[{col:8,row:2}],origin:{col:8,row:5}};SINGLE_STEP.plans.set(other.id,second);RT.plans.set(other.id,rtPlanState(second,RT.world,other));const beforeShots=SINGLE_STEP.shots.length,remaining=RT.freeze;Object.assign(player,{col:9,row:2});rtDodge({col:8,row:2});check(SINGLE_STEP.shots.length===beforeShots&&RT.freeze===remaining&&!RT.plans.get(other.id).early,'冻结中离开另一红格不提前执行，也不刷新冻结');

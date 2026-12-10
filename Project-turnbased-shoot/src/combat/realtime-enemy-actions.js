@@ -15,7 +15,7 @@ stepEnemyAttackPlan=function(m,target){
   return cells.some(c=>stepVariantCellMatches(c,target))?rtTagAttack({type:'shot',cells,dir,origin:{col:m.col,row:m.row}}):null;
  }
  const p=rtActionAttackBase(m,target);if(!p)return p;
- if(m.cfgId==='step_mobile'&&p.attackColor==='yellow'){
+ if(['step_mobile','step_small_mobile'].includes(m.cfgId)&&p.attackColor==='yellow'){
   const cells=singleStepRay(m,p.dir.dx,p.dir.dy,RT_ENEMY.mobile.meleeRange);
   return cells.some(c=>stepVariantCellMatches(c,target))?rtTagAttack({...p,type:'strike',cells}):null;
  }

@@ -1,5 +1,5 @@
 // 正式版单步表现：规则立即生效，输入只等实际动作到位，余效独立消散。
-const stepVisualEvents=[],stepTimeFx={active:false,enter:null,release:null};
+const stepVisualEvents=[],stepTimeFx={active:false,enter:null,release:null,precise:null};
 const stepHealthTimings = new WeakMap();
 const STEP_HEALTH_FX_DURATION = 1000;
 const STEP_HEALTH_FLASH_DURATION = 200;
@@ -121,10 +121,14 @@ drawBombs = function() {
 let stepInputUntil=0;
 function stepSetTimeEffect(active,now=performance.now()){
  if(active===stepTimeFx.active)return;stepTimeFx.active=active;
- if(active){stepTimeFx.enter={at:now};stepTimeFx.release=null;}else{stepTimeFx.enter=null;stepTimeFx.release={at:now};}
+ if(active){const precise=stepTimeFx.precise;stepTimeFx.enter={at:now,...(precise&&RT.enabled&&RT.clock-precise.clockAt<=.5?{origin:{...precise.to},clockAt:RT.clock,duration:.12}:{})};stepTimeFx.release=null;}else{stepTimeFx.enter=null;stepTimeFx.release={at:now};}
+}
+function stepBeginPreciseDodge(from,to){
+ const dx=to.col-from.col,dy=to.row-from.row,dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+ stepTimeFx.precise={from:{...from},to:{...to},dir,clockAt:RT.clock};SFX.dodge();
 }
 const stepResetOriginal=singleStepReset;
-singleStepReset=function(){stepResetOriginal();stepInputUntil=0;stepVisualEvents.length=0;stepBossDefeats.clear();stepHealthDefeats.clear();stepTimeFx.active=false;stepTimeFx.enter=null;stepTimeFx.release=null;};
+singleStepReset=function(){stepResetOriginal();stepInputUntil=0;stepVisualEvents.length=0;stepBossDefeats.clear();stepHealthDefeats.clear();stepTimeFx.active=false;stepTimeFx.enter=null;stepTimeFx.release=null;stepTimeFx.precise=null;};
 function singleStepInputAction(type,dir){
  const required=stepRequiredExtraAction();
  if(required&&type!==required)return singleStepAct(type,dir);
@@ -181,13 +185,15 @@ animateMonsters=function(dt){
 };
 function stepDrawTimeField(now=performance.now()){
  const image=scrapImages['time-freeze-board'],fx=stepTimeFx;if(!image?.complete||!fx.active&&!fx.release)return;
- const w=FLOOR_R-FLOOR_L,h=FLOOR_B-FLOOR_T,cx=w/2,cy=h/2,surface=fx.surface||(fx.surface=document.createElement('canvas'));
+ const w=FLOOR_R-FLOOR_L,h=FLOOR_B-FLOOR_T,origin=fx.active&&fx.enter?.origin?gridToPixel(fx.enter.origin.col,fx.enter.origin.row):null;
+ const cx=origin?origin.x-FLOOR_L:w/2,cy=origin?origin.y-FLOOR_T:h/2,reach=Math.max(Math.hypot(cx,cy),Math.hypot(w-cx,cy),Math.hypot(cx,h-cy),Math.hypot(w-cx,h-cy)),surface=fx.surface||(fx.surface=document.createElement('canvas'));
  if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h;}
  const c=surface.getContext('2d');c.clearRect(0,0,w,h);c.globalCompositeOperation='source-over';c.globalAlpha=1;
  if(fx.active){
-  const t=fx.enter?Math.min(1,(now-fx.enter.at)/360):1;
-  ctx.save();ctx.globalAlpha=.25;ctx.drawImage(image,FLOOR_L,FLOOR_T,w,h);ctx.restore();c.globalAlpha=.5;c.drawImage(image,0,0,w,h);
-  if(t<1){const feather=w*150/720,outer=Math.max(.01,t*(Math.hypot(cx,cy)+feather)),inner=Math.max(0,outer-feather),g=c.createRadialGradient(cx,cy,inner,cx,cy,outer);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=g;c.fillRect(0,0,w,h);}else fx.enter=null;
+  const t=fx.enter?Math.min(1,fx.enter.clockAt===undefined?(now-fx.enter.at)/360:(RT.clock-fx.enter.clockAt)/fx.enter.duration):1;
+  ctx.save();ctx.globalAlpha=.25*(origin?t:1);ctx.drawImage(image,FLOOR_L,FLOOR_T,w,h);ctx.restore();c.globalAlpha=.5+(origin ? .18*Math.sin(Math.PI*t) : 0);c.drawImage(image,0,0,w,h);
+  if(t<1){const feather=w*150/720,outer=Math.max(.01,t*(reach+feather)),inner=Math.max(0,outer-feather),g=c.createRadialGradient(cx,cy,inner,cx,cy,outer);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=g;c.fillRect(0,0,w,h);}else fx.enter=null;
+  if(origin&&t<1){const radius=Math.max(1,t*reach),band=CELL*.35,g=c.createRadialGradient(cx,cy,Math.max(0,radius-band),cx,cy,radius+band);g.addColorStop(0,'#78eaff00');g.addColorStop(.35,'#78eaff88');g.addColorStop(.5,'#e4fdff');g.addColorStop(.65,'#78eaff88');g.addColorStop(1,'#78eaff00');c.globalCompositeOperation='source-over';c.globalAlpha=.7*Math.pow(1-t,.4);c.fillStyle=g;c.fillRect(0,0,w,h);}
  }else{
   const t=Math.max(0,(now-fx.release.at)/320);if(t>=1){fx.release=null;return;}
   c.globalAlpha=.625*(1-t*.65);c.drawImage(image,0,0,w,h);
@@ -279,7 +285,7 @@ drawMonsters=function(){
   const p=project(m.px,m.py),key=stepMonsterArt(m,now,ready),action=m._stepAction;
   const poison=stepPoisonAlpha(m,now);
   if(key){const size=CELL*(m.cfgId==='step_small'?.55:m.cfgId==='step_big'?1.05:.95),shake=m.cfgId==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
-  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30,p.y-38,60,68,poison,m);}
+  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;const scale=stepEnemyDefinition(m)?.visualScale||1;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30*scale,p.y-38*scale,60*scale,68*scale,poison,m);}
   if(m.cfgId==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
   if(m.weaponPoison?.appliedAt<=now){
    ctx.save();ctx.fillStyle='#9bea74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
@@ -317,6 +323,18 @@ drawMonsters=function(){
   }else if(e.type==='blast'&&age>=0&&age<360){const q=gridToPixel(e.col,e.row),p=project(q.x,q.y);scrapDraw('unit-effects-blast',p.x-CELL*1.5,p.y-CELL*1.5,CELL*3,CELL*3);}
  }
 };
+const stepDodgeMasks=new Map();
+function stepDrawPreciseDodge(){
+ const e=stepTimeFx.precise;if(!e)return;
+ const age=RT.clock-e.clockAt;if(!RT.enabled||age>=.35){stepTimeFx.precise=null;return;}if(age<0)return;
+ const key='hero-'+e.dir+'-move1',image=scrapImages[key];if(!image?.complete||!image.naturalWidth)return;
+ let mask=stepDodgeMasks.get(key);
+ if(!mask){mask=document.createElement('canvas');mask.width=image.naturalWidth;mask.height=image.naturalHeight;const c=mask.getContext('2d');c.drawImage(image,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#b8faff';c.fillRect(0,0,mask.width,mask.height);stepDodgeMasks.set(key,mask);}
+ ctx.save();ctx.globalCompositeOperation='screen';
+ for(let i=0;i<4;i++){const t=i/4,a=gridToPixel(e.from.col+(e.to.col-e.from.col)*t,e.from.row+(e.to.row-e.from.row)*t),p=project(a.x,a.y);ctx.globalAlpha=.65*(1-i*.16)*Math.pow(1-Math.max(0,age-.1)/.25,1.1);ctx.drawImage(mask,p.x-19.8,p.y-24,39.6,41.8);}
+ if(age<.06){const p=project(player.px,player.py);ctx.globalAlpha=.85*(1-age/.06);for(const [x,y]of [[-1,0],[1,0],[0,-1],[0,1]])ctx.drawImage(mask,p.x-19.8+x,p.y-24+y,39.6,41.8);}
+ ctx.restore();
+}
 function stepDrawDodge(now=performance.now()){
  for(const e of stepVisualEvents){if(e.type!=='dodge')continue;const age=now-e.at,ms=e.duration,a=gridToPixel(e.from.col,e.from.row),b=gridToPixel(e.to.col,e.to.row);
   if(age<ms+360){ctx.save();ctx.globalCompositeOperation='screen';ctx.filter='brightness(1.8)';for(let i=5;i>=1;i--){const sample=ms*(5-i)/5,life=age-sample;if(life<0||life>=360)continue;const t=sample/ms,p=project(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);scrapDraw('hero-'+e.dir+'-move'+(1+Math.min(2,Math.floor(sample/50))),p.x-19.8,p.y-24,39.6,41.8,.68*(1-Math.max(0,life-80)/280));}ctx.restore();}

@@ -9,6 +9,8 @@ for(const line of ['单步射击','敌人随之行动',...attackHelp,'右侧显�
 assert.doesNotMatch(intro,/回溯|消耗行动力|3 回合后引爆/);
 await page.keyboard.press('Space');
 assert.equal(await page.locator('#start-menu-modal').isVisible(),false);
+await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>stepSettings.open),true,'旧单步同样支持Esc打开设置');
+await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>stepSettings.open),false,'Esc返回旧单步游戏');
 await page.locator('#step-settings-button').press('Space');
 assert.ok(await page.locator('#step-settings').isVisible());
 const stepBeforeSettings=await page.evaluate(()=>SINGLE_STEP.step);

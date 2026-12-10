@@ -48,6 +48,10 @@ async function verify(){
     run('tests/timed-balance.browser.cjs');
     run('tests/timed-jumper.browser.cjs');
     run('tests/timed-ammo.browser.cjs');
+    run('tests/timed-mixed-red.browser.cjs');
+    run('tests/settings-pause.browser.cjs');
+    run('tests/precise-dodge-feedback.browser.cjs');
+    run('tests/timed-boss-room.browser.cjs');
     console.log('PASS: 正式版、自定义场、机制原型与旧规则回归检查通过');
   }finally{
     for(const name of ['combat-playtest.html','bullet-time-playtest.html']){

@@ -349,7 +349,8 @@ const stepOldEnterFloor=enterFloor;
 enterFloor=function(n){stepOldEnterFloor(n);singleStepReset();};
 document.removeEventListener('keydown',processHistoryKey);
 document.addEventListener('keydown',e=>{
- if(stepSettings.open||stepHistoryDialog.open)return;
+ if(stepSettings.open){if(e.code==='Escape'){e.preventDefault();if(!e.repeat)stepSettings.close();}return;}
+ if(stepHistoryDialog.open)return;
  if(e.code==='Space'&&e.target.id==='step-settings-button')return;
  const help=document.getElementById('help-modal');
  if(help.classList.contains('open')){
@@ -360,6 +361,7 @@ document.addEventListener('keydown',e=>{
  if(!gameStarted||gameOver||document.getElementById('start-menu-modal').classList.contains('show')){handlePlayerKey(e);return;}
  if(e.code==='KeyM'){e.preventDefault();if(!e.repeat)toggleWorldMap();return;}
  if(worldMapOpen){if(e.code==='Escape')toggleWorldMap(false);return;}
+ if(e.code==='Escape'){e.preventDefault();if(!e.repeat)stepOpenSettings();return;}
  const dirs={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
  if(dirs[e.code]||['Space','Escape','KeyE','KeyR'].includes(e.code))e.preventDefault();if(e.repeat)return;
  if(dirs[e.code])singleStepInputAction(e.code.startsWith('Arrow')?'shoot':'move',dirs[e.code]);
@@ -538,7 +540,7 @@ const stepStats=document.querySelector('.scrap-stats');
 document.querySelector('.scrap-state').innerHTML='<div>回合 <span id="scrap-phase" class="scrap-phase"></span></div><span id="scrap-turn"></span>';
 const stepHUDControls=document.createElement('div');
 stepHUDControls.className='step-hud-controls';
-stepHUDControls.innerHTML='<button type="button" id="step-settings-button" aria-haspopup="dialog" aria-controls="step-settings">设置</button>';
+stepHUDControls.innerHTML='<button type="button" id="step-settings-button" aria-haspopup="dialog" aria-controls="step-settings" aria-keyshortcuts="Escape" title="设置（Esc）">设置</button>';
 const stepSettings=document.createElement('dialog');
 stepSettings.id='step-settings';
 stepSettings.setAttribute('aria-labelledby','step-settings-title');
@@ -561,7 +563,8 @@ restart.onclick=()=>{
 };
 stepSettings.querySelector('.step-settings-options').append(sound,helpButton,restart);
 document.body.append(stepSettings);
-stepHUDControls.firstElementChild.onclick=()=>{refreshSoundLabel();stepSettings.showModal();};
+function stepOpenSettings(){refreshSoundLabel();if(!stepSettings.open)stepSettings.showModal();if(typeof rtClearHeld==='function')rtClearHeld();}
+stepHUDControls.firstElementChild.onclick=stepOpenSettings;
 document.getElementById('scrap-hud').append(stepHUDControls);
 document.getElementById('scrap-tools').remove();
 for(const [id,label] of [['scrap-atk','攻击力'],['scrap-range','射程']]){

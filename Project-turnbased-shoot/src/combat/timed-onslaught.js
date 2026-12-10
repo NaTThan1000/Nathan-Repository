@@ -12,7 +12,7 @@ rtEncounterStats=function(){
 function toState(){return toActive()?TO.room:null;}
 function toReturnScale(s=toState()){return s?Math.max(0,1-Math.max(0,s.elapsed-TO_CONFIG.pressureStartsAt)/TO_CONFIG.returnFadeSeconds):0;}
 function toNotice(text,color='#ffe294'){damageNumbers.push({x:player.px,y:player.py-16,text,life:1,maxLife:1,vx:0,vy:-12,color});}
-function toCredit(seconds){const s=toState();if(!s||s.ended)return 0;const amount=seconds*toReturnScale(s);s.remaining+=amount;s.returned+=amount;return amount;}
+function toCredit(seconds){const s=toState();if(!s||s.ended||s.bossRoom)return 0;const amount=seconds*toReturnScale(s);s.remaining+=amount;s.returned+=amount;return amount;}
 function toRecoveryRate(){return Math.max(1,TO_CONFIG.ammoRecoveryPerSecond+playerStats.fireRate-STEP_BASE_STATS.fireRate);}
 const toBaseCapacity=rtCapacity,toBasePistolTick=rtPistolTick;
 rtCapacity=function(){return toActive()?TO_CONFIG.ammoCapacity:toBaseCapacity();};
@@ -87,7 +87,7 @@ function toCatalog(){
   const text='限时激战 · WASD按次走格 · 方向键按次射击 · 射击不扣时 · 击杀续时 · 20 Combo双倍伤害 · G前进';
   document.getElementById('start-menu-subtitle').textContent='限时激战 · 6发回弹手枪 · 射击无间隔';
   document.getElementById('start-menu-controls').textContent=text;
-  document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒；累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
+  document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒（仅普通场）；Boss场无倒计时，Boss死亡立即停止补怪并取消出生预告，清完现有小怪后结算。普通场累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。两种一枪怪交替补入，每4只穿插1只普通怪；Boss场也补入一枪怪。红招充能1秒，仅最后0.3秒闪避可触发子弹时间。Esc打开设置并暂停，再按Esc或选择返回游戏继续。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
  }
  document.body.classList.toggle('timed-onslaught',toActive());
  const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive();if(toActive())weapon.value='pistol';
@@ -114,15 +114,37 @@ rtRunBuild=function(){
  finally{RT_RUN_CONFIG.stages=stages;RT_RUN_CONFIG.templates=templates;}
  for(const floor of Object.values(allFloors))if(floor.rooms[0].type==='boss')floor.rooms[0].grid=rtRunGrid(templates[1]);
 };
-function toMakeState(roster,total,initial=0){
+function toMakeState(roster,total,initial=0,scheduled=null){
  const kinds=[...new Set(roster)],offset=initial?(kinds.indexOf(roster.at(-1))+1)%kinds.length:0,queue=Array.from({length:Math.max(0,total-initial)},(_,i)=>kinds[(i+offset)%kinds.length]);
- return {remaining:TO_CONFIG.initialSeconds,timerMax:TO_CONFIG.initialSeconds,elapsed:0,returned:0,combo:0,lastHit:-Infinity,kills:0,total,initial,spawned:initial,queue,pending:[],coinDrops:[],nextSpawn:0,spawnInterval:TO_CONFIG.stream.fastIntervalSeconds,ended:false,eventDone:false,reason:null};
+ const bossRoom=roster.some(id=>MONSTER_DB[id]?.aiType?.startsWith('boss_'));
+ return {bossRoom,bossSeen:bossRoom&&monsters.some(m=>m.hp>0&&m.aiType?.startsWith('boss_')),bossDefeated:false,remaining:bossRoom?null:TO_CONFIG.initialSeconds,timerMax:TO_CONFIG.initialSeconds,elapsed:0,returned:0,combo:0,lastHit:-Infinity,kills:0,total,initial,spawned:initial,queue:scheduled??queue,pending:[],coinDrops:[],nextSpawn:0,spawnInterval:TO_CONFIG.stream.fastIntervalSeconds,ended:false,eventDone:false,reason:null};
+}
+function toUpdateBossState(s=toState()){
+ if(!s?.bossRoom||s.ended)return;
+ const alive=monsters.some(m=>m.hp>0&&m.aiType?.startsWith('boss_'));
+ if(alive)s.bossSeen=true;
+ if(!s.bossSeen||alive)return;
+ s.bossDefeated=true;s.queue.length=0;s.pending.length=0;s.total=s.spawned;
+ RT.enemySpawns=[];RT_RUN.deferred=RT_RUN.deferred.filter(d=>d.kind!=='monster');
+}
+const toBaseSpawnActor=rtSpawnActor,toBaseRunSpawn=rtRunSpawn;
+rtSpawnActor=function(...args){if(toState()?.bossDefeated)return null;return toBaseSpawnActor(...args);};
+rtRunSpawn=function(...args){if(toState()?.bossDefeated)return false;return toBaseRunSpawn(...args);};
+function toMixedQueue(roster,count,{boss=null}={}){
+ const fodder=TO_CONFIG.stream.fodder,ordinary=[...new Set(roster)].filter(id=>!fodder.includes(id)&&!MONSTER_DB[id]?.aiType?.startsWith('boss_'));
+ let light=0,heavy=0;const queue=[];
+ for(let i=0;i<count;i++){
+  if(boss&&i===0){queue.push(boss);continue;}
+  const index=boss?i-1:i;
+  queue.push(!boss&&ordinary.length&&(index+1)%(TO_CONFIG.stream.fodderPerOrdinary+1)===0?ordinary[heavy++%ordinary.length]:fodder[light++%fodder.length]);
+ }
+ return queue;
 }
 function toSpawnInterval(){return TO_CONFIG.stream.fastIntervalSeconds*(monsters.filter(m=>m.hp>0&&!m.arenaDummy).length>=TO_CONFIG.stream.crowdThreshold?TO_CONFIG.stream.crowdIntervalScale:1);}
 function toNewLayer(){
  const room=rtRunRoom(),run=rtRunState(),stage=currentFloor.stage||1;
- const roster=room.type==='boss'?[room.boss]:room.roster.map(id=>'step_'+id),total=room.type==='boss'?1:TO_CONFIG.stream.totals[stage-1];
- TO.room=toMakeState(roster,total);run.pending=TO.room.pending;run.waves=[];run.nextWave=0;run.gapUntil=null;
+ const boss=room.type==='boss'?room.boss:null,roster=boss?[boss]:room.roster.map(id=>'step_'+id),total=boss?1+TO_CONFIG.stream.bossFodderTotals[stage-1]:TO_CONFIG.stream.totals[stage-1];
+ TO.room=toMakeState(roster,total,0,toMixedQueue(roster,total,{boss}));run.pending=TO.room.pending;run.waves=[];run.nextWave=0;run.gapUntil=null;
  toQueue(TO_CONFIG.stream.initialCount);TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();
 }
 const toBaseEnter=enterFloor;
@@ -130,7 +152,7 @@ enterFloor=function(...args){if(toActive()){TO.room=null;toCloseEvent();}const r
 const toBaseQueue=rtRunQueueWave;
 rtRunQueueWave=function(){if(!toActive())return toBaseQueue();};
 function toQueue(count){
- const s=toState();if(!s||s.ended)return;const limit=s.elapsed>=TO_CONFIG.pressureStartsAt?TO_CONFIG.stream.lateAliveLimit:TO_CONFIG.stream.aliveLimit;
+ const s=toState();if(!s||s.ended||s.bossDefeated)return;const limit=s.elapsed>=TO_CONFIG.pressureStartsAt?TO_CONFIG.stream.lateAliveLimit:TO_CONFIG.stream.aliveLimit;
  count=Math.min(count,s.queue.length,Math.max(0,limit-monsters.filter(m=>m.hp>0&&!m.arenaDummy).length-s.pending.length));
  for(let i=0;i<count;i++){const id=s.queue[0],cell=rtRunChooseSpawn(id);if(!cell)break;s.queue.shift();s.pending.push({id,cell,start:RT.world,due:RT.world+TO_CONFIG.stream.warningSeconds});}
 }
@@ -143,12 +165,14 @@ const toBaseSpawnLegal=rtSpawnLegal;
 rtSpawnLegal=function(cell,...args){return toBaseSpawnLegal(cell,...args)&&(!toActive()||!toState()?.pending.some(e=>e.cell&&singleStepFootprint({size:MONSTER_DB[e.id]?.size||1},e.cell.col,e.cell.row).some(c=>stepVariantCellMatches(c,cell))));};
 function toCheckClear(){
  const s=toState();if(!s||s.ended||s.practice||stepSplitting||TO.shot)return;
+ toUpdateBossState(s);
  if(!s.queue.length&&!s.pending.length&&!hasMonstersAlive()&&!RT_RUN.deferred.some(d=>d.kind==='monster'))toFinish('cleared');
 }
 const toBaseRunTick=rtRunTick;
 rtRunTick=function(){
  if(!toActive())return toBaseRunTick();const s=toState();if(!s)return;
  if(s.ended){if(!RT_IS_ARENA)toBaseRunTick();return;}
+ toUpdateBossState(s);
  if(RT.freeze>0)return;
  rtFlushDeferred();
  for(const entry of [...s.pending])if(entry.due<=RT.world&&rtRunSpawn(entry)){s.pending.splice(s.pending.indexOf(entry),1);s.spawned++;}
@@ -196,6 +220,7 @@ rtMove=function(dir){
 };
 function toRewardBreak(m){
  const s=toState();if(!s||s.ended||m._toBreakPaid)return;m._toBreakPaid=true;
+ if(s.bossRoom)return;
  const amount=toCredit(TO_CONFIG.breakSeconds);toNotice('打断 +'+amount.toFixed(1)+'s');
 }
 const toBaseBreak=rtBreakMonster;
@@ -210,6 +235,8 @@ damageMonster=function(m,amount,...args){
  const dealt=Math.max(0,hp-m.hp);
  if(gauge&&dealt>0){gauge.breakHp=Math.max(0,gauge.breakHp-dealt);if(m.hp<=0){gauge.breakActive=false;toRewardBreak(m);recordRunStat('interrupts');}else if(gauge.breakHp<=0)rtBreakMonster(m,gauge);}
  if(hp>0&&m.hp<=0&&!m.arenaDummy&&!m._toKillPaid){m._toKillPaid=true;s.kills++;toCredit(TO_CONFIG.killSeconds[toKind(m)]);rtRunDropCoin(TO_CONFIG.killCoins[toKind(m)],m.col,m.row);}
+ toUpdateBossState(s);
+ if(s.bossDefeated)toCheckClear();
  return result;
 };
 const toBaseCoins=rtRunMonsterCoin;
@@ -220,7 +247,8 @@ const toBaseWorldTick=stepTestHooks.beforeRealtimeWorld;
 stepTestHooks.beforeRealtimeWorld=function(dt){
  if(toBaseWorldTick?.(dt)===false)return false;
  const s=toState();if(!s||s.ended)return;
- s.elapsed+=dt;s.remaining=Math.max(0,s.remaining-dt);
+ s.elapsed+=dt;if(s.bossRoom)return;
+ s.remaining=Math.max(0,s.remaining-dt);
  if(s.remaining<=0){toFinish('timeout');return false;}
 };
 // Combo跟随可操作的玩家时间，子弹时间内仍需保持命中。
@@ -237,7 +265,7 @@ const toBasePaused=rtPaused;
 rtPaused=function(){return Boolean(toActive()&&toEventDialog.open)||toBasePaused();};
 function toGiveItem(id){if(!ITEMS_DB[id])return;playerInventory.push(id);itemsCollected.push(id);recalcAllStats();updateItemBar();updateUI();}
 function toFinish(reason){
- const s=toState();if(!s||s.ended||gameOver)return;s.ended=true;s.reason=reason;s.combo=0;s.remaining=Math.max(0,s.remaining);rtClearHeld();rtEndFreeze();
+ const s=toState();if(!s||s.ended||gameOver)return;s.ended=true;s.reason=reason;s.combo=0;if(!s.bossRoom)s.remaining=Math.max(0,s.remaining);rtClearHeld();rtEndFreeze();
  s.queue=[];s.pending.length=0;RT.enemySpawns=[];RT.enemyMotions=[];RT.plans.clear();SINGLE_STEP.plans.clear();SINGLE_STEP.shots=[];monsters=[];RT_RUN.deferred=RT_RUN.deferred.filter(d=>d.kind!=='monster');inCombat=false;
  if(RT_IS_ARENA){toNotice(reason==='cleared'?'全部击杀 · 测试完成':'倒计时结束 · 测试完成');return;}
  toBaseClear();
@@ -295,8 +323,8 @@ new ResizeObserver(toLayout).observe(document.getElementById('main-column'));
 function toUpdateHUD(){
  const s=toState();toHUD.hidden=!toActive()||Boolean(s?.ended);rtHUD.hidden=!RT.enabled||toActive();if(!s)return;
  s.timerMax=Math.max(s.timerMax,s.remaining);
- document.getElementById('onslaught-time').textContent=(s.ended?(s.reason==='cleared'?'全部击杀':'时间到'):s.remaining.toFixed(1)+'s')+(RT.freeze>0?' · 冻结':'');
- const timer=document.getElementById('onslaught-timer'),ratio=Math.max(0,Math.min(1,s.remaining/s.timerMax));timer.firstElementChild.style.transform='scaleX('+ratio+')';
+ document.getElementById('onslaught-time').textContent=s.bossRoom?'':(s.ended?(s.reason==='cleared'?'全部击杀':'时间到'):s.remaining.toFixed(1)+'s')+(RT.freeze>0?' · 冻结':'');
+ const timer=document.getElementById('onslaught-timer'),ratio=s.bossRoom?0:Math.max(0,Math.min(1,s.remaining/s.timerMax));timer.hidden=Boolean(s.bossRoom);timer.firstElementChild.style.transform='scaleX('+ratio+')';
  timer.setAttribute('aria-valuenow',String(s.remaining));timer.setAttribute('aria-valuemax',String(s.timerMax));timer.classList.toggle('danger',!s.ended&&s.remaining<=10);timer.classList.toggle('frozen',RT.freeze>0);
  document.getElementById('onslaught-progress').textContent='击杀 '+s.kills+' · 已出现 '+s.spawned+'/'+s.total+' · 场上 '+monsters.filter(m=>m.hp>0&&!m.arenaDummy).length;
  toCombo.hidden=s.combo<2||s.ended;
@@ -305,7 +333,7 @@ function toUpdateHUD(){
  document.getElementById('onslaught-combo-bonus').textContent=boosted?'伤害 ×2':TO_CONFIG.combo.threshold+'连击 · 伤害×2';
  const comboTime=Math.max(0,TO_CONFIG.combo.windowSeconds-(RT.clock-s.lastHit)),comboBar=document.getElementById('onslaught-combo-timer');comboBar.firstElementChild.style.transform='scaleX('+Math.min(1,comboTime/TO_CONFIG.combo.windowSeconds)+')';comboBar.setAttribute('aria-valuenow',String(comboTime));
  if(TO.shownCombo!==s.combo){TO.shownCombo=s.combo;if(s.combo>=2){TO.comboAnimation?.cancel();TO.comboAnimation=toCombo.animate?.([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:150,easing:'ease-out'});}}
- document.getElementById('onslaught-pressure').textContent='弹药 '+RT.ammo+'/'+rtCapacity()+' · '+(s.elapsed<TO_CONFIG.pressureStartsAt?Math.ceil(TO_CONFIG.pressureStartsAt-s.elapsed)+'s后返时衰减':'返时效率 '+Math.round(toReturnScale(s)*100)+'%');
+ document.getElementById('onslaught-pressure').textContent='弹药 '+RT.ammo+'/'+rtCapacity()+(s.bossRoom?'':(' · '+(s.elapsed<TO_CONFIG.pressureStartsAt?Math.ceil(TO_CONFIG.pressureStartsAt-s.elapsed)+'s后返时衰减':'返时效率 '+Math.round(toReturnScale(s)*100)+'%')));
 }
 const toBaseHUD=rtUpdateHUD;
 rtUpdateHUD=function(){toBaseHUD();toUpdateHUD();};
@@ -369,7 +397,8 @@ if(RT_IS_ARENA){
   }
   const live=monsters.filter(m=>!m.arenaDummy),roster=live.length?live.map(m=>m.cfgId):['step_fixed','step_fighter'];
   const stream=document.getElementById('onslaught-stream').checked,total=stream?Math.max(live.length,Math.min(200,Math.max(1,Number(document.getElementById('onslaught-total').value)||48))):live.length;
-  TO.room=toMakeState(roster,total,live.length);TO.room.practice=!stream&&!live.length;toQueue(Math.max(0,TO_CONFIG.stream.initialCount-live.length));TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();toUpdateHUD();return r;
+  const boss=live.some(m=>m.aiType?.startsWith('boss_'));
+  TO.room=toMakeState(roster,total,live.length,stream?toMixedQueue(boss?[]:roster,total-live.length):[]);TO.room.practice=!stream&&!live.length;toQueue(Math.max(0,TO_CONFIG.stream.initialCount-live.length));TO.room.spawnInterval=toSpawnInterval();TO.room.nextSpawn=RT.world+TO.room.spawnInterval;toCatalog();toUpdateHUD();return r;
  };
  for(const id of ['onslaught-stream','onslaught-total'])document.getElementById(id).onchange=()=>arenaLoad(arena.editing);
 }

@@ -84,6 +84,10 @@ const SFX = (() => {
 
   // ===== 音效预设 =====
   const P = {
+    dodge:      () => {
+      tone('dodgeChime', 1568, { to: 2350, dur: 0.065, type: 'triangle', vol: 0.20, throttle: 100 });
+      tone('dodgeImpact', 125, { to: 55, dur: 0.14, type: 'sine', vol: 0.24, throttle: 100 });
+    },
     shoot:      () => tone('shoot', 880, { to: 440, dur: 0.06, vol: 0.08, throttle: 30 }),
     hit:        () => tone('hit', 300, { to: 140, dur: 0.07, type: 'triangle', vol: 0.10, throttle: 30 }),
     kill:       () => tone('kill', 180, { to: 55, dur: 0.20, type: 'sawtooth', vol: 0.14 }),

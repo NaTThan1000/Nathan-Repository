@@ -43,12 +43,13 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   arena.start={col:3,row:3};arena.placements=new Map([['8,1',{kind:'monster',id:'boss_jumper_i',col:8,row:1}]]);arenaLoad(false);const boss=monsters[0];
   const slam={type:'boss-phase',stage:'slam',to:{col:4,row:2},cells:[{col:4,row:2},{col:5,row:2},{col:4,row:3},{col:5,row:3}],attackColor:'red',hit:true};
   SINGLE_STEP.plans.set(boss.id,slam);RT.plans.set(boss.id,{plan:slam,start:0,due:1,early:false});
-  rtDodge({col:4,row:3});check(RT.freeze>0&&boss.col===4&&boss.row===2&&near(boss.px,gridToPixel(4,2).x),'闪避触发Boss提前落地后视觉和占格一致');
+  RT.world=RT.plans.get(boss.id).due-.3;rtDodge({col:4,row:3});check(RT.freeze>0&&boss.col===4&&boss.row===2&&near(boss.px,gridToPixel(4,2).x),'闪避触发Boss提前落地后视觉和占格一致');
   check(!boss.jumpAnimTimer&&!boss._stepJump&&!boss._visualPath.length,'清除旧跳跃动画');
   arenaKnockback(boss,1,0);check(boss.col===5&&near(boss.px,gridToPixel(5,2).x),'冻结Boss可被玩家击退');
   rtPlayerTick(.1);check(near(boss.px,gridToPixel(boss.col,boss.row).x),'冻结Boss不会视觉回弹');
   const draw=ctx.drawImage,draws=[];try{ctx.drawImage=function(...args){draws.push(args[0]);return draw.apply(this,args);};render();}finally{ctx.drawImage=draw;}
-  check(draws.at(-1)===stepTimeFx.surface,'冻结效果在全部场景内容之后绘制');
+  const fieldIndex=draws.lastIndexOf(stepTimeFx.surface),masks=[...stepDodgeMasks.values()];
+  check(fieldIndex>=0&&draws.slice(fieldIndex+1).every(image=>masks.includes(image)),'冻结层覆盖场景，精准闪避亮边残影单独绘制在其上');
   RT.freeze=2;RT.freezeMax=2;rtUpdateHUD();check(document.querySelector('#rt-bullet-time i').style.width==='100%','子弹时间满进度');rtPlayerTick(.5);rtUpdateHUD();
   check(document.querySelector('#rt-bullet-time i').style.width==='75%'&&document.querySelector('#rt-bullet-time span').textContent.includes('1.5'),'倒计时同步缩短');
  });

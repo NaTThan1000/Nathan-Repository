@@ -13,7 +13,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   check(TO.room.pending.length===1,'开场逐只预告');RT.world=.6;rtRunTick();check(monsters.length===1,'第一只实际生成');
   RT.world=.75;rtRunTick();check(TO.room.pending.length===1,'未杀完即逐只补入');RT.world=1.35;rtRunTick();check(monsters.length===2,'原怪存活仍继续补入');
   enterFloor(1);playerStats.hp=playerStats.maxHp=1000;
-  let maxAlive=0;for(let i=0;i<900&&!TO.room.ended;i++){rtPlayerTick(.1);maxAlive=Math.max(maxAlive,monsters.length);for(const m of [...monsters])damageMonster(m,100000);toCheckClear();}
+  TO.room.remaining=1000;let maxAlive=0;for(let i=0;i<900&&!TO.room.ended;i++){rtPlayerTick(.1);maxAlive=Math.max(maxAlive,monsters.length);for(const m of [...monsters])damageMonster(m,100000);toCheckClear();}
   check(TO.room.ended&&TO.room.reason==='cleared'&&TO.room.kills===48&&TO.room.spawned===48,'有限总量全部出现并被击杀才清层，不因短暂场上清零结束');
   for(let i=0;i<15;i++)rtPlayerTick(.1);
   check(toEventDialog.open&&playerInventory.includes('single_step_attack'),'清层有保底成长与随机事件');
@@ -24,7 +24,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   toSetMode('interrupt');check(!RT.enabled&&ITEMS_DB.single_step_fire_rate.name==='射速+','旧单步射速目录恢复');
   document.querySelector('#rt-mode').value='onslaught';toSetMode('onslaught');startGameFromMenu();playerStats.hp=playerStats.maxHp=1000;
   for(let floor=1;floor<=18;floor++){
-   check(currentFloor.floorNum===floor,'前进到第'+floor+'场');TO.room.remaining=.01;rtPlayerTick(.02);check(TO.room.ended&&TO.room.reason==='timeout'&&monsters.length===0&&!TO.room.pending.length&&!RT.enemySpawns.length,'超时停止敌人及所有待生成');
+   check(currentFloor.floorNum===floor,'前进到第'+floor+'场');if(TO.room.bossRoom){RT.world=.6;rtRunTick();check(monsters.some(m=>m.aiType?.startsWith('boss_')),'Boss房必须生成并击败Boss');for(const m of [...monsters])damageMonster(m,100000);toCheckClear();check(TO.room.ended&&TO.room.reason==='cleared','Boss房击杀后结算');for(let i=0;i<15;i++)rtPlayerTick(.1);}else{TO.room.remaining=.01;rtPlayerTick(.02);check(TO.room.ended&&TO.room.reason==='timeout'&&monsters.length===0&&!TO.room.pending.length&&!RT.enemySpawns.length,'普通场超时停止敌人及所有待生成');}
    const kind=TO.event.kind,buttons=[...toEventDialog.querySelectorAll('button:not(:disabled)')];(kind==='shop'||kind==='curse'?buttons.at(-1):buttons[0]).click();
    check(TO.room.eventDone,'每层事件完成');rtRunAdvance();if(!gameOver&&currentFloor.floorNum===floor)rtRunAdvance();
   }
