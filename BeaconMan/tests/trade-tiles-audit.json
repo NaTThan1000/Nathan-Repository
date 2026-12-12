@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "columns": 4,
+      "categories": [
+        "食品",
+        "材料"
+      ],
+      "goods": [
+        4,
+        24
+      ],
+      "tiles": "方格／图标／名称／稀有度与仓库一致",
+      "quantity": "跨分类累计、加减和滚动位置正确",
+      "bounds": {
+        "dialogTop": 125,
+        "warehouseTop": 125,
+        "overflow": false
+      }
+    },
+    {
+      "width": 1024,
+      "columns": 4,
+      "categories": [
+        "食品",
+        "材料"
+      ],
+      "goods": [
+        4,
+        24
+      ],
+      "tiles": "方格／图标／名称／稀有度与仓库一致",
+      "quantity": "跨分类累计、加减和滚动位置正确",
+      "bounds": {
+        "dialogTop": 125,
+        "warehouseTop": 125,
+        "overflow": false
+      }
+    },
+    {
+      "width": 390,
+      "columns": 4,
+      "categories": [
+        "食品",
+        "材料"
+      ],
+      "goods": [
+        4,
+        24
+      ],
+      "tiles": "方格／图标／名称／稀有度与仓库一致",
+      "quantity": "跨分类累计、加减和滚动位置正确",
+      "bounds": {
+        "dialogTop": 271,
+        "warehouseTop": 663,
+        "overflow": false
+      }
+    }
+  ],
+  "errors": [],
+  "network": []
+}

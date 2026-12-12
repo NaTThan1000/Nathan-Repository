@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "tabs": [
+        "食物",
+        "材料",
+        "发电",
+        "道具"
+      ],
+      "powerItems": [
+        "wood",
+        "coal",
+        "fuel"
+      ],
+      "materialItems": 61,
+      "rarities": "正确",
+      "trade": "跨页选择并一次结算正确",
+      "reload": "数量保留",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tabs": [
+        "食物",
+        "材料",
+        "发电",
+        "道具"
+      ],
+      "powerItems": [
+        "wood",
+        "coal",
+        "fuel"
+      ],
+      "materialItems": 61,
+      "rarities": "正确",
+      "trade": "跨页选择并一次结算正确",
+      "reload": "数量保留",
+      "overflow": false
+    }
+  ],
+  "emptyPowerTab": "空页签保留40空格",
+  "errors": [],
+  "network": []
+}

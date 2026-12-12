@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "weather": "clear",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "weather": "cloudy",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "weather": "rain",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "weather": "downpour",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "weather": "smog",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "weather": "typhoon",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "weather": "clear",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "weather": "cloudy",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "weather": "rain",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "weather": "downpour",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "weather": "smog",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "weather": "typhoon",
+      "weatherLabel": "图标与文字正确",
+      "day": "浅蓝rgb(223,237,248)",
+      "night": "蓝色rgb(166,191,216)",
+      "labelContrast": "4.83",
+      "columns": 4,
+      "overflow": false
+    }
+  ],
+  "uniqueWeatherIcons": 6,
+  "errors": [],
+  "network": []
+}

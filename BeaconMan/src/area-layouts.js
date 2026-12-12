@@ -47,7 +47,7 @@
     const fish=target(beach,'fishing','钓鱼台',0,5.7,2.8,2.4,{height:2.1});box(fish.group,2.8,.22,2.4,m.wood,0,.1,0);for(let i=0;i<6;i++)box(fish.group,2.75,.05,.33,m.lightWood,0,.25,-1+i*.38);
     const rod=cyl(fish.group,.03,.06,2.8,m.darkWood,.6,1.55,0,8);rod.rotation.z=-.45;
     const line=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(1.2,2.8,0),new THREE.Vector3(2.3,.25,.8)]);fish.group.add(new THREE.Line(line,new THREE.LineBasicMaterial({color:'#e8dbb7'})));
-    follow(target(beach,'salvage-safe','小型垃圾堆 · 低风险',3.7,6,3.6,1.8,{height:1}),placeImported(beach,find(beachCopy,'beach-driftwood'),3.7,6),'box');
+    follow(target(beach,'salvage-safe','小型垃圾堆 · 低级打捞',3.7,6,3.6,1.8,{height:1}),placeImported(beach,find(beachCopy,'beach-driftwood'),3.7,6),'box');
     const deep=target(beach,'salvage-deep','大型垃圾堆 · 危险',7,3.6,3.2,2.8,{height:2.1});
     for(let i=0;i<7;i++){const o=box(deep.group,1.5,.15,.42,i%2?m.darkWood:m.wood,Math.sin(i*1.6)*.8,.15+i*.13,Math.cos(i)*.6);o.rotation.set(i*.04,i*.8,.1);}cyl(deep.group,.38,.45,1.25,m.blue,-1,.65,.1);crate(deep.group,.7,-.3,.8);exit(beach,-4.2,-3.8,{x:-10,z:-7.6});
     function sync(){

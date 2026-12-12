@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-11",
+  "screens": [
+    {
+      "width": 1440,
+      "file": "tests/food-rarity-1440.png",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "file": "tests/food-rarity-390.png",
+      "columns": 4,
+      "overflow": false
+    }
+  ],
+  "colors": [
+    {
+      "id": "food1",
+      "rarity": "green",
+      "normal": "rgb(211, 232, 198)",
+      "selected": "rgb(211, 232, 198)",
+      "hover": "rgb(196, 223, 179)"
+    },
+    {
+      "id": "food2",
+      "rarity": "blue",
+      "normal": "rgb(205, 226, 243)",
+      "selected": "rgb(205, 226, 243)",
+      "hover": "rgb(187, 216, 238)"
+    },
+    {
+      "id": "food3",
+      "rarity": "purple",
+      "normal": "rgb(226, 212, 239)",
+      "selected": "rgb(226, 212, 239)",
+      "hover": "rgb(213, 193, 232)"
+    },
+    {
+      "id": "foodSlow",
+      "rarity": "blue",
+      "normal": "rgb(205, 226, 243)",
+      "selected": "rgb(205, 226, 243)",
+      "hover": "rgb(187, 216, 238)"
+    },
+    {
+      "id": "kelp",
+      "rarity": "green",
+      "normal": "rgb(211, 232, 198)",
+      "selected": "rgb(211, 232, 198)",
+      "hover": "rgb(196, 223, 179)"
+    },
+    {
+      "id": "fish",
+      "rarity": "blue",
+      "normal": "rgb(205, 226, 243)",
+      "selected": "rgb(205, 226, 243)",
+      "hover": "rgb(187, 216, 238)"
+    },
+    {
+      "id": "crab",
+      "rarity": "purple",
+      "normal": "rgb(226, 212, 239)",
+      "selected": "rgb(226, 212, 239)",
+      "hover": "rgb(213, 193, 232)"
+    },
+    {
+      "id": "conch",
+      "rarity": "blue",
+      "normal": "rgb(205, 226, 243)",
+      "selected": "rgb(205, 226, 243)",
+      "hover": "rgb(187, 216, 238)"
+    },
+    {
+      "id": "water",
+      "rarity": "green",
+      "normal": "rgb(211, 232, 198)",
+      "selected": "rgb(211, 232, 198)",
+      "hover": "rgb(196, 223, 179)"
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "waterUsed": {
+    "disabled": true,
+    "background": "rgb(227, 230, 223)",
+    "filter": "grayscale(1)",
+    "count": "0/1"
+  },
+  "trade": [
+    {
+      "id": "food1",
+      "color": "rgb(211, 232, 198)",
+      "disabled": false
+    },
+    {
+      "id": "food2",
+      "color": "rgb(205, 226, 243)",
+      "disabled": false
+    },
+    {
+      "id": "food3",
+      "color": "rgb(226, 212, 239)",
+      "disabled": false
+    },
+    {
+      "id": "foodSlow",
+      "color": "rgb(205, 226, 243)",
+      "disabled": false
+    },
+    {
+      "id": "kelp",
+      "color": "rgb(211, 232, 198)",
+      "disabled": false
+    },
+    {
+      "id": "fish",
+      "color": "rgb(205, 226, 243)",
+      "disabled": false
+    },
+    {
+      "id": "crab",
+      "color": "rgb(226, 212, 239)",
+      "disabled": false
+    },
+    {
+      "id": "conch",
+      "color": "rgb(205, 226, 243)",
+      "disabled": false
+    },
+    {
+      "id": "water",
+      "color": "rgb(227, 230, 223)",
+      "disabled": true
+    }
+  ],
+  "sellSelected": {
+    "color": "rgb(205, 226, 243)",
+    "selected": true
+  }
+}

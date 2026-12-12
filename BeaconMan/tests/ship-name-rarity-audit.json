@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "forecast": [
+        {
+          "name": "沿岸渔船",
+          "rarity": "green",
+          "fill": "rgb(211, 232, 198)",
+          "border": "solid",
+          "children": 0
+        },
+        {
+          "name": "商贸货轮",
+          "rarity": "blue",
+          "fill": "rgb(205, 226, 243)",
+          "border": "solid",
+          "children": 0
+        },
+        {
+          "name": "远洋客轮",
+          "rarity": "purple",
+          "fill": "rgb(226, 212, 239)",
+          "border": "solid",
+          "children": 0
+        },
+        {
+          "name": "科考船",
+          "rarity": "orange",
+          "fill": "rgb(243, 217, 179)",
+          "border": "solid",
+          "children": 0
+        }
+      ],
+      "report": "四档底色与纯船名正确",
+      "journal": "四档底色与纯船名正确",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "forecast": [
+        {
+          "name": "沿岸渔船",
+          "rarity": "green",
+          "fill": "rgb(211, 232, 198)",
+          "border": "solid",
+          "children": 0
+        },
+        {
+          "name": "商贸货轮",
+          "rarity": "blue",
+          "fill": "rgb(205, 226, 243)",
+          "border": "solid",
+          "children": 0
+        },
+        {
+          "name": "远洋客轮",
+          "rarity": "purple",
+          "fill": "rgb(226, 212, 239)",
+          "border": "solid",
+          "children": 0
+        },
+        {
+          "name": "科考船",
+          "rarity": "orange",
+          "fill": "rgb(243, 217, 179)",
+          "border": "solid",
+          "children": 0
+        }
+      ],
+      "report": "四档底色与纯船名正确",
+      "journal": "四档底色与纯船名正确",
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "network": []
+}

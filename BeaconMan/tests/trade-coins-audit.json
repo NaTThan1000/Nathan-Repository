@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "buyPrices": 28,
+      "coin": "复用HUD金币图标，位于数字之后",
+      "sellPrice": "正确",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "buyPrices": 28,
+      "coin": "复用HUD金币图标，位于数字之后",
+      "sellPrice": "正确",
+      "columns": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "buyPrices": 28,
+      "coin": "复用HUD金币图标，位于数字之后",
+      "sellPrice": "正确",
+      "columns": 4,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "network": []
+}

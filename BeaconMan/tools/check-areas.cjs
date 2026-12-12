@@ -19,7 +19,7 @@ async function main(){
    const layout=await p.evaluate(()=>{const h=document.querySelector('.game-hud'),r=h.getBoundingClientRect(),z=Number(getComputedStyle(h).zIndex),modal=Number(getComputedStyle(document.getElementById('game-modal')).zIndex);return{z,modal,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};});
    assert.ok(layout.z>layout.modal);assert.ok(layout.right<=layout.width&&layout.bottom<=layout.height);
   }
-  async function load(change){const s=Sim.createGame().getState();change?.(s);await p.evaluate(s=>localStorage.setItem('beaconman-game-v3',JSON.stringify(s)),s);await p.reload();await p.waitForFunction(()=>window.beaconGame&&window.beaconWorld);}
+  async function load(change){const s=Sim.createGame().getState();change?.(s);await p.evaluate(s=>localStorage.setItem('beaconman-game-v5',JSON.stringify(s)),s);await p.reload();await p.waitForFunction(()=>window.beaconGame&&window.beaconWorld);}
   async function enter(id){if((await menu()).view)await p.evaluate(()=>beaconGameUI.close());await p.evaluate(id=>window.dispatchEvent(new CustomEvent('beacon:enter-zone',{detail:{id}})),id);assert.equal((await world()).area,id);}
   async function moveToward(x,z){const q=(await world()).position,yaw=await p.evaluate(()=>beaconDemo.getEditorState().camera.yaw*Math.PI/180),dx=x-q.x,dz=z-q.z,h=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=-dx*Math.sin(yaw)-dz*Math.cos(yaw),keys=[];
    if(Math.abs(h)>Math.abs(v)*.38)keys.push(h>0?'ArrowRight':'ArrowLeft');if(Math.abs(v)>Math.abs(h)*.38)keys.push(v>0?'ArrowUp':'ArrowDown');
@@ -29,9 +29,9 @@ async function main(){
    for(let n=0;n<95;n++){if((await world()).nearFacility===id)return;await moveToward(t.x,t.z);}throw new Error('无法走到设施 '+area+'/'+id+' '+JSON.stringify(await world()));
   }
   async function use(id){await walk(id);await p.keyboard.press('Space');assert.ok((await menu()).view,'设施没有打开菜单 '+id);}
-  async function adjustBuy(id,n){for(let i=0;i<n;i++)await click('[data-action="trade-adjust"][data-item="'+id+'"][data-delta="1"]');}
-  async function addSell(id,n){await confirm('[data-action="trade-tab"][data-tab="sell"]');await confirm('[data-action="inventory-tab"][data-tab="'+(Sim.FOODS[id]?'food':'materials')+'"]');for(let i=0;i<n;i++)await click('#warehouse-panel [data-action="sell-add"][data-item="'+id+'"]');}
-  async function confirm(selector,acceptNight=true){await auditHud();const before=await state();await p.locator(selector).focus();await p.keyboard.press('Enter');
+  async function adjustBuy(id,n){await confirm('[data-action="trade-tab"][data-tab="'+'buy'+'"]');for(let i=0;i<n;i++)await click('[data-action="trade-adjust"][data-item="'+id+'"][data-delta="1"]');}
+  async function addSell(id,n){await confirm('[data-action="trade-tab"][data-tab="sell"]');await confirm('[data-action="inventory-tab"][data-tab="'+(Sim.FOODS[id]?'food':Sim.FUELS[id]?'power':'materials')+'"]');for(let i=0;i<n;i++)await click('#warehouse-panel [data-action="sell-add"][data-item="'+id+'"]');}
+  async function confirm(selector,acceptNight=true){await auditHud();const before=await state();await p.locator(selector).first().focus();await p.keyboard.press('Enter');
    if((await menu()).view==='night-confirm'){
     assert.equal(await p.locator('.night-confirm-message').textContent(),'如果深夜进行活动，第二天将在下午2时起床，确认是否进行？');assert.deepEqual(await state(),before,'确认前不应改变经营状态');
     if(acceptNight){await p.locator('[data-action="night-proceed"]').focus();await p.keyboard.press('Enter');}
@@ -44,10 +44,10 @@ async function main(){
    const d=await p.evaluate(()=>({s:beaconDemo.getState(),e:beaconDemo.getEditorState(),l:beaconDemo.getLayout()}));assert.equal(d.e.camera.viewHeight,24);assert.equal(d.s.baseSpeed,7.68);assert.equal(d.l.objects['lighthouse-tower'].scale[0],3);
    assert.equal(await p.locator('#error').evaluate(e=>e.classList.contains('visible')),false);
   });
-  await check('主界面仓库三个页签可查看；场景外不能进食，空格不会确认菜单',async()=>{
-   const before=await state();await click('[data-action="inventory"]');assert.equal(await p.locator('.inventory-tabs button').count(),3);
+  await check('主界面仓库四个页签可查看；场景外不能进食，空格不会确认菜单',async()=>{
+   const before=await state();await click('[data-action="inventory"]');assert.equal(await p.locator('.inventory-tabs button').count(),4);
    assert.equal(await p.locator('[data-action="eat"]').count(),0);await p.keyboard.press('Space');assert.deepEqual(await state(),before);
-   await confirm('[data-action="inventory-tab"][data-tab="materials"]');assert.equal(await p.locator('.inventory-cell').count(),40);assert.equal(await p.locator('button.inventory-cell').count(),4);
+   await confirm('[data-action="inventory-tab"][data-tab="materials"]');assert.equal(await p.locator('.inventory-cell').count(),40);assert.equal(await p.locator('button.inventory-cell').count(),7);
    await confirm('[data-action="inventory-tab"][data-tab="items"]');assert.match(await p.locator('#warehouse-panel').textContent(),/尚未获得道具/);
    await esc();assert.equal((await menu()).view,null);assert.equal((await world()).area,null);assert.deepEqual(await state(),before);
   });
@@ -101,17 +101,49 @@ async function main(){
   });
   await check('厨房打开同一背包食物页，可回车吃饭；外层背包仍只读',async()=>{
    await load(s=>{s.stamina=1;});await enter('home');await use('kitchen');assert.equal((await menu()).view,'inventory');assert.equal((await menu()).params.kitchen,true);
-   const before=await state();await p.locator('[data-action="eat"][data-food="food1"]').focus();await p.keyboard.press('Space');assert.deepEqual(await state(),before);
+   const before=await state();assert.equal(await p.locator('button.inventory-cell').first().getAttribute('data-item'),'water');await click('.inventory-cell[data-item="food1"]');await p.locator('[data-action="eat"][data-food="food1"]').focus();await p.keyboard.press('Space');assert.deepEqual(await state(),before);
    await p.keyboard.press('Enter');assert.equal((await state()).stamina,2);assert.equal((await state()).slot,0);
    await esc();await click('[data-action="inventory"]');assert.equal(await p.locator('[data-action="eat"]').count(),0);await esc();
+  });
+  await check('八种食物格只显示图标名称数量，详情显示恢复效果，厨房食用海产',async()=>{
+   await load(s=>{s.stamina=1;for(const id of Object.keys(Sim.FOODS))s.inventory[id]=2;});await enter('home');await use('kitchen');
+   assert.equal(await p.locator('button.inventory-cell').count(),9);
+   for(const [id,food]of Object.entries(Sim.FOODS)){
+    const cell=p.locator('.inventory-cell[data-item="'+id+'"]');assert.equal(await cell.locator('.slot-name').textContent(),food.name);assert.equal(await cell.locator('.slot-effect').count(),0);assert.equal(await cell.locator('[data-resource-icon="'+id+'"]').count(),1);
+    await click('.inventory-cell[data-item="'+id+'"]');assert.match(await p.locator('.warehouse-detail').textContent(),new RegExp(food.description));
+   }
+   assert.doesNotMatch(await p.locator('#warehouse-panel').textContent(),/炖汤|便当|热餐/);
+   await p.screenshot({path:path.join(root,'tests','food-variants-1440.png')});
+   await click('.inventory-cell[data-item="fish"]');await confirm('[data-action="eat"]');assert.equal((await state()).stamina,3);assert.equal((await state()).inventory.fish,1);assert.equal((await state()).slot,0);
+   await click('.inventory-cell[data-item="conch"]');await confirm('[data-action="eat"]');assert.equal((await state()).foodEffect.active,true);assert.match(await p.locator('.food-effect-badge').textContent(),/持续饱腹/);
+   await click('.inventory-cell[data-item="foodSlow"]');assert.equal(await p.locator('[data-action="eat"]').isDisabled(),true);
+   await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#warehouse-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await p.screenshot({path:path.join(root,'tests','food-variants-390.png')});await p.setViewportSize({width:1440,height:1000});await esc();
+  });
+  await check('清水占食物格，厨房饮用后置灰，刷新与切页保留，次日恢复',async()=>{
+   await load(s=>{s.stamina=2;});await click('[data-action="inventory"]');assert.equal(await p.locator('.inventory-cell[data-item="water"]').count(),1);await click('.inventory-cell[data-item="water"]');assert.equal(await p.locator('[data-action="water"]').count(),0);await esc();
+   await enter('home');await use('kitchen');await click('.inventory-cell[data-item="water"]');const before=await state();await confirm('[data-action="water"]');const after=await state();assert.equal(after.stamina,3);assert.equal(after.slot,before.slot);assert.deepEqual(after.inventory,before.inventory);assert.equal(after.waterUsed,true);
+   const cell=p.locator('.inventory-cell[data-item="water"]');assert.equal(await cell.isDisabled(),true);assert.match(await cell.getAttribute('class'),/daily-used/);assert.equal(await cell.locator('.slot-count').textContent(),'0/1');assert.equal(await cell.evaluate(e=>getComputedStyle(e).filter),'grayscale(1)');assert.equal(await p.locator('[data-action="water"]').isDisabled(),true);await p.screenshot({path:path.join(root,'tests','water-used.png')});
+   await confirm('[data-action="inventory-tab"][data-tab="materials"]');assert.equal(await p.locator('[data-item="water"]').count(),0);await confirm('[data-action="inventory-tab"][data-tab="food"]');assert.equal(await cell.isDisabled(),true);
+   await p.reload();await p.waitForFunction(()=>window.beaconGame&&window.beaconWorld);await click('[data-action="inventory"]');assert.equal(await cell.isDisabled(),true);await esc();
+   while((await state()).slot<5){await confirm('[data-action="wait"]');await esc();}
+   await enter('home');await use('bed');await confirm('[data-action="overnight"]');assert.equal((await state()).day,2);assert.equal((await state()).waterUsed,false);await esc();await esc();await use('kitchen');assert.equal(await cell.isDisabled(),false);assert.equal(await cell.locator('.slot-count').textContent(),'1/1');assert.equal(await cell.evaluate(e=>getComputedStyle(e).filter),'none');
+   await click('.inventory-cell[data-item="water"]');assert.equal(await p.locator('[data-action="water"]').isDisabled(),true);assert.equal((await state()).waterUsed,false);await esc();
+  });
+  await check('食物用尽后清水仍保留一格；海产可卖，清水不可加入订单',async()=>{
+   await load(s=>{for(const id of Object.keys(Sim.FOODS))s.inventory[id]=0;});await click('[data-action="inventory"]');assert.equal(await p.locator('button.inventory-cell').count(),1);assert.equal(await p.locator('.inventory-cell[data-item="water"]').count(),1);await esc();
+   await load(s=>{s.slot=2;s.inventory.crab=2;});await enter('dock');await use('merchant');await addSell('crab',1);assert.equal(await p.locator('[data-quantity="crab"]').textContent(),'1');assert.equal(await p.locator('.inventory-cell[data-item="water"]').isDisabled(),true);const before=await state();await confirm('[data-action="trade"]');assert.equal((await state()).inventory.crab,1);assert.equal((await state()).money,before.money+25);assert.equal((await state()).waterUsed,false);await esc();await esc();
+  });
+  await check('原v3存档保留食物、饮水与持续效果，补齐海产并正常打开仓库',async()=>{
+   await load(s=>{s.waterUsed=true;s.foodEffect={active:true,elapsed:1};s.inventory.food3=7;for(const stock of [s.inventory,...Object.values(s.market)])for(const id of ['kelp','fish','crab','conch'])delete stock[id];});
+   const s=await state();assert.equal(s.inventory.food3,7);assert.equal(s.inventory.fish,0);assert.equal(s.waterUsed,true);assert.deepEqual(s.foodEffect,{active:true,elapsed:1});await click('[data-action="inventory"]');assert.equal(await p.locator('.inventory-cell[data-item="food3"] .slot-name').textContent(),'肉罐头');assert.equal(await p.locator('.inventory-cell[data-item="water"]').isDisabled(),true);await esc();
   });
   await check('床可达，小憩推进一格恢复2点；菜单Esc返回床，再返回场景',async()=>{
    await load(s=>{s.stamina=1;});await enter('home');await use('bed');assert.equal((await menu()).view,'bed');await confirm('[data-action="nap"]');assert.equal((await state()).stamina,3);assert.equal((await state()).slot,1);
    assert.equal((await menu()).view,'report');await esc();assert.equal((await menu()).view,'bed');await esc();assert.equal((await menu()).view,null);assert.equal((await world()).area,'home');
   });
-  await check('电视可达，仅显示今天明天和八个时段船期天气，查询免费',async()=>{
-   await load();await enter('home');await use('tv');const before=await state();assert.equal((await menu()).view,'tv');assert.equal(await p.locator('[data-action="forecast"]').count(),2);assert.equal(await p.locator('.game-table tbody tr').count(),8);
-   await confirm('[data-action="forecast"][data-index="1"]');assert.match(await p.locator('.game-note').textContent(),/第2天/);assert.equal(await p.locator('.game-table tbody tr').count(),8);assert.deepEqual(await state(),before);await esc();
+  await check('电视可达，今天明天同屏16张卡片，四列两日标题完整，查询免费',async()=>{
+   await load();await enter('home');await use('tv');const before=await state();assert.equal((await menu()).view,'tv');assert.equal(await p.locator('[data-action="forecast"]').count(),0);assert.equal(await p.locator('.forecast-day').count(),2);assert.equal(await p.locator('.forecast-card').count(),16);assert.deepEqual(await p.locator('.forecast-day-head h3').allTextContents(),['今天（第1天）','明天（第2天）']);
+   for(const section of await p.locator('.forecast-day').all()){assert.equal(await section.locator('.forecast-card').count(),8);assert.equal(await section.locator('.forecast-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),4);}await p.locator('.forecast-day').nth(1).scrollIntoViewIfNeeded();assert.deepEqual(await state(),before);await esc();
   });
   await check('发电站可步行交互；沿用检修升级，操作先于同格通航',async()=>{
    await load();await enter('lighthouse');await use('generator');assert.equal((await menu()).view,'generator');await confirm('[data-action="maintain"]');assert.equal((await state()).facilities.generator.condition,100);assert.equal((await state()).stamina,3);assert.equal((await state()).slot,1);await esc();assert.equal((await menu()).view,'generator');await esc();
@@ -119,25 +151,25 @@ async function main(){
   await check('码头无船时无贸易交互，有船后沿原栈桥行走并整单交易',async()=>{
    await load();await enter('dock');let boat=await p.evaluate(()=>beaconWorld.getAreas().find(a=>a.id==='dock').targets.find(t=>t.id==='merchant'));assert.equal(boat.enabled,false);
    for(let i=0;i<22;i++){const pos=(await world()).position;if(Math.hypot(pos.x+1,pos.z-7.2)<.65)break;await moveToward(-1,7.2);}await p.keyboard.press('Space');assert.equal((await menu()).view,null);
-   await load(s=>{s.slot=1;});await enter('dock');await use('merchant');assert.equal((await menu()).view,'trade');const before=await state();
+   await load(s=>{s.slot=2;s.honorLevel=6;s.money=100;});await enter('dock');await use('merchant');assert.equal((await menu()).view,'trade');const before=await state();
    await adjustBuy('fuel',1);await adjustBuy('wood',1);await confirm('[data-action="trade"]');assert.equal((await state()).slot,2);assert.equal((await state()).stamina,before.stamina);assert.equal((await state()).inventory.fuel,before.inventory.fuel+1);assert.equal((await state()).inventory.wood,before.inventory.wood+1);await esc();await esc();
   });
-  await check('商船离港后船模型与交互同时消失，返回不会打开空交易',async()=>{
-   await load(s=>{s.slot=3;});await enter('dock');await use('merchant');await addSell('wood',1);await confirm('[data-action="trade"]');assert.equal((await state()).slot,4);await esc();assert.equal((await menu()).view,null);assert.equal((await world()).area,'dock');assert.equal(await p.evaluate(()=>beaconWorld.getAreas().find(a=>a.id==='dock').targets.find(t=>t.id==='merchant').enabled),false);
+  await check('傍晚免费交易后商队仍在港，推进至深夜1才离开且隐藏模型与交互',async()=>{
+   await load(s=>{s.slot=4;});await enter('dock');await use('merchant');await addSell('wood',1);await confirm('[data-action="trade"]');assert.equal((await state()).slot,4);await esc();assert.equal((await menu()).view,'trade');assert.equal(await p.evaluate(()=>beaconWorld.getAreas().find(a=>a.id==='dock').targets.find(t=>t.id==='merchant').enabled),true);await esc();await click('[data-action="wait"]');await esc();assert.equal((await state()).slot,5);assert.equal((await world()).area,'dock');assert.equal(await p.evaluate(()=>beaconWorld.getAreas().find(a=>a.id==='dock').targets.find(t=>t.id==='merchant').enabled),false);
   });
-  await check('买卖草稿分别保留；仓库点选加入卖单，中间点选减少，统一按钮独立结算',async()=>{
-   await load(s=>{s.slot=1;s.money=100;});await enter('dock');await use('merchant');assert.equal(await p.locator('.trade-tabs button').count(),2);assert.equal(await p.locator('[data-cart]').count(),0);
+  await check('买入与卖出清单分别保留；仓库点选加入卖单，中间点选减少，免费独立结算',async()=>{
+   await load(s=>{s.slot=2;s.honorLevel=6;s.money=100;});await enter('dock');await use('merchant');assert.equal(await p.locator('.trade-tabs button').count(),2);assert.equal(await p.locator('[data-cart]').count(),0);
    const before=await state();await adjustBuy('fuel',2);await addSell('wood',2);assert.equal(await p.locator('[data-quantity="wood"]').textContent(),'2');
    await click('.sell-item-remove[data-item="wood"]');assert.equal(await p.locator('[data-quantity="wood"]').textContent(),'1');await click('.sell-line [data-action="sell-add"][data-item="wood"]');assert.equal(await p.locator('[data-quantity="wood"]').textContent(),'2');assert.deepEqual(await state(),before);
-   await confirm('[data-action="trade-tab"][data-tab="buy"]');assert.equal(await p.locator('[data-quantity="fuel"]').textContent(),'2');await confirm('[data-action="trade"]');const bought=await state();assert.equal(bought.slot,2);assert.equal(bought.stamina,4);assert.equal(bought.inventory.fuel,before.inventory.fuel+2);assert.equal(bought.inventory.wood,before.inventory.wood);assert.equal(bought.money,before.money-24);await esc();
-   await confirm('[data-action="trade-tab"][data-tab="sell"]');assert.equal(await p.locator('[data-quantity="wood"]').textContent(),'2');await p.screenshot({path:path.join(root,'tests','trade-sell-preview.png')});const voyageMoney=bought.schedule.filter(v=>v.slot===2).reduce((n,v)=>n+Sim.scoreShip(bought,v).money,0);
-   await confirm('[data-action="trade"]');const sold=await state();assert.equal(sold.slot,3);assert.equal(sold.stamina,4);assert.equal(sold.inventory.wood,bought.inventory.wood-2);assert.equal(sold.money,bought.money+4+voyageMoney);assert.equal(await p.locator('[data-resource="money"] b').textContent(),String(sold.money));await esc();assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);await esc();
+   await confirm('[data-action="trade-tab"][data-tab="buy"]');assert.equal(await p.locator('[data-quantity="fuel"]').textContent(),'2');await confirm('[data-action="trade"]');const bought=await state();assert.equal(bought.slot,2);assert.equal(bought.stamina,4);assert.equal(bought.inventory.fuel,before.inventory.fuel+2);assert.equal(bought.inventory.wood,before.inventory.wood);assert.equal(bought.money,before.money-30);await esc();
+   await confirm('[data-action="trade-tab"][data-tab="sell"]');assert.equal(await p.locator('[data-quantity="wood"]').textContent(),'2');await p.screenshot({path:path.join(root,'tests','trade-sell-preview.png')});
+   await confirm('[data-action="trade"]');const sold=await state();assert.equal(sold.slot,bought.slot);assert.equal(sold.stamina,4);assert.equal(sold.inventory.wood,bought.inventory.wood-2);assert.equal(sold.money,bought.money+6);assert.equal(await p.locator('[data-resource="money"] b').textContent(),String(sold.money));await esc();assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);await esc();
   });
   await check('贸易数量受库存和持有量限制，缺钱与空单不能提交，取消不扣资源',async()=>{
-   await load(s=>{s.slot=1;s.money=1000;});await enter('dock');await use('merchant');const before=await state();await adjustBuy('fuel',8);assert.equal(await p.locator('[data-action="trade-adjust"][data-item="fuel"][data-delta="1"]').isDisabled(),true);
-   for(let i=0;i<8;i++)await click('[data-action="trade-adjust"][data-item="fuel"][data-delta="-1"]');assert.equal(await p.locator('[data-action="trade-adjust"][data-item="fuel"][data-delta="-1"]').isDisabled(),true);assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);
+   await load(s=>{s.slot=2;s.honorLevel=6;s.money=1000;});await enter('dock');await use('merchant');const before=await state();await adjustBuy('fuel',Sim.CONFIG.stock.fuel);assert.equal(await p.locator('[data-action="trade-adjust"][data-item="fuel"][data-delta="1"]').isDisabled(),true);
+   for(let i=0;i<Sim.CONFIG.stock.fuel;i++)await click('[data-action="trade-adjust"][data-item="fuel"][data-delta="-1"]');assert.equal(await p.locator('[data-action="trade-adjust"][data-item="fuel"][data-delta="-1"]').isDisabled(),true);assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);
    await addSell('wood',before.inventory.wood);assert.equal(await p.locator('#warehouse-panel [data-action="sell-add"][data-item="wood"]').isDisabled(),true);for(let i=0;i<before.inventory.wood;i++)await click('.sell-item-remove[data-item="wood"]');assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);await esc();assert.deepEqual(await state(),before);
-   await load(s=>{s.slot=1;s.money=0;});await enter('dock');await use('merchant');const poor=await state();await adjustBuy('fuel',1);assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);assert.match(await p.locator('#game-order-label').textContent(),/金钱不足/);await esc();assert.deepEqual(await state(),poor);
+   await load(s=>{s.slot=2;s.honorLevel=6;s.money=0;});await enter('dock');await use('merchant');const poor=await state();await adjustBuy('fuel',1);assert.equal(await p.locator('[data-action="trade"]').isDisabled(),true);assert.match(await p.locator('#game-order-label').textContent(),/金钱不足/);await esc();assert.deepEqual(await state(),poor);
   });
   await check('沙滩三个设施可分别步行交互；钓鱼与两档打捞成本正确',async()=>{
    for(const [id,action]of [['fishing','fish'],['salvage-safe','salvage'],['salvage-deep','salvage']]){
@@ -179,7 +211,7 @@ async function main(){
   });
   await check('白天傍晚、深夜免费吃喝查询与正常睡觉不弹深夜活动确认',async()=>{
    await load(s=>{s.slot=4;});await enter('beach');await use('salvage-safe');await confirm('[data-action="salvage"]',false);assert.equal((await menu()).view,'report');assert.equal((await state()).slot,5);assert.equal((await state()).nightWorked,false);
-   await load(s=>{s.slot=5;s.stamina=1;});await enter('home');await use('kitchen');await confirm('[data-action="eat"][data-food="food1"]',false);assert.equal((await menu()).view,'inventory');assert.equal((await state()).slot,5);await confirm('[data-action="water"]',false);assert.equal((await menu()).view,'inventory');assert.equal((await state()).nightWorked,false);await esc();
+   await load(s=>{s.slot=5;s.stamina=1;});await enter('home');await use('kitchen');await click('.inventory-cell[data-item="food1"]');await confirm('[data-action="eat"][data-food="food1"]',false);assert.equal((await menu()).view,'inventory');assert.equal((await state()).slot,5);await click('.inventory-cell[data-item="water"]');await confirm('[data-action="water"]',false);assert.equal((await menu()).view,'inventory');assert.equal((await state()).nightWorked,false);await esc();
    const before=await state();await use('tv');assert.equal((await menu()).view,'tv');assert.deepEqual(await state(),before);await esc();await use('bed');await confirm('[data-action="overnight"]',false);assert.equal((await menu()).view,'report');assert.equal((await state()).day,2);assert.equal((await state()).slot,0);
   });
   await check('普通深夜打捞到天亮后强制下午2在床边醒满，跳过时段仍结算通航',async()=>{
@@ -194,10 +226,9 @@ async function main(){
    await confirm('[data-action="salvage"]',false);assert.equal((await menu()).view,'report');assert.equal((await state()).day,2);assert.equal((await state()).slot,3);assert.equal((await state()).stamina,4);assert.equal((await world()).area,'home');await esc();await esc();
    await load();await enter('home');await use('bed');assert.equal(await p.locator('[data-action="overnight"]').isDisabled(),true);
   });
-  await check('取消或执行失败不免除首次提示；补觉后的下一晚重新提示',async()=>{
-   await load(s=>{s.slot=5;s.inventory.parts=0;s.inventory.wood=0;});await enter('lighthouse');await use('generator');const before=await state();
-   await confirm('[data-action="maintain"]',false);assert.equal((await menu()).view,'night-confirm');await confirm('[data-action="night-proceed"]');assert.equal((await menu()).view,'generator');assert.equal(await p.locator('#game-error').isVisible(),true);assert.deepEqual(await state(),before);
-   await confirm('[data-action="maintain"]',false);assert.equal((await menu()).view,'night-confirm');await esc();assert.deepEqual(await state(),before);
+  await check('材料不足禁用维护且不消耗首次提示；补觉后的下一晚重新提示',async()=>{
+   await load(s=>{s.slot=5;s.inventory.metal1=0;});await enter('lighthouse');await use('generator');const before=await state();
+   assert.equal(await p.locator('[data-action="maintain"]').isDisabled(),true);assert.deepEqual(await state(),before);
    await load(s=>{s.slot=5;});await confirm('[data-action="wait"]',false);assert.equal((await menu()).view,'night-confirm');await confirm('[data-action="night-proceed"]');await esc();
    await confirm('[data-action="wait"]',false);assert.equal((await menu()).view,'report');await esc();await confirm('[data-action="wait"]',false);assert.equal((await menu()).view,'report');assert.equal((await state()).day,2);assert.equal((await state()).slot,3);assert.equal((await state()).nightWorked,false);await esc();await esc();
    for(const slot of [4,5]){await confirm('[data-action="wait"]',false);assert.equal((await menu()).view,'report');assert.equal((await state()).slot,slot);await esc();}
@@ -214,9 +245,9 @@ async function main(){
    for(const slot of [5,6,7]){await load(s=>{s.slot=slot;s.stamina=1;});await enter('beach');await use('salvage-safe');await confirm('[data-action="salvage"]');assert.equal((await state()).day,2);assert.equal((await state()).slot,3);assert.equal((await state()).stamina,4);assert.equal((await world()).area,'home');}
    await load(s=>{s.slot=5;});await enter('home');await click('[data-action="inventory"]');await esc();await use('bed');assert.equal((await state()).nightWorked,false);assert.match(await p.locator('[data-action="overnight"]').textContent(),/次日上午1/);await confirm('[data-action="overnight"]');assert.equal((await state()).day,2);assert.equal((await state()).slot,0);assert.equal((await state()).stamina,4);
   });
-  await check('旧v2存档迁移为v3，保留库存；零体力存档自动恢复',async()=>{
+  await check('旧v2存档迁移为v5，保留库存；零体力存档自动恢复',async()=>{
    const old=Sim.createGame().getState();old.version=2;old.money=234;old.stamina=2;delete old.items;delete old.inventory.junk;for(const m of Object.values(old.market))delete m.junk;
-   await p.evaluate(s=>{localStorage.removeItem('beaconman-game-v3');localStorage.setItem('beaconman-game-v2',JSON.stringify(s));},old);await p.reload();await p.waitForFunction(()=>window.beaconGame);assert.equal((await state()).version,3);assert.equal((await state()).money,234);assert.equal((await state()).inventory.junk,0);assert.equal((await state()).stamina,2);
+   await p.evaluate(s=>{localStorage.removeItem('beaconman-game-v5');localStorage.removeItem('beaconman-game-v4');localStorage.removeItem('beaconman-game-v3');localStorage.setItem('beaconman-game-v2',JSON.stringify(s));},old);await p.reload();await p.waitForFunction(()=>window.beaconGame);assert.equal((await state()).version,5);assert.equal((await state()).money,234);assert.equal((await state()).inventory['junk-rope'],0);assert.equal((await state()).stamina,2);
    await load(s=>{s.stamina=0;});assert.equal((await state()).stamina,4);assert.equal((await world()).area,'home');assert.equal((await menu()).view,'report');await esc();await esc();
   });
   await check('区域移动与仓库不推进时间，原布局编辑与单HTML导出继续可用',async()=>{
@@ -229,19 +260,20 @@ async function main(){
    await p.locator('#ed-x').fill(String(original+1));await p.keyboard.press('F2');await enter('lighthouse');assert.ok(Math.abs(await p.evaluate(()=>beaconWorld.getAreas().find(a=>a.id==='lighthouse').targets.find(t=>t.id==='generator').x)-(original+1))<.01);
    await p.keyboard.press('F2');await p.locator('#ed-object').selectOption('maintenance-shed');await p.locator('#ed-x').fill(String(original));await p.keyboard.press('F2');assert.deepEqual(await state(),before);
   });
-  await check('从实际开局交易与值班经营到第4天，完成发电站升级和荣誉目标',async()=>{
-   await load();await click('[data-action="wait"]');await esc();await enter('dock');await use('merchant');
-   await adjustBuy('fuel',2);await adjustBuy('parts',1);await confirm('[data-action="trade"]');await esc();await esc();
+  await check('从实际开局维护、交易与值班经营，完成发电站升级和荣誉目标',async()=>{
+   await load();await enter('lighthouse');await use('tower');await confirm('[data-action="tower-room"][data-room="wall"]');await confirm('[data-action="maintain"]');await esc();await esc();while((await menu()).view)await esc();await click('[data-action="wait"]');await esc();await enter('dock');await use('merchant');
+   await adjustBuy('wood',2);await confirm('[data-action="trade"]');await esc();await esc();
    let steps=0;
-   while((await state()).day<4&&steps++<15){
-    const s=await state();
+   while(!(await state()).goalComplete&&steps++<35){
+    while((await menu()).view)await esc();const s=await state();
     if(s.day===2&&s.slot===3&&s.facilities.generator.level===1){await enter('lighthouse');await use('generator');await confirm('[data-action="upgrade"]');await esc();await esc();}
+    else if(s.slot<5&&['lens','control','wall'].some(id=>s.facilities[id].condition<80&&Sim.maintenanceOptions(s,id).some(o=>s.inventory[o.material]>0))){const id=['lens','control','wall'].find(id=>s.facilities[id].condition<80&&Sim.maintenanceOptions(s,id).some(o=>s.inventory[o.material]>0));await enter('lighthouse');await use('tower');await confirm('[data-action="tower-room"][data-room="'+id+'"]');await confirm('[data-action="maintain"]');await esc();await esc();}
     else if(s.slot>=5){await enter('lighthouse');await use('tower');await confirm('[data-action="tower-room"][data-room="control"]');await confirm('[data-action="watch"]');await esc();await esc();}
     else{await click('[data-action="wait"]');await esc();}
    }
-   const s=await state();assert.equal(s.day,4);assert.equal(s.facilities.generator.level,2);assert.ok(s.honor>=30);assert.equal(s.goalComplete,true);
+   const s=await state();assert.ok(s.day>=4&&s.day<=8);assert.equal(s.facilities.generator.level,2);assert.ok(s.honor>=30);assert.equal(s.goalComplete,true);
   });
-  await check('当前场景与三页背包在窄屏可查看，退出与设置入口可见',async()=>{
+  await check('当前场景与四页背包在窄屏可查看，退出与设置入口可见',async()=>{
    await load();await enter('home');await p.screenshot({path:path.join(root,'home-scene-preview.png')});await click('[data-action="inventory"]');
    await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#warehouse-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);assert.equal(await p.locator('.inventory-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),4);await esc();assert.equal(await p.locator('#return-island').isVisible(),true);await p.setViewportSize({width:1440,height:1000});
    for(const id of ['lighthouse','beach','dock']){await enter(id);await p.screenshot({path:path.join(root,id+'-scene-preview.png')});}
@@ -252,13 +284,71 @@ async function main(){
     await p.setViewportSize({width,height:width===390?844:1000});await load(s=>{s.slot=6;s.foodEffect={active:true,elapsed:0};});await click('[data-action="inventory"]');await auditHud();
     const bounds=await p.evaluate(()=>{const h=document.querySelector('.game-hud').getBoundingClientRect(),w=document.getElementById('warehouse-panel').getBoundingClientRect();return{h:{l:h.left,r:h.right,t:h.top,b:h.bottom},w:{l:w.left,r:w.right,t:w.top,b:w.bottom},width:innerWidth,height:innerHeight,cols:getComputedStyle(document.querySelector('.inventory-grid')).gridTemplateColumns.split(' ').length};});
     assert.equal(bounds.cols,4);assert.ok(bounds.w.l>=0&&bounds.w.r<=bounds.width&&bounds.w.b<=bounds.height);assert.ok(bounds.w.l>=bounds.h.r||bounds.w.t>=bounds.h.b,'仓库不能遮挡常驻状态');await p.screenshot({path:path.join(root,'tests','warehouse-'+width+'.png')});await esc();
-    await load(s=>{s.slot=1;});await enter('dock');await use('merchant');await adjustBuy('fuel',1);await p.locator('[data-action="trade"]').scrollIntoViewIfNeeded();const checkout=await p.locator('[data-action="trade"]').boundingBox();assert.ok(checkout.y>=0&&checkout.y+checkout.height<=((width===390)?844:1000));
+    await load(s=>{s.slot=2;s.honorLevel=6;s.money=100;});await enter('dock');await use('merchant');await adjustBuy('fuel',1);await p.locator('[data-action="trade"]').scrollIntoViewIfNeeded();const checkout=await p.locator('[data-action="trade"]').boundingBox();assert.ok(checkout.y>=0&&checkout.y+checkout.height<=((width===390)?844:1000));
     await addSell('wood',1);await auditHud();assert.equal(await p.locator('[data-quantity="wood"]').textContent(),'1');await p.screenshot({path:path.join(root,'tests','trade-'+width+'.png')});await esc();
    }
    await p.setViewportSize({width:1440,height:1000});
   });
+  await check('通用材料与垃圾可分页查看，供能材料独立归入发电页，名称、图标和四档底色完整',async()=>{
+   await load(s=>{for(const id of Object.keys(Sim.RESOURCES))s.inventory[id]=1;});await click('[data-action="inventory"]');await confirm('[data-action="inventory-tab"][data-tab="materials"]');
+   const expected={green:'rgb(211, 232, 198)',blue:'rgb(205, 226, 243)',purple:'rgb(226, 212, 239)',orange:'rgb(243, 217, 179)'},seen=[];
+   for(let page=0;page<2;page++){
+    await p.mouse.move(0,0);const cells=await p.locator('button.inventory-cell').evaluateAll(cells=>cells.map(e=>({id:e.dataset.item,name:e.querySelector('.slot-name').textContent,rarity:e.dataset.rarity,color:getComputedStyle(e).backgroundColor,icon:e.querySelector('svg').dataset.resourceIcon})));
+    assert.equal(cells.length,page?21:40);for(const c of cells){assert.equal(c.name,Sim.ITEMS[c.id]);assert.equal(c.icon,c.id);assert.equal(c.rarity,Sim.RESOURCES[c.id].rarity);assert.equal(c.color,expected[c.rarity]);seen.push(c.id);}
+    if(!page){await p.screenshot({path:path.join(root,'tests','materials-page1.png')});await click('[data-action="inventory-page"][data-delta="1"]');}
+   }
+   assert.equal(new Set(seen).size,61);await confirm('[data-action="inventory-tab"][data-tab="power"]');const fuels=await p.locator('button.inventory-cell').evaluateAll(cells=>cells.map(e=>e.dataset.item));assert.deepEqual(fuels,Object.keys(Sim.FUELS));await confirm('[data-action="inventory-tab"][data-tab="materials"]');await click('[data-action="inventory-page"][data-delta="1"]');await p.screenshot({path:path.join(root,'tests','materials-page2.png')});await esc();
+  });
+  await check('四设施维护与升级菜单开放，可按配方逐级升至4级，升级不恢复状态',async()=>{
+   for(const id of ['lens','control','wall','generator']){
+    await load(s=>{s.facilities[id].condition=60;for(const key of Object.keys(Sim.MATERIALS))s.inventory[key]=10;});await enter('lighthouse');await use(id==='generator'?'generator':'tower');if(id!=='generator')await confirm('[data-action="tower-room"][data-room="'+id+'"]');
+    for(let level=1;level<=3;level++){const cost=Sim.upgradeCost(id,level);for(const key of Object.keys(cost))assert.match(await p.locator('#game-modal-body').textContent(),new RegExp(Sim.ITEMS[key]));await confirm('[data-action="upgrade"]');assert.equal((await state()).facilities[id].level,level+1);assert.equal((await state()).facilities[id].condition,60);await esc();}
+    assert.equal(await p.locator('[data-action="upgrade"]').isDisabled(),true);assert.equal(await p.locator('[data-action="maintain"]').count(),3);
+   }
+   await p.screenshot({path:path.join(root,'tests','facility-level4.png')});await esc();
+  });
+  await check('维护可选择低级和当前级材料，墙体石块修补后切换颜料',async()=>{
+   await load(s=>{s.facilities.generator={level:2,condition:10};s.inventory.metal2=2;});await enter('lighthouse');await use('generator');assert.equal(await p.locator('[data-action="maintain"]').count(),2);await confirm('[data-action="maintain"][data-material="metal2"]');assert.equal((await state()).facilities.generator.condition,60);assert.equal((await state()).inventory.metal2,1);await esc();await p.screenshot({path:path.join(root,'tests','maintenance-tiers.png')});await esc();
+   await load(s=>{s.facilities.wall.condition=20;});await enter('lighthouse');await use('tower');await confirm('[data-action="tower-room"][data-room="wall"]');assert.equal(await p.locator('[data-action="maintain"]').getAttribute('data-material'),'stone1');await confirm('[data-action="maintain"]');assert.equal((await state()).facilities.wall.condition,45);await esc();assert.equal(await p.locator('[data-action="maintain"]').getAttribute('data-material'),'pigment1');await esc();
+  });
+  await check('发电站预约煤炭不日中扣料，刷新保留；次日开始前仅投入一次',async()=>{
+   await load();await enter('lighthouse');await use('generator');const before=await state();await confirm('[data-action="refuel"][data-material="coal"]');assert.equal((await menu()).view,'generator');assert.equal((await state()).fuelChoice,'coal');assert.equal((await state()).powerDays,before.powerDays);assert.equal((await state()).inventory.coal,before.inventory.coal);assert.equal((await state()).slot,before.slot);assert.equal((await state()).stamina,before.stamina);await p.screenshot({path:path.join(root,'tests','generator-fuels.png')});
+   const after=await state();await p.reload();await p.waitForFunction(()=>window.beaconGame);assert.deepEqual(await state(),after);for(let i=0;i<5;i++){await click('[data-action="wait"]');await esc();}await enter('home');await use('bed');await confirm('[data-action="overnight"]');const dawn=await state();assert.equal(dawn.day,2);assert.equal(dawn.powerDays,2);assert.equal(dawn.inventory.coal,before.inventory.coal-1);assert.equal(dawn.inventory.wood,before.inventory.wood);assert.equal(dawn.fuelChoice,null);
+  });
+  await check('垃圾显示固定随机卖价，只能出售，不出现在购买清单中',async()=>{
+   await load(s=>{s.slot=2;s.inventory['junk-rope']=2;s.inventory['junk-captainwatch']=1;});await enter('dock');await use('merchant');assert.equal(await p.locator('[data-shop-item^="junk-"]').count(),0);await addSell('junk-rope',1);const before=await state(),price=before.junkPrices['junk-rope'];assert.match(await p.locator('.warehouse-detail').textContent(),/仅可出售/);await confirm('[data-action="trade"]');assert.equal((await state()).inventory['junk-rope'],1);assert.equal((await state()).money,before.money+price);await esc();await confirm('[data-action="trade-tab"][data-tab="buy"]');assert.equal(await p.locator('[data-shop-item^="junk-"]').count(),0);await esc();
+  });
+  await check('真实v3存档迁移保留旧键原件，旧材料转入新目录，布局独立保留',async()=>{
+   const old=Sim.createGame().getState();old.version=3;old.inventory={fuel:7,wood:5,parts:9,paint:6,junk:4,...Object.fromEntries(Object.keys(Sim.FOODS).map(id=>[id,2]))};for(const id of Object.keys(old.market))old.market[id]={...old.inventory};delete old.powerDays;delete old.junkPrices;old.fuelPaid=true;old.money=456;old.waterUsed=true;
+   const layout=await p.evaluate(()=>beaconDemo.getLayout());await p.evaluate(s=>{localStorage.removeItem('beaconman-game-v5');localStorage.removeItem('beaconman-game-v4');localStorage.setItem('beaconman-game-v3',JSON.stringify(s));},old);await p.reload();await p.waitForFunction(()=>window.beaconGame);const s=await state();assert.equal(s.version,5);assert.equal(s.money,456);assert.equal(s.inventory.metal1,9);assert.equal(s.inventory.pigment1,6);assert.equal(s.inventory['junk-rope'],4);assert.equal(s.inventory.fuel,7);assert.equal(s.powerDays,1);assert.equal(s.waterUsed,true);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('beaconman-game-v3'))),old);assert.deepEqual(await p.evaluate(()=>beaconDemo.getLayout()),layout);
+  });
+  await check('窄屏四级维护与供能按钮可滚动操作，材料分页无横向溢出',async()=>{
+   await p.setViewportSize({width:390,height:844});await load(s=>{s.facilities.generator={level:4,condition:20};s.inventory.metal3=2;});await enter('lighthouse');await use('generator');await p.locator('[data-action="maintain"][data-material="metal3"]').scrollIntoViewIfNeeded();assert.equal(await p.locator('#game-modal-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await p.screenshot({path:path.join(root,'tests','maintenance-390.png')});await confirm('[data-action="maintain"][data-material="metal3"]');assert.equal((await state()).facilities.generator.condition,95);await esc();await esc();
+   await click('[data-action="inventory"]');await confirm('[data-action="inventory-tab"][data-tab="materials"]');assert.equal(await p.locator('#warehouse-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await p.screenshot({path:path.join(root,'tests','materials-390.png')});await esc();await p.setViewportSize({width:1440,height:1000});
+  });
+  await check('前期从纯日间船期递进，时间表图标和下一航次船名以底色显示稀有度',async()=>{
+   for(const [day,maxSlot]of [[1,3],[5,4],[7,5]]){await load(s=>{s.day=day;s.weather='clear';s.schedule=Sim.scheduleFor(day,false,'clear',s.worldSeed);});assert.ok((await state()).schedule.every(v=>v.slot<=maxSlot));await enter('home');await use('tv');assert.equal(await p.locator('.forecast-day').first().locator('.forecast-ship').count(),(await state()).schedule.length);assert.equal(await p.locator('.forecast-card').count(),16);await esc();}
+   await load();await enter('home');await use('tv');await p.screenshot({path:path.join(root,'tests','ship-progression-forecast.png')});await esc();
+  });
+  await check('实际结算显示130分和1.3倍，错灯65分、停电75分均无收入，窄屏无溢出',async()=>{
+   for(const [color,power,score,money]of [['white',true,130,26],['red',true,65,0],['white',false,75,0]]){
+    await load(s=>{s.day=7;s.slot=5;s.color=color;s.powerReady=power;s.schedule=[{id:'audit-night',slot:5,rarity:'green',name:'沿岸渔船',base:20,color:'white'}];for(const f of Object.values(s.facilities))f.condition=100;});await click('[data-action="wait"]');await confirm('[data-action="night-proceed"]');const v=(await state()).history[0];assert.equal(v.score,score);assert.equal(v.money,money);assert.equal(await p.locator('.game-voyage .score').textContent(),score+'分');assert.equal(await p.locator('.game-voyage .ship-name[data-rarity="green"]').textContent(),'沿岸渔船');assert.equal(await p.locator('.game-score-lines>div').count(),5);
+    if(score===130){await p.screenshot({path:path.join(root,'tests','voyage-scoring.png')});await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#game-modal-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await p.screenshot({path:path.join(root,'tests','voyage-scoring-390.png')});await p.setViewportSize({width:1440,height:1000});}await esc();
+   }
+  });
+  await check('控制室手动换色先于同格行船，故障时按钮禁用但保持原灯光',async()=>{
+   await load(s=>{s.slot=4;s.schedule=[{id:'audit-color',slot:4,rarity:'blue',name:'商贸货轮',base:35,color:'red'}];});await enter('lighthouse');await use('tower');await confirm('[data-action="tower-room"][data-room="control"]');await confirm('[data-action="color"][data-color="red"]');assert.equal((await state()).color,'red');assert.equal((await state()).history[0].lightState,'correct');assert.equal((await state()).stamina,3);await esc();await esc();await esc();
+   await load(s=>{s.facilities.control.condition=19;});await enter('lighthouse');await use('tower');await confirm('[data-action="tower-room"][data-room="control"]');assert.equal(await p.locator('[data-action="color"]:disabled').count(),3);assert.equal(Sim.hasPower(await state()),true);await p.screenshot({path:path.join(root,'tests','control-color-fault.png')});await esc();await esc();
+  });
+  await check('发电站日中修好保持未亮；末格先按旧状态结船，再按当天天气扣损耗',async()=>{
+   await load(s=>{s.powerReady=false;s.facilities.generator.condition=19;});await enter('lighthouse');await use('generator');await confirm('[data-action="maintain"]');assert.equal((await state()).facilities.generator.condition,44);assert.equal(Sim.hasPower(await state()),false);await esc();assert.match(await p.locator('#game-modal-body').textContent(),/今天射灯未亮/);await esc();
+   await load(s=>{s.day=9;s.slot=7;s.weather='typhoon';s.schedule=[{id:'audit-final',slot:7,rarity:'orange',name:'科考船',base:80,color:'white'}];for(const f of Object.values(s.facilities))f.condition=100;});await click('[data-action="wait"]');assert.equal((await menu()).view,'report');const after=await state(),final=after.history.find(v=>v.id==='audit-final');assert.equal(final.score,130);assert.equal(final.money,104);assert.deepEqual(['lens','control','wall','generator'].map(id=>after.facilities[id].condition),[60,80,75,90]);assert.match(await p.locator('#game-modal-body').textContent(),/第9天日末按台风损耗/);await p.screenshot({path:path.join(root,'tests','daily-weather-decay.png')});await esc();
+  });
+  await check('真实v4存档迁移到v5，保留旧键、余能和财产，载入不日中自动投料',async()=>{
+   const old=Sim.createGame().getState();old.version=4;old.weather='fog';old.powerDays=0;old.money=345;old.waterUsed=true;delete old.worldSeed;delete old.powerReady;delete old.fuelChoice;old.schedule=[{id:'old-boat',slot:5,name:'夜航渔船',base:30,color:'white'}];await p.evaluate(s=>{localStorage.removeItem('beaconman-game-v5');localStorage.setItem('beaconman-game-v4',JSON.stringify(s));},old);await p.reload();await p.waitForFunction(()=>window.beaconGame);const out=await state();assert.equal(out.version,5);assert.equal(out.money,345);assert.equal(out.weather,'smog');assert.equal(out.powerDays,0);assert.equal(out.powerReady,false);assert.equal(out.inventory.wood,old.inventory.wood);assert.equal(out.schedule[0].rarity,'blue');assert.equal(out.waterUsed,true);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('beaconman-game-v4'))),old);await p.reload();await p.waitForFunction(()=>window.beaconGame);assert.deepEqual(await state(),out);
+  });
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);checks.push('无脚本错误与外部网络请求');
-  fs.writeFileSync(path.join(root,'tests','browser-audit.json'),JSON.stringify({date:'2026-12-11',version:3,checks,errors,network},null,2));console.log('完成 '+checks.length+' 项子场景交互审计。');
+  fs.writeFileSync(path.join(root,'tests','browser-audit.json'),JSON.stringify({date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()),version:5,checks,errors,network},null,2));console.log('完成 '+checks.length+' 项子场景交互审计。');
  }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

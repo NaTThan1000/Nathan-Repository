@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "cards": 16,
+      "columns": 4,
+      "titles": "今天第10天／明天第11天",
+      "mixedSlotOrder": [
+        "green",
+        "blue",
+        "blue",
+        "purple",
+        "orange"
+      ],
+      "empty": "无船图标",
+      "todayPast": 3,
+      "current": 1,
+      "overflow": false,
+      "state": "查询与滚动不改变存档"
+    },
+    {
+      "width": 1024,
+      "cards": 16,
+      "columns": 4,
+      "titles": "今天第10天／明天第11天",
+      "mixedSlotOrder": [
+        "green",
+        "blue",
+        "blue",
+        "purple",
+        "orange"
+      ],
+      "empty": "无船图标",
+      "todayPast": 3,
+      "current": 1,
+      "overflow": false,
+      "state": "查询与滚动不改变存档"
+    },
+    {
+      "width": 390,
+      "cards": 16,
+      "columns": 4,
+      "titles": "今天第10天／明天第11天",
+      "mixedSlotOrder": [
+        "green",
+        "blue",
+        "blue",
+        "purple",
+        "orange"
+      ],
+      "empty": "无船图标",
+      "todayPast": 3,
+      "current": 1,
+      "overflow": false,
+      "state": "查询与滚动不改变存档"
+    }
+  ],
+  "opening": "两天初始船期正确",
+  "errors": [],
+  "network": []
+}

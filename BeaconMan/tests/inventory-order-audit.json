@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    {
+      "width": 1440,
+      "foodOrder": [
+        "water",
+        "kelp",
+        "food1",
+        "conch",
+        "fish",
+        "foodSlow",
+        "food2",
+        "crab",
+        "food3"
+      ],
+      "materialsCount": 61,
+      "materialFirstRank": 0,
+      "materialLastRank": 3,
+      "power": [
+        "wood",
+        "coal",
+        "fuel"
+      ],
+      "saleOrder": "一致",
+      "waterUsed": "置灰后仍居首",
+      "state": "浏览不修改库存，饮水和食用及刷新正确"
+    },
+    {
+      "width": 1024,
+      "foodOrder": [
+        "water",
+        "kelp",
+        "food1",
+        "conch",
+        "fish",
+        "foodSlow",
+        "food2",
+        "crab",
+        "food3"
+      ],
+      "materialsCount": 61,
+      "materialFirstRank": 0,
+      "materialLastRank": 3,
+      "power": [
+        "wood",
+        "coal",
+        "fuel"
+      ],
+      "saleOrder": "一致",
+      "waterUsed": "置灰后仍居首",
+      "state": "浏览不修改库存，饮水和食用及刷新正确"
+    },
+    {
+      "width": 390,
+      "foodOrder": [
+        "water",
+        "kelp",
+        "food1",
+        "conch",
+        "fish",
+        "foodSlow",
+        "food2",
+        "crab",
+        "food3"
+      ],
+      "materialsCount": 61,
+      "materialFirstRank": 0,
+      "materialLastRank": 3,
+      "power": [
+        "wood",
+        "coal",
+        "fuel"
+      ],
+      "saleOrder": "一致",
+      "waterUsed": "置灰后仍居首",
+      "state": "浏览不修改库存，饮水和食用及刷新正确"
+    }
+  ],
+  "errors": [],
+  "network": []
+}
