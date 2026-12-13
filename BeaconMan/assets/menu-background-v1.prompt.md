@@ -1,0 +1,7 @@
+# 启动菜单背景图
+
+2026年12月13日，使用内置 image_gen 工具生成，生成后复制至项目 assets/menu-background-v1.png。未使用 CLI/API 后备模式。
+
+提示词原文：
+
+Use case: stylized-concept. Asset type: widescreen 16:9 background illustration for the title screen of a desktop browser game named BeaconMan, a quiet island lighthouse keeper simulation. Generate a polished cinematic stylized 3D low-poly illustration, with tactile matte surfaces and painterly soft light. A weathered cream-colored lighthouse with a faded red band and dark teal lantern room stands on a small remote island at dusk; a very faint warm light glows inside, suggesting it needs repair. Low tide exposes dark rocks and a sandy shore scattered with driftwood, shells and a few rusted ship fragments; a small wooden jetty and modest keeper's house are part of the island. Vast teal-blue ocean, a quiet hazy horizon and pale golden clouds. Calm, wistful, slightly mysterious mood, not horror. Wide composition with the lighthouse and island on the right two-thirds and uncluttered darker ocean/sky on the left third, suitable for a title and a start button to be added later by HTML. Warm muted cream and amber highlights against sea green and deep blue. View from just above the shore at a gentle elevated angle. Crisp silhouettes, rich atmospheric depth, restrained details, cohesive art direction. No text, no letters, no logos, no watermark, no interface elements, no people. Landscape 1920x1080 composition. Opaque background.

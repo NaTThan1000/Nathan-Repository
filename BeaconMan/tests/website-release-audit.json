@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-13",
+  "url": "https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/beaconman/",
+  "public": true,
+  "project_id": "appgprj_6b18226c467081919ee29faa394429e8",
+  "version_id": "appgprj_6b18226c467081919ee29faa394429e8~appgver_e38757cdcc3c8191bcc37c1cee90a919",
+  "deployment_id": "appgdep_6b1e459c9bac819198333bda9f318710",
+  "deployment_status": "succeeded",
+  "source_commit": "5594adf504e215188275c5c26069327016bbe380",
+  "game_source_sha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6",
+  "checks": {
+    "scriptsParsed": 15,
+    "stylesExternalized": 2,
+    "imagesExternalized": 1,
+    "webPageBytes": 10827,
+    "offlineSourceMatchesRelease": true,
+    "otherGamesUnchanged": true,
+    "sourceRepositoryClean": true
+  },
+  "mainlandAccess": {
+    "date": "2026-12-13",
+    "userReportedProxyRequired": true,
+    "domesticMigrationCompleted": false,
+    "acceptedDelivery": "release/守塔人-试玩版.html",
+    "optionalArchive": "release/守塔人-离线试玩包.zip",
+    "archiveMatchesHtml": true
+  },
+  "verificationLimits": [
+    "本地预览HTTP连接超时，未完成浏览器检查。",
+    "线上浏览器连接超时；匿名命令行访问返回Cloudflare 403拦截页，未完成线上实玩验证。"
+  ]
+}

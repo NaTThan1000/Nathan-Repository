@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-13",
+  "scope": [
+    "BeaconMan",
+    "分享试玩/2026-12-08/README.md"
+  ],
+  "unitTests": {
+    "passed": 206,
+    "failed": 0,
+    "rerunAtDailyEnd": true
+  },
+  "browser": {
+    "rerunAtDailyEnd": false,
+    "lastOfflineChecks": 42,
+    "evidence": [
+      {
+        "file": "tests/audio-release-audit.json",
+        "checks": 8,
+        "date": "2026-12-13"
+      },
+      {
+        "file": "tests/facility-audit.json",
+        "checks": 11,
+        "date": "2026-12-13"
+      },
+      {
+        "file": "tests/beach-work-audit.json",
+        "checks": 6,
+        "date": "2026-12-13"
+      },
+      {
+        "file": "tests/tutorial-audit.json",
+        "checks": 7,
+        "date": "2026-12-13"
+      },
+      {
+        "file": "tests/warehouse-shop-audit.json",
+        "checks": 10,
+        "date": "2026-12-13"
+      }
+    ]
+  },
+  "build": {
+    "bytes": 3758564,
+    "scripts": 15,
+    "htmlSha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6",
+    "sourceMatches": true,
+    "releaseMatchesDemo": true
+  },
+  "zip": {
+    "bytes": 2238114,
+    "sha256": "ee6d3d5036b5a2c0806714fcb616f43cdaa4e36c81e823eaa101c33f0bd87a0e",
+    "entries": [
+      "守塔人-试玩版.html"
+    ],
+    "matchesCurrentHtml": true
+  },
+  "json": {
+    "projectFiles": 32,
+    "embeddedObjects": 6
+  },
+  "hosting": {
+    "siteDeploymentSucceeded": true,
+    "mainlandDirectAccess": false,
+    "mainlandAccessBasis": "用户明确反馈需要代理",
+    "onlineGameplayVerified": false,
+    "domesticMigrationCompleted": false,
+    "acceptedDelivery": "离线HTML或ZIP"
+  },
+  "memoryUpdated": true,
+  "globalRulesChanged": false,
+  "gitReview": {
+    "manifest": "tests/daily-end-scope-review.json",
+    "reviewedFiles": 291,
+    "staging": "按逐项路径及SHA-256核对后的文件清单暂存，未使用项目目录范围暂存。"
+  }
+}

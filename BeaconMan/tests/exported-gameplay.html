@@ -42,16 +42,14 @@
 .game-hud{position:fixed;left:24px;right:24px;top:101px;z-index:4;display:flex;align-items:center;gap:9px;pointer-events:none;color:var(--ink)}
 .game-clock,.game-resources{background:#f7f5e9f2;border:1px solid #ffffffbd;box-shadow:0 6px 28px #173f3a14;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:16px;backdrop-filter:blur(10px)}
 .game-clock strong{font-size:16px;white-space:nowrap}.game-clock small{font-size:11px;color:var(--muted);display:block;margin-top:3px}.game-resources{gap:18px;flex-wrap:wrap;padding:12px 18px}.game-resource{font-size:11px;color:var(--muted);white-space:nowrap}.game-resource b{color:var(--ink);font-size:16px;margin-left:6px;font-variant-numeric:tabular-nums}.game-resource.energy b{color:#42725e}.game-resource.negative b{color:var(--red)}
-.game-rail{position:fixed;right:24px;top:180px;width:228px;z-index:4;pointer-events:none;background:#f7f5e9e8;border:1px solid #ffffffa6;border-radius:15px;padding:15px 17px;box-shadow:0 6px 28px #173f3a0c;font-size:12px;backdrop-filter:blur(9px)}
-.game-rail .overline,.game-overline{color:#798c80;font-size:10px;letter-spacing:1.7px;font-weight:650}.game-rail h2{font-size:14px;margin:8px 0 6px}.game-rail p{font-size:11px;line-height:1.75;margin:6px 0;color:var(--muted)}.game-rail .ship-next{padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.game-rail .ship-next b{display:block;color:var(--ink);font-size:12px;margin:5px 0}.game-rail .small{font-size:10px}.facility-mini{display:grid;grid-template-columns:48px 1fr 30px;gap:7px;align-items:center;font-size:10px;margin-top:9px;color:var(--muted)}.facility-mini i{height:4px;border-radius:3px;background:#dce2d4;overflow:hidden}.facility-mini i span{display:block;background:#7f9b79;height:100%}.facility-mini em{font-style:normal;text-align:right}
 .game-tools{position:fixed;left:24px;bottom:210px;width:310px;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:6px}.game-tools button{background:#f7f5e9e8;min-width:0;padding:9px 13px;font-size:11px;text-align:left}.game-tools button[hidden]{display:none}.game-tools button small{display:block;font-size:9px;color:var(--muted);margin-top:3px}.game-tools button:disabled{cursor:default;opacity:.55}
 .game-modal[hidden]{display:none}.game-modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#123c3a66;backdrop-filter:blur(4px);padding:24px;pointer-events:auto}.game-dialog{position:relative;width:min(880px,100%);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;overflow:hidden;background:var(--paper);border:1px solid #ffffffe0;border-radius:23px;box-shadow:0 24px 100px #143d3b4d;color:var(--ink)}
 .game-dialog-head{padding:24px 28px 18px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);gap:20px}.game-dialog-head h2{font-size:23px;font-weight:650;margin:7px 0 0;letter-spacing:.5px}.game-dialog-head p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}.game-close{border:1px solid var(--line);box-shadow:none;border-radius:50%;width:34px;height:34px;padding:0;font-size:22px;line-height:30px;background:transparent;flex:none}.game-dialog-body{overflow:auto;padding:22px 28px 28px;overscroll-behavior:contain;scrollbar-color:#b7c6b4 transparent;scrollbar-width:thin}.game-dialog button{box-shadow:none;border-color:#c8d4c5;background:#fdfcf5}.game-dialog button:hover{background:#fff}.game-dialog button:disabled{opacity:.42;cursor:default}.game-dialog .primary{background:var(--teal);color:#fff;border-color:var(--teal)}.game-dialog .primary:hover{background:#3d7068}.game-dialog .danger{color:var(--red);border-color:#cfab99}.game-dialog .secondary{background:#e9eddf}.game-dialog-body h3{font-size:14px;margin:20px 0 12px}.game-dialog-body h3:first-child{margin-top:0}.game-dialog-body p{font-size:12px;color:var(--muted);line-height:1.85;margin:8px 0}.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.game-card{border:1px solid var(--line);background:#fffffa8a;border-radius:15px;padding:18px}.game-card .card-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px}.game-card h3{font-size:15px;margin:0}.game-pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#e4ebdd;color:#4c6f55;white-space:nowrap}.game-pill.warn{background:#f2e7cd;color:#936a30}.game-pill.bad{background:#eedcd3;color:#a05a43}.game-pill.great{background:#d9e8df;color:#315e59}.game-state{font-size:30px;line-height:1.2;letter-spacing:-1px;color:#315e59;font-variant-numeric:tabular-nums;margin:14px 0 6px}.game-state small{font-size:12px;color:var(--muted);letter-spacing:0;margin-left:3px}.game-progress{height:5px;border-radius:3px;background:#dce2d4;overflow:hidden;margin:9px 0 12px}.game-progress span{display:block;background:#78976f;height:100%}.game-cost{font-size:11px;color:#7a8777;line-height:1.8;margin:10px 0}.game-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.game-actions button{font-size:11px;padding:10px 12px}.game-note{border:1px solid #dfceaa;background:#f1ead5;color:#856b3c;padding:11px 14px;border-radius:10px;font-size:11px;line-height:1.85;margin:0 0 16px}.game-note.blue{background:#e5ece5;border-color:#cbd9cf;color:#486a5d}.game-note.bad{background:#f1e0d9;border-color:#ddbeb0;color:#935b49}.game-tabs{display:flex;gap:7px;margin:0 0 19px;flex-wrap:wrap}.game-tabs button{font-size:11px;padding:8px 13px}.game-tabs button.selected{background:var(--teal);color:#fff;border-color:var(--teal)}.game-divider{height:1px;background:var(--line);margin:20px 0}
-.game-time-list{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:15px 0}.game-time{font-size:10px;padding:9px 3px;border-radius:8px;text-align:center;background:#e8ecdf;color:#667e72}.game-time.now{background:#315e59;color:#fff}.game-time.past{opacity:.38}.game-time.night{box-shadow:inset 0 -3px #8495a8}.game-table{width:100%;border-collapse:collapse;font-size:12px}.game-table th{text-align:left;font-size:10px;color:#7b8b7c;font-weight:500;padding:10px 8px;border-bottom:1px solid #cbd6c5}.game-table td{padding:12px 8px;border-bottom:1px solid #e0e5d8;line-height:1.6}.game-table tr.past{opacity:.45}.game-table .num{text-align:right;font-variant-numeric:tabular-nums}.game-table small{font-size:10px;color:var(--muted)}.game-table input{width:70px;padding:8px;border:1px solid #bdcbb7;border-radius:7px;background:#fffef7;color:var(--ink);font:inherit}.game-total{display:flex;justify-content:space-between;align-items:center;margin:18px 0 0;padding:15px 0 0;border-top:1px solid var(--line)}.game-total b{font-size:20px;color:#315e59}.game-total p{margin:0;font-size:11px}.game-error{font-size:12px;color:var(--red);margin:12px 0 0;min-height:18px}.game-report-title{font-size:16px;font-weight:600;margin-bottom:8px}.game-loot{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.game-loot>span{border-radius:9px;padding:10px 13px;background:#e3ebda;font-size:12px;color:#4d6e52}.game-voyage{padding:18px;border:1px solid var(--line);border-radius:14px;margin:14px 0;background:#fffff85c}.game-voyage-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.game-voyage-head h3{margin:0 0 6px;font-size:15px}.game-voyage-head small{font-size:11px;color:var(--muted)}.game-voyage-head .score{font-size:32px;color:#315e59;font-variant-numeric:tabular-nums}.game-voyage-head .score small{font-size:11px;margin-left:4px}.game-score-lines{margin:15px 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.game-score-lines div{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;color:#668077;gap:15px}.game-score-lines b{font-weight:500;white-space:nowrap}.game-score-lines b.minus{color:#a5674a}.game-reward{display:flex;justify-content:space-between;gap:15px;font-size:12px;color:#537366}.game-reward strong{color:#315e59;font-size:15px}.game-journal-entry{border-bottom:1px solid var(--line);padding:11px 0;font-size:12px;line-height:1.8}.game-journal-entry small{display:block;font-size:10px;color:#829082;margin-bottom:3px}.game-welcome{padding:12px 0}.game-welcome h3{font-size:21px;line-height:1.7}.game-welcome ol{padding-left:21px;font-size:13px;line-height:2.1;color:#5c766b}.game-compact-resources{font-size:11px;color:#6d8276;margin:0 0 18px}.game-health-label{font-size:11px;line-height:1.7;color:#7b8a7b}.game-dialog details{margin-top:12px}.game-dialog summary{font-size:11px;color:#6c8275;cursor:pointer}.game-dialog details p{font-size:11px}.game-modal .game-footer{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}.game-modal .game-footer button{padding:11px 17px}.game-modal-open .zone-prompt{display:none}.game-modal-open .game-tools{pointer-events:none}.game-modal-open .overlay{pointer-events:none}.editor-on .game-hud,.editor-on .game-rail,.editor-on .game-tools{display:none}.game-modal-open .toast{z-index:30;top:12%}.game-tools button:focus-visible,.game-dialog button:focus-visible{outline:3px solid #c09332;outline-offset:2px}
-@media(max-width:1100px){.game-hud{top:98px;gap:7px}.game-clock{padding:10px 12px}.game-clock strong{font-size:14px}.game-resources{gap:12px;padding:10px 12px}.game-resource b{font-size:14px}.game-rail{width:201px;top:178px}.game-tools{bottom:225px}}
-@media(max-width:800px){.game-hud{left:14px;right:14px;top:106px;align-items:stretch}.game-clock{min-width:130px;gap:6px;padding:9px 11px}.game-clock strong{font-size:12px}.game-clock small{font-size:10px}.game-resources{gap:7px 12px;flex:1;padding:9px 12px}.game-resource{font-size:10px}.game-resource b{font-size:13px;margin-left:4px}.game-rail{right:14px;top:200px;width:178px;padding:12px}.game-rail .facility-mini{display:none}.game-rail p.small{display:none}.game-tools{left:14px;right:auto;bottom:210px;width:225px}.game-tools button{min-width:0;font-size:10px}.game-modal{padding:12px}.game-dialog{max-height:calc(100dvh - 24px);border-radius:17px}.game-dialog-head{padding:19px 19px 15px}.game-dialog-head h2{font-size:20px}.game-dialog-body{padding:18px 19px 23px}.game-grid{gap:10px}.game-card{padding:14px}.game-table td,.game-table th{padding:9px 5px}.game-table input{width:60px}.game-time-list{gap:3px}.game-time{font-size:9px}}
-@media(max-width:580px){.game-hud{top:111px}.game-clock{min-width:106px}.game-clock strong{font-size:11px}.game-clock small{font-size:9px}.game-rail{top:205px;width:150px;font-size:10px}.game-rail h2{font-size:12px}.game-rail p{font-size:10px}.game-tools{bottom:209px}.game-tools button{min-width:0;padding:8px 10px}.game-grid{grid-template-columns:1fr}.game-table{font-size:11px}.game-table input{width:51px}.game-dialog-body{padding:15px}.game-reward{font-size:11px}.game-dialog-head p{font-size:11px}.game-resources{gap:7px 9px}.game-resource b{font-size:12px}}
-@media(max-height:650px) and (min-width:801px){.game-rail{top:165px}.game-rail .facility-mini{display:none}.game-rail .small{display:none}.game-tools{bottom:220px}.game-hud{top:85px}.game-clock,.game-resources{padding-top:8px;padding-bottom:8px}}
+.game-time-list{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:15px 0}.game-time{font-size:10px;padding:9px 3px;border-radius:8px;text-align:center;background:#e8ecdf;color:#667e72}.game-time.now{background:#315e59;color:#fff}.game-time.past{opacity:.38}.game-time.night{box-shadow:inset 0 -3px #8495a8}.game-table{width:100%;border-collapse:collapse;font-size:12px}.game-table th{text-align:left;font-size:10px;color:#7b8b7c;font-weight:500;padding:10px 8px;border-bottom:1px solid #cbd6c5}.game-table td{padding:12px 8px;border-bottom:1px solid #e0e5d8;line-height:1.6}.game-table tr.past{opacity:.45}.game-table .num{text-align:right;font-variant-numeric:tabular-nums}.game-table small{font-size:10px;color:var(--muted)}.game-table input{width:70px;padding:8px;border:1px solid #bdcbb7;border-radius:7px;background:#fffef7;color:var(--ink);font:inherit}.game-total{display:flex;justify-content:space-between;align-items:center;margin:18px 0 0;padding:15px 0 0;border-top:1px solid var(--line)}.game-total b{font-size:20px;color:#315e59}.game-total p{margin:0;font-size:11px}.game-error{font-size:12px;color:var(--red);margin:12px 0 0;min-height:18px}.game-report-title{font-size:16px;font-weight:600;margin-bottom:8px}.game-loot{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.game-loot>span{border-radius:9px;padding:10px 13px;background:#e3ebda;font-size:12px;color:#4d6e52}.game-voyage{padding:18px;border:1px solid var(--line);border-radius:14px;margin:14px 0;background:#fffff85c}.game-voyage-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.game-voyage-head h3{margin:0 0 6px;font-size:15px}.game-voyage-head small{font-size:11px;color:var(--muted)}.game-voyage-head .score{font-size:32px;color:#315e59;font-variant-numeric:tabular-nums}.game-voyage-head .score small{font-size:11px;margin-left:4px}.game-score-lines{margin:15px 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.game-score-lines div{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;color:#668077;gap:15px}.game-score-lines b{font-weight:500;white-space:nowrap}.game-score-lines b.minus{color:#a5674a}.game-reward{display:flex;justify-content:space-between;gap:15px;font-size:12px;color:#537366}.game-reward strong{color:#315e59;font-size:15px}.game-journal-entry{border-bottom:1px solid var(--line);padding:11px 0;font-size:12px;line-height:1.8}.game-journal-entry small{display:block;font-size:10px;color:#829082;margin-bottom:3px}.game-welcome{padding:12px 0}.game-welcome h3{font-size:21px;line-height:1.7}.game-welcome ol{padding-left:21px;font-size:13px;line-height:2.1;color:#5c766b}.game-compact-resources{font-size:11px;color:#6d8276;margin:0 0 18px}.game-health-label{font-size:11px;line-height:1.7;color:#7b8a7b}.game-dialog details{margin-top:12px}.game-dialog summary{font-size:11px;color:#6c8275;cursor:pointer}.game-dialog details p{font-size:11px}.game-modal .game-footer{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}.game-modal .game-footer button{padding:11px 17px}.game-modal-open .zone-prompt{display:none}.game-modal-open .game-tools{pointer-events:none}.game-modal-open .overlay{pointer-events:none}.editor-on .game-hud,.editor-on .game-tools{display:none}.game-modal-open .toast{z-index:30;top:12%}.game-tools button:focus-visible,.game-dialog button:focus-visible{outline:3px solid #c09332;outline-offset:2px}
+@media(max-width:1100px){.game-hud{top:98px;gap:7px}.game-clock{padding:10px 12px}.game-clock strong{font-size:14px}.game-resources{gap:12px;padding:10px 12px}.game-resource b{font-size:14px}.game-tools{bottom:225px}}
+@media(max-width:800px){.game-hud{left:14px;right:14px;top:106px;align-items:stretch}.game-clock{min-width:130px;gap:6px;padding:9px 11px}.game-clock strong{font-size:12px}.game-clock small{font-size:10px}.game-resources{gap:7px 12px;flex:1;padding:9px 12px}.game-resource{font-size:10px}.game-resource b{font-size:13px;margin-left:4px}.game-tools{left:14px;right:auto;bottom:210px;width:225px}.game-tools button{min-width:0;font-size:10px}.game-modal{padding:12px}.game-dialog{max-height:calc(100dvh - 24px);border-radius:17px}.game-dialog-head{padding:19px 19px 15px}.game-dialog-head h2{font-size:20px}.game-dialog-body{padding:18px 19px 23px}.game-grid{gap:10px}.game-card{padding:14px}.game-table td,.game-table th{padding:9px 5px}.game-table input{width:60px}.game-time-list{gap:3px}.game-time{font-size:9px}}
+@media(max-width:580px){.game-hud{top:111px}.game-clock{min-width:106px}.game-clock strong{font-size:11px}.game-clock small{font-size:9px}.game-tools{bottom:209px}.game-tools button{min-width:0;padding:8px 10px}.game-grid{grid-template-columns:1fr}.game-table{font-size:11px}.game-table input{width:51px}.game-dialog-body{padding:15px}.game-reward{font-size:11px}.game-dialog-head p{font-size:11px}.game-resources{gap:7px 9px}.game-resource b{font-size:12px}}
+@media(max-height:650px) and (min-width:801px){.game-tools{bottom:220px}.game-hud{top:85px}.game-clock,.game-resources{padding-top:8px;padding-bottom:8px}}
 @media(max-width:650px){.zone-prompt{top:202px;bottom:auto;left:14px;max-width:calc(100vw - 180px);transform:translateY(10px);padding:10px;gap:8px;z-index:5}.zone-prompt.visible{transform:translateY(0)}.zone-prompt strong{font-size:11px}.zone-prompt kbd{font-size:10px;padding:6px}}
 
 /* 八格日程与四点能量。顺时针从左侧9点钟开始：上午、下午、傍晚／深夜、深夜。 */
@@ -87,10 +85,10 @@
 .food-recovery small{font-size:11px;color:#7a846c;margin-left:4px}.food-slow-icon{font-size:32px;line-height:1;color:#859c66}
 .food-card .game-actions{margin-top:12px}
 @media(max-width:1100px){.game-clock{width:276px;min-width:276px;padding:8px 7px 10px}.time-ring{width:204px;height:204px}.energy-card{width:45px}.energy-track{height:132px}.time-ring-center strong{font-size:19px}.time-ring-center .phase-icon{width:31px;height:31px}.game-resources{gap:9px 12px}}
-@media(max-width:800px){.game-hud{display:grid;grid-template-columns:224px 1fr;align-items:start;gap:8px;top:104px}.game-clock{width:224px;min-width:0;padding:7px 5px 9px}.temporal-main{gap:0}.time-ring{width:172px;height:172px}.time-ring-center strong{font-size:17px}.time-ring-center .phase-icon{width:27px;height:27px}.time-ring-center small{font-size:10px}.time-ring-center{gap:4px}.energy-card{width:40px;gap:7px;padding:7px 3px}.energy-track{width:23px;height:111px;padding:4px;gap:3px}.energy-name{font-size:9px}.time-environment{font-size:8px}.food-effect-badge{font-size:8px;margin:5px 2px 0}.game-resources{display:grid;grid-template-columns:1fr 1fr;gap:9px 7px;padding:12px 9px;min-width:0}.game-resource{font-size:9px}.game-resource b{font-size:12px;margin-left:4px}.game-rail{display:none}}
+@media(max-width:800px){.game-hud{display:grid;grid-template-columns:224px 1fr;align-items:start;gap:8px;top:104px}.game-clock{width:224px;min-width:0;padding:7px 5px 9px}.temporal-main{gap:0}.time-ring{width:172px;height:172px}.time-ring-center strong{font-size:17px}.time-ring-center .phase-icon{width:27px;height:27px}.time-ring-center small{font-size:10px}.time-ring-center{gap:4px}.energy-card{width:40px;gap:7px;padding:7px 3px}.energy-track{width:23px;height:111px;padding:4px;gap:3px}.energy-name{font-size:9px}.time-environment{font-size:8px}.food-effect-badge{font-size:8px;margin:5px 2px 0}.game-resources{display:grid;grid-template-columns:1fr 1fr;gap:9px 7px;padding:12px 9px;min-width:0}.game-resource{font-size:9px}.game-resource b{font-size:12px;margin-left:4px}}
 @media(max-width:650px){.zone-prompt{top:345px;left:14px;bottom:auto;max-width:calc(100vw - 28px)}}
 @media(max-width:370px){.game-hud{grid-template-columns:201px 1fr;gap:6px}.game-clock{width:201px}.time-ring{width:152px;height:152px}.energy-card{width:36px}.energy-track{height:94px;width:21px}.time-ring-center strong{font-size:15px}.time-ring-center .phase-icon{width:24px;height:24px}.game-resources{padding:10px 7px;gap:9px 4px}.game-resource{font-size:8px}.game-resource b{font-size:11px;margin-left:2px}.time-environment{font-size:7px}.zone-prompt{top:325px}}
-@media(max-height:750px) and (min-width:801px){.game-clock{width:260px;min-width:260px}.time-ring{width:188px;height:188px}.energy-track{height:123px}.time-ring-center strong{font-size:18px}.game-rail{display:none}.game-tools{left:auto;right:24px;width:228px;bottom:225px}.game-tools button{padding:8px 10px}.game-resources{gap:8px 11px}}
+@media(max-height:750px) and (min-width:801px){.game-clock{width:260px;min-width:260px}.time-ring{width:188px;height:188px}.energy-track{height:123px}.time-ring-center strong{font-size:18px}.game-tools{left:auto;right:24px;width:228px;bottom:225px}.game-tools button{padding:8px 10px}.game-resources{gap:8px 11px}}
 
 /* 资源图标、粗时间环内的船期，以及右下工具坞。 */
 .resource-art{display:block;width:34px;height:34px;flex:none;overflow:visible;filter:drop-shadow(0 2px 1px #344e3e12)}
@@ -115,9 +113,9 @@
 .utility-dock .settings-content{padding:0 17px 15px;border-top:1px solid #dbe1d3}.settings-content .setting-title{justify-content:flex-end;margin:8px 0 10px}.settings summary:focus-visible{outline:3px solid #c09332;outline-offset:-4px;border-radius:12px}
 .utility-dock .game-tools{position:static;left:auto;right:auto;bottom:auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;pointer-events:auto}
 .utility-dock .game-tools button{min-width:0;padding:10px 12px;text-align:center;font-size:11px}.utility-dock .game-tools small{margin-top:3px;font-size:9px}
-.camera-settings-open .overlay{z-index:6}
+.camera-settings-open .overlay{z-index:45}
 .game-modal-open .utility-dock{pointer-events:none}.game-modal-open .utility-dock button,.game-modal-open .utility-dock summary,.game-modal-open .utility-dock input,.game-modal-open .utility-dock label{pointer-events:none}
-@media(max-height:900px){.camera-settings-open .game-rail{display:none}}
+@media(max-height:900px){}
 @media(max-width:1100px){.game-resources{gap:7px 8px;padding:10px 12px}.game-resource{min-width:39px}.game-resource .resource-art{width:29px;height:29px}.game-resource b{font-size:14px}.utility-dock{width:220px}}
 @media(max-width:800px){.game-resources{gap:8px 5px;padding:10px 7px}.game-resource{min-width:0;font-size:9px;gap:3px}.game-resource .resource-art{width:26px;height:26px}.resource-caption{gap:3px}.game-resource b{font-size:12px}.utility-dock{width:190px}.utility-dock .game-tools button{padding:9px 7px;font-size:10px}.utility-dock .settings summary{font-size:11px;padding:12px}.utility-dock .settings-content{padding:0 12px 12px}}
 @media(max-width:580px){.utility-dock{width:160px;gap:7px}.utility-dock .game-tools{gap:5px}.utility-dock .game-tools button{padding:8px 5px;font-size:10px}.utility-dock .settings summary{font-size:10px;padding:11px}.game-resource .resource-art{width:25px;height:25px}.resource-caption{gap:2px}.game-resource b{font-size:11px}}
@@ -148,7 +146,7 @@
 .game-resource{min-width:0;gap:4px}.game-resource .resource-art{width:30px;height:30px}.status-icon{position:relative;display:block}.honor-level{position:absolute;top:-11px;left:50%;transform:translateX(-50%);border:1px solid #d5bb79;border-radius:7px;background:#eee4c2;color:#81642b;font-size:9px;padding:1px 5px;line-height:1.2;white-space:nowrap}
 .game-resource .resource-caption{font-size:11px}.game-resource b{font-size:16px}.game-modal-open .game-hud{filter:none;opacity:1}
 .game-modal{padding:100px var(--menu-right) 90px var(--menu-left)}.game-dialog{width:100%;max-height:calc(100dvh - 190px);border-radius:18px}.game-dialog-head{padding:20px 22px 16px}.game-dialog-body{padding:20px 22px 22px}.game-dialog-head h2{font-size:21px}
-.storage-only .game-dialog{display:none}.warehouse-visible .game-rail{display:none}.game-modal-open .utility-dock{visibility:hidden}
+.storage-only .game-dialog{display:none}.game-modal-open .utility-dock{visibility:hidden}
 .warehouse-panel[hidden]{display:none}.warehouse-panel{position:fixed;right:24px;top:180px;width:var(--warehouse-width);height:min(620px,calc(100dvh - 220px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #fffdef;background:var(--paper);box-shadow:0 14px 50px #2340382b;border-radius:17px;color:var(--ink);pointer-events:auto}
 .warehouse-head{padding:15px 14px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.warehouse-head small{font-size:9px;letter-spacing:1.8px;color:#8a9a87}.warehouse-head h2{font-size:16px;margin:5px 0 0}.warehouse-close{width:29px;height:29px;padding:0;font-size:20px;line-height:25px;box-shadow:none}
 .warehouse-panel .inventory-tabs{margin:10px 12px 0;gap:5px;display:grid;grid-template-columns:repeat(4,1fr)}.warehouse-panel .inventory-tabs button{font-size:11px;padding:7px 5px;border-radius:7px;box-shadow:none}
@@ -167,7 +165,7 @@
 .bottom{justify-content:flex-end}.operation-guide{position:fixed;z-index:40;bottom:28px;left:24px;padding:14px 17px;width:216px;max-width:none;pointer-events:none;color:#456657}.guide-row{display:flex;align-items:center;gap:13px;font-size:12px}.play-guide,.menu-guide{display:grid;gap:8px}.menu-guide{display:none}.guide-row>kbd{min-width:49px;text-align:center;font-family:inherit;font-size:11px;padding:4px 6px;border:1px solid #c9d4c3;border-bottom-width:2px;border-radius:5px;background:#fffff6}.guide-row .keys{grid-template-columns:repeat(3,19px);grid-template-rows:repeat(2,19px);gap:2px}.guide-row .keys kbd{font-size:10px;border-radius:4px}.game-modal-open .play-guide{display:none}.game-modal-open .menu-guide{display:grid}.editor-on .operation-guide{display:none}
 .trade-tabs{margin-bottom:14px}.trade-tabs button{min-width:90px}.trade-instruction{font-size:11px;color:#7b8a77;line-height:1.8;margin:0 0 14px}.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop-item{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fffffa8a}.shop-item-title{display:flex;gap:8px;align-items:center;margin-bottom:10px}.shop-item-title .resource-art{width:31px;height:31px}.shop-item-title strong,.sell-line strong{font-size:12px;font-weight:600;display:block}.shop-item-title small,.sell-line small{display:block;font-size:10px;color:#7c8e78;line-height:1.7;margin-top:4px}.quantity-stepper{display:flex;justify-content:flex-end;align-items:center;gap:6px}.quantity-stepper button{width:30px;height:28px;min-width:30px;padding:0;font-size:19px;line-height:26px;border-radius:7px}.quantity-stepper output{font-size:13px;font-variant-numeric:tabular-nums;width:32px;text-align:center}.sell-list{display:flex;flex-direction:column;gap:8px}.sell-line{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:11px;background:#fffffa8a;padding:9px}.sell-item-remove{border:0!important;background:none!important;display:flex;align-items:center;gap:9px;padding:3px!important;min-width:0;text-align:left}.sell-item-remove .resource-art{width:34px;height:34px}.empty-order{padding:45px 15px;text-align:center;border:1px dashed #c9d3bd;border-radius:12px;font-size:13px;color:#789071;line-height:2}.empty-order small{font-size:11px}.game-total button{padding:12px 14px;font-size:12px}.trade-departure{font-size:10px!important}
 @media(max-width:1200px) and (min-width:901px){:root{--status-width:220px;--warehouse-width:260px;--menu-left:264px;--menu-right:304px}.game-hud .time-ring{width:158px;height:158px}.game-hud .energy-card{width:35px;padding:5px 2px}.game-hud .energy-track{height:105px;width:21px}.game-hud .time-ring-center strong{font-size:16px}.game-hud .time-ring-center .phase-icon{width:25px;height:25px}.game-hud .time-environment{font-size:8px}.game-hud .game-resources{padding-top:12px}.game-dialog-head{padding:16px}.game-dialog-body{padding:16px}.game-grid,.shop-grid{grid-template-columns:1fr}.warehouse-panel .inventory-cell .resource-art{width:25px;height:25px}.warehouse-tip{font-size:9px}.slot-name{font-size:8px}.warehouse-panel{top:150px;height:calc(100dvh - 190px)}}
-@media(max-width:900px){.game-hud{left:12px;right:12px;top:78px;width:auto}.game-status-card{display:grid;grid-template-columns:205px 1fr;gap:8px;padding:5px 10px}.game-hud .time-ring{width:153px;height:153px}.game-hud .energy-card{width:34px;padding:4px 1px}.game-hud .energy-track{height:100px;width:22px}.game-hud .game-clock{padding:0}.game-hud .time-ring-center strong{font-size:15px}.game-hud .time-ring-center .phase-icon{width:24px;height:24px}.game-hud .time-environment{font-size:8px}.game-hud .food-effect-badge{font-size:8px;margin:3px 0}.game-hud .game-resources{border:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-around;padding:12px 3px 5px;gap:10px}.game-resource{flex-direction:row;gap:9px}.game-resource .resource-art{width:27px;height:27px}.game-resource .resource-caption{flex-direction:column;gap:2px;font-size:10px}.game-resource b{font-size:15px}.honor-level{font-size:8px;top:-9px}.game-modal{padding:275px 12px 95px}.game-dialog{max-height:calc(100dvh - 370px);width:100%}.game-dialog-head{padding:14px 16px 10px}.game-dialog-head h2{font-size:18px}.game-dialog-head p{font-size:10px}.game-dialog-body{padding:14px}.warehouse-panel{right:12px;top:275px;width:min(340px,calc(100vw - 24px));height:calc(100dvh - 370px);max-height:620px}.warehouse-head{padding:10px 12px}.warehouse-tip{font-size:9px;min-height:0;margin:7px 12px}.warehouse-footer{padding:7px 12px;gap:5px}.operation-guide{left:12px;bottom:14px;width:174px;padding:10px 12px}.guide-row{font-size:11px;gap:9px}.guide-row>kbd{min-width:43px;font-size:10px}.play-guide,.menu-guide{gap:5px}.trade-open .game-modal{display:flex;flex-direction:column;justify-content:flex-start;gap:12px;overflow-y:auto}.trade-open .game-dialog{max-height:310px;flex:none}.trade-open .warehouse-panel{position:relative;top:auto;right:auto;width:100%;height:330px;flex:none}.trade-open .game-modal:after{content:'';min-height:1px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-item{padding:9px}.shop-item-title{gap:5px}.shop-item-title .resource-art{width:26px;height:26px}.shop-item-title strong{font-size:11px}.shop-item-title small{font-size:9px}.quantity-stepper{gap:4px}.quantity-stepper button{width:27px;min-width:27px}.quantity-stepper output{width:23px}.game-rail{display:none}}
+@media(max-width:900px){.game-hud{left:12px;right:12px;top:78px;width:auto}.game-status-card{display:grid;grid-template-columns:205px 1fr;gap:8px;padding:5px 10px}.game-hud .time-ring{width:153px;height:153px}.game-hud .energy-card{width:34px;padding:4px 1px}.game-hud .energy-track{height:100px;width:22px}.game-hud .game-clock{padding:0}.game-hud .time-ring-center strong{font-size:15px}.game-hud .time-ring-center .phase-icon{width:24px;height:24px}.game-hud .time-environment{font-size:8px}.game-hud .food-effect-badge{font-size:8px;margin:3px 0}.game-hud .game-resources{border:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-around;padding:12px 3px 5px;gap:10px}.game-resource{flex-direction:row;gap:9px}.game-resource .resource-art{width:27px;height:27px}.game-resource .resource-caption{flex-direction:column;gap:2px;font-size:10px}.game-resource b{font-size:15px}.honor-level{font-size:8px;top:-9px}.game-modal{padding:275px 12px 95px}.game-dialog{max-height:calc(100dvh - 370px);width:100%}.game-dialog-head{padding:14px 16px 10px}.game-dialog-head h2{font-size:18px}.game-dialog-head p{font-size:10px}.game-dialog-body{padding:14px}.warehouse-panel{right:12px;top:275px;width:min(340px,calc(100vw - 24px));height:calc(100dvh - 370px);max-height:620px}.warehouse-head{padding:10px 12px}.warehouse-tip{font-size:9px;min-height:0;margin:7px 12px}.warehouse-footer{padding:7px 12px;gap:5px}.operation-guide{left:12px;bottom:14px;width:174px;padding:10px 12px}.guide-row{font-size:11px;gap:9px}.guide-row>kbd{min-width:43px;font-size:10px}.play-guide,.menu-guide{gap:5px}.trade-open .game-modal{display:flex;flex-direction:column;justify-content:flex-start;gap:12px;overflow-y:auto}.trade-open .game-dialog{max-height:310px;flex:none}.trade-open .warehouse-panel{position:relative;top:auto;right:auto;width:100%;height:330px;flex:none}.trade-open .game-modal:after{content:'';min-height:1px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-item{padding:9px}.shop-item-title{gap:5px}.shop-item-title .resource-art{width:26px;height:26px}.shop-item-title strong{font-size:11px}.shop-item-title small{font-size:9px}.quantity-stepper{gap:4px}.quantity-stepper button{width:27px;min-width:27px}.quantity-stepper output{width:23px}}
 
 .game-dialog .selected:focus-visible{background:#456f63;color:white}.trade-open .game-dialog{height:min(760px,calc(100dvh - 190px))}.trade-open .game-dialog-head{flex:none}.trade-open .game-dialog-body{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}.trade-open .shop-grid,.trade-open .sell-list{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;padding:2px}.trade-open .trade-tabs,.trade-open .trade-instruction,.trade-open .game-total,.trade-open .trade-departure{flex:none}.trade-open .game-total{margin-top:12px}.trade-open .game-total p{font-size:10px}.trade-open .game-total b{font-size:18px}.trade-open .trade-departure{margin-bottom:0}.shop-item{height:100px}.sell-line{flex:none}.empty-order{margin:auto 0}
 @media(max-width:900px){.game-modal{padding-top:310px}.game-dialog{max-height:calc(100dvh - 410px)}.warehouse-panel{top:310px;height:calc(100dvh - 410px)}.trade-open .game-dialog{height:380px;max-height:380px}}
@@ -190,6 +188,121 @@
 .item-tile.sell-priced{justify-content:flex-start;padding-top:8px;padding-bottom:18px}.sell-priced>.slot-name{flex:none}.slot-price{position:absolute;left:2px;right:2px;bottom:2px;display:flex;justify-content:center;align-items:center;min-height:13px;line-height:12px;border-radius:3px;background:#faf6e7e6;color:#715b32;font-size:9px;pointer-events:none}.slot-price .coin-amount{gap:1px}.slot-price .coin-amount .resource-art{width:11px;height:11px}.game-resource b .coin-amount .resource-art{width:15px;height:15px}
 @media(min-width:901px) and (max-width:1200px){.inventory-cell.sell-priced{padding-top:5px;padding-bottom:16px}.inventory-cell.sell-priced>.resource-art{width:20px;height:20px}}
 
+/* 健康状态与当前时段的进食机会。 */
+.health-status{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:55px;margin-top:8px;padding:6px 8px;border:1px solid #d4e0dc;border-radius:9px;background:#eff6f1;font-size:11px;color:#425c50}.health-name{display:inline-flex;align-items:center;gap:5px;flex:none;line-height:18px}.health-status strong{font-size:13px}.health-name>.resource-art{width:36px;height:36px;flex:none}.health-flags{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:41px;margin-left:auto;flex:none;opacity:.8}.health-flag{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:30px;font-size:9px;line-height:11px;white-space:nowrap}.health-flag>.resource-art{width:28px;height:28px;flex:none}.health-status[data-health="0"]{background:#fff8df;border-color:#ddcd89;color:#6d5b26}.health-status[data-health="2"]{background:#fff0dc;border-color:#e4c799;color:#79572b}.health-status[data-health="3"]{background:#fae5df;border-color:#dca89a;color:#833f31}
+
+.game-report-title.work-failed{color:#9a4c2c;background:#fff0dc;border:1px solid #e4c799;border-radius:8px;padding:12px}
+
+
+/* 右上工具同行，镜头设置向下展开；右下只保留背包与时段操作。 */
+.right-top{gap:8px;flex-wrap:nowrap;align-items:flex-start}
+.right-top>button,.header-settings summary{height:40px;white-space:nowrap}
+.header-settings.settings{position:relative;width:auto;padding:0;border:0;background:none;box-shadow:none;pointer-events:auto}
+.header-settings summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 15px;cursor:pointer;border:1px solid #ffffffc9;border-radius:11px;background:#f7f8eceb;box-shadow:0 4px 18px #203d3b09;font-size:12px}
+.header-settings summary::-webkit-details-marker{display:none}.header-settings summary strong{font-weight:400}.header-settings summary:hover{background:#fffdf4}
+.header-settings .settings-content{position:absolute;right:0;top:calc(100% + 9px);width:248px;max-height:calc(100dvh - 120px);overflow-y:auto;padding:10px 17px 15px;background:#f7f8ecfa;border:1px solid #ffffffc9;border-radius:14px;box-shadow:0 8px 35px #203d3b26}
+.header-settings .setting-title{margin:0 0 8px;justify-content:flex-end}
+.game-modal-open .right-top{visibility:hidden}
+@media(max-width:900px){.top{flex-wrap:wrap;gap:9px}.right-top{width:100%;gap:5px;justify-content:flex-end}.right-top>button,.header-settings summary{height:34px;font-size:10px;padding:8px}.right-top button kbd{display:none}.header-settings summary{gap:5px}.right-top #return-island{position:absolute;top:14px;right:14px}.header-settings .settings-content{width:230px}.header-settings .settings-chevron{font-size:15px}}
+@media(max-width:360px){.right-top>button,.header-settings summary{font-size:9px;padding:7px 6px}}
+
+/* 荣誉不足的设施保留提示入口，不能进入购买或工作界面。 */
+.room-list button.facility-locked{background:#e8ece5;color:#778376;border-style:dashed}.room-list button.facility-locked:hover{background:#eef0e9}.area-label.locked{background:#e5e8dff0;color:#727e70;border-color:#98a197;border-style:dashed}.area-label.locked.active{background:#edf0e6;border-color:#929b82;color:#58634f;box-shadow:none}.gm-mode-badge{font-size:10px;color:#89682f;background:#f3e9cf;border:1px solid #dfc998;border-radius:8px;padding:7px 9px;margin-top:6px;line-height:1.5}
+
+.area-label.locked{pointer-events:auto;cursor:pointer;max-width:220px;white-space:normal;text-align:center;line-height:1.5}
+
+/* 锁定状态统一用锁图标；门槛在点击后的提示中说明。 */
+.room-list .facility-row-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}.room-list button{min-height:80px;justify-content:center}.facility-row-heading .facility-lock-icon{width:22px;height:22px;flex:none}.area-label.locked{max-width:none;white-space:nowrap}.area-label .facility-lock-icon,.zone-prompt .facility-lock-icon{display:inline-block;vertical-align:middle;width:16px;height:16px;margin-left:6px}.game-pill.lock-indicator{display:inline-flex;align-items:center;justify-content:center;padding:5px}.lock-indicator .facility-lock-icon{display:block;width:18px;height:18px}
+
+/* 右下：小按钮各占旧结束时段按钮大小，结束时段长宽各加倍。 */
+:root{--dock-button-width:121px;--dock-button-height:52px;--panel-top:115px;--panel-bottom:24px;--dock-gap:8px}
+.utility-dock{width:calc(var(--dock-button-width)*2);gap:var(--dock-gap)}
+.dock-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dock-gap);width:100%;pointer-events:none}
+.dock-shortcuts>button{width:100%;height:var(--dock-button-height);padding:5px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:auto;box-sizing:border-box;line-height:1.2}
+.dock-shortcuts>button[hidden]{display:none}.dock-shortcuts .inventory-shortcut{grid-column:2;text-align:center}.dock-shortcuts .board-shortcut{grid-column:1;grid-row:1}
+.dock-shortcuts>button>.resource-art{width:20px;height:20px}.dock-shortcuts>button>span{font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap}
+.utility-dock .game-tools{display:block;width:100%}.utility-dock .game-tools [data-action="wait"]{width:calc(var(--dock-button-width)*2);height:calc(var(--dock-button-height)*2);padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;font-size:19px;font-weight:600;border-radius:13px;box-sizing:border-box}
+.utility-dock .game-tools [data-action="wait"] small{font-size:11px;font-weight:400;margin:0}
+.tv-feature{min-width:0}.tv-feature .feature-locked{width:100%;min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px;border:1px dashed #98a197;border-radius:14px;background:#e8ece5;color:#71806f}.feature-locked strong{font-size:16px}.feature-locked .facility-lock-icon{width:22px;height:22px;flex:none}
+/* 桌面所有面板与左侧状态窗顶部对齐。 */
+.game-modal{padding-top:var(--panel-top);padding-bottom:var(--panel-bottom);align-items:start;align-content:start}
+.game-modal .game-dialog{align-self:start;margin:0;max-height:calc(100dvh - var(--panel-top) - var(--panel-bottom))}
+.warehouse-panel,.trade-open .warehouse-panel{top:var(--panel-top);height:min(620px,calc(100dvh - var(--panel-top) - var(--panel-bottom)))}
+.board-only .game-dialog{display:none}.noticeboard-panel[hidden]{display:none}
+.noticeboard-panel{position:fixed;right:24px;top:var(--panel-top);width:var(--warehouse-width);height:min(620px,calc(100dvh - var(--panel-top) - var(--panel-bottom)));display:flex;flex-direction:column;overflow:hidden;border:1px solid #fffdef;background:var(--paper);box-shadow:0 14px 50px #2340382b;border-radius:17px;color:var(--ink);pointer-events:auto}
+.noticeboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex:none}.noticeboard-head small{font-size:9px;letter-spacing:1.5px;color:#7a8b7d}.noticeboard-head h2{font-size:18px;margin:5px 0 0}
+.noticeboard-content{flex:1;min-height:0;overflow-y:auto;padding:6px 15px 12px;overscroll-behavior:contain}.noticeboard-facility{padding:8px 0;border-bottom:1px solid var(--line)}
+.noticeboard-row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.noticeboard-row-head strong{font-size:13px}.noticeboard-row-head>span{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}.noticeboard-row-head .facility-lock-icon{width:16px;height:16px}
+.noticeboard-meter{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:5px 10px;align-items:center}.condition-track{position:relative;height:18px;border:2px solid #111b16;border-radius:3px;background:#edf0e9;overflow:hidden}.condition-fill{display:block;height:100%}.condition-tick{position:absolute;top:0;bottom:0;width:1px;background:#111b16}.condition-value{font-size:18px;line-height:18px;text-align:right;font-variant-numeric:tabular-nums}.condition-axis{grid-column:1;position:relative;height:12px;font-size:9px;color:#748173}.condition-axis span{position:absolute;transform:translateX(-50%);line-height:12px}.condition-axis .first{transform:none}.condition-axis .last{transform:translateX(-100%)}
+.condition-legend{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;padding-top:12px;font-size:10px;color:#6a7a69}.condition-legend>span{display:flex;align-items:center;gap:7px;white-space:nowrap}.condition-legend i{display:inline-block;width:19px;height:11px;border:1px solid #111b16;border-radius:2px;flex:none}
+@media(max-width:1100px){:root{--dock-button-width:107px}}
+@media(min-width:901px) and (max-width:1200px){.noticeboard-panel{width:260px}}
+@media(max-width:900px){
+  .game-modal{top:0;bottom:0;padding-top:var(--mobile-menu-top,400px);padding-bottom:100px;align-items:start}
+  .game-modal .game-dialog{max-height:calc(100dvh - var(--mobile-menu-top,400px) - 100px)}
+  .warehouse-panel,.noticeboard-panel{right:12px;top:var(--mobile-menu-top,400px);width:min(340px,calc(100vw - 24px));height:calc(100dvh - var(--mobile-menu-top,400px) - 100px);max-height:620px}
+  .trade-open .game-modal{top:var(--mobile-menu-top,400px);bottom:95px;padding-top:0;padding-bottom:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+  .trade-open .game-dialog{height:380px;max-height:380px;flex:none}.trade-open .warehouse-panel{position:relative;right:auto;top:auto;width:100%;height:330px;flex:none}
+}
+@media(max-width:800px){:root{--dock-button-width:92px;--dock-button-height:49px}}
+@media(max-width:580px){:root{--dock-button-width:77.5px;--dock-button-height:47px}.utility-dock .game-tools [data-action="wait"]{font-size:17px}.utility-dock .game-tools [data-action="wait"] small{font-size:9px}.dock-shortcuts>button>.resource-art{width:18px;height:18px}.dock-shortcuts>button>span{font-size:10px}}
+
+@media(max-width:360px){.operation-guide{width:128px;padding:10px 8px}.operation-guide .guide-row{gap:6px;font-size:10px}.operation-guide .guide-row>kbd{min-width:38px;font-size:9px}}
+
+/* 看板顶部显示实际荣誉及下一里程碑，设施状态列在其下。 */
+.noticeboard-milestone{padding:10px 0 12px;border-bottom:1px solid var(--line)}.milestone-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}.milestone-heading>.resource-art{width:32px;height:32px;flex:none}.milestone-heading>div{display:flex;flex-direction:column;gap:4px}.milestone-heading small{font-size:10px;color:var(--muted)}.milestone-heading strong{font-size:16px;color:var(--ink)}
+.milestone-track{height:10px;border:1px solid #b8bda5;border-radius:6px;background:#e2e6d8;overflow:hidden}.milestone-fill{display:block;height:100%;background:#c6a254;border-radius:5px}.milestone-values{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:5px;font-size:10px;color:var(--muted)}.milestone-values b{font-size:12px;color:var(--ink);font-weight:600}.milestone-values .milestone-max{font-size:11px;color:#887039}.milestone-next{font-size:11px;line-height:1.6;color:#61765f;margin:8px 0 0;overflow-wrap:anywhere}
+@media(min-width:901px) and (min-height:651px) and (max-height:740px){.noticeboard-head{padding-top:10px;padding-bottom:10px}.noticeboard-milestone{padding-top:8px;padding-bottom:10px}}
+/* 只有可用高度较少时才收紧内容，外框始终与仓库一致。 */
+@media(max-width:900px),(max-height:650px){
+ .noticeboard-head{padding:6px 12px}.noticeboard-head small{display:none}.noticeboard-head h2{font-size:16px;margin:0}
+ .noticeboard-content{padding:0 12px 8px}.noticeboard-facility{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;align-items:center;padding:5px 0}
+ .noticeboard-row-head{flex-direction:column;align-items:flex-start;gap:1px;margin:0}.noticeboard-row-head strong{font-size:12px;line-height:1.15}.noticeboard-row-head>span{gap:4px;line-height:1.1}.noticeboard-row-head .facility-lock-icon{width:13px;height:13px}
+ .noticeboard-meter{grid-template-columns:minmax(0,1fr) 26px;gap:2px 7px}.condition-track{height:14px}.condition-value{font-size:15px;line-height:15px}.condition-axis{height:10px}.condition-axis span{line-height:10px}
+ .condition-legend{grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;font-size:9px;line-height:12px}.condition-legend>span{gap:4px}.condition-legend i{width:10px;height:9px}
+ .noticeboard-milestone{padding:6px 0}.milestone-heading{gap:7px;margin-bottom:6px}.milestone-heading>.resource-art{width:24px;height:24px}.milestone-heading>div{flex-direction:row;align-items:center;gap:8px}.milestone-heading strong{font-size:14px}
+ .milestone-track{height:8px}.milestone-values{margin-top:3px;line-height:12px}.milestone-next{line-height:1.45;margin-top:5px}
+}
+
+/* 日初降档提醒与时钟、体力反馈。 */
+.condition-alert{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;padding:0;border:1.5px solid #fff7e7;border-radius:50%;background:#cd463d;color:#fff9e9;font-size:13px;font-weight:800;line-height:1;box-shadow:0 2px 5px #943c3a32;vertical-align:middle;animation:condition-bounce 1.1s ease-in-out infinite;pointer-events:auto}
+@keyframes condition-bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-4px)}}
+.board-shortcut{position:relative;overflow:visible}.board-shortcut>.condition-alert{position:absolute;top:-6px;right:-5px}
+.noticeboard-row-head strong{position:relative}.noticeboard-row-head .condition-alert{position:absolute;right:-19px;top:-3px;width:14px;height:14px;border-width:1px;font-size:10px}
+.facility-row-heading>.condition-alert{margin-left:auto}.area-label>.condition-alert{margin-left:5px;width:17px;height:17px;font-size:12px}
+.zone-label>.condition-alert{display:inline-flex;opacity:1;margin:0 0 0 6px;font-size:12px;font-variant-numeric:normal;pointer-events:none}
+.wait-period{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;border:1px solid #91b5cc;border-radius:8px;background:#c6e2f0;color:#355d75;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap}
+.wait-period[data-period="night"]{background:#6d92b7;border-color:#587da4;color:#fff7e7}.wait-period[data-phase="deep-night"]{background:#3d638c;border-color:#315578}
+.wait-ships{display:inline-flex;align-items:center;gap:2px;flex:none}.wait-ships>.resource-art{width:21px;height:21px;flex:none}.wait-ships>b{font-size:10px;font-weight:600}
+.time-segment.evening.available{fill:#79a3c8}.time-segment.evening.consumed{fill:#b8cfe0}.time-segment.deep-night.available{fill:#3d668e}.time-segment.deep-night.consumed{fill:#9cb6cf}
+.time-segment.current{transform-box:fill-box;transform-origin:center;animation:time-breathe 1.8s ease-in-out infinite}
+@keyframes time-breathe{0%,100%{transform:scale(1);filter:drop-shadow(1px 2px 1px #24485b55)}50%{transform:scale(1.14);filter:drop-shadow(2px 5px 3px #24485b80)}}
+.energy-heading{display:flex;flex-direction:column;align-items:center;gap:2px}.stamina-icon{width:16px;height:16px;flex:none}.game-hud .energy-card{gap:6px}.panel-energy .energy-heading{flex-direction:row;gap:4px}.panel-energy .stamina-icon{width:12px;height:12px}
+.energy-burst{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.energy-shard{position:absolute;display:block;background:linear-gradient(110deg,#f8df93,#edb63c);clip-path:polygon(0 5%,85% 0,100% 75%,15% 100%);animation:energy-shatter .68s cubic-bezier(.2,.65,.3,1) forwards}
+@keyframes energy-shatter{0%{opacity:1;transform:translate(0,0) scale(1);filter:blur(0)}30%{opacity:.95}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-turn)) scale(.25);filter:blur(1.4px)}}
+.time-transition .game-dialog{visibility:hidden}.time-transition .brand,.time-transition .zone-labels,.time-transition .area-labels,.time-transition .zone-prompt,.time-transition .toast{visibility:hidden}
+.time-transition .time-segment.current{animation:none}.time-exit-ghost{pointer-events:none;stroke:#fff9da;stroke-width:2}
+.time-exit-ghost[data-phase="shake"],.time-shatter{filter:drop-shadow(2px 4px 2px #24485b66)}.time-shard{will-change:transform,opacity}
+@media(max-width:580px){.wait-period{font-size:11px;padding:3px 8px;gap:4px}.wait-ships>.resource-art{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.condition-alert,.time-segment.current{animation:none}.energy-shard{animation-duration:.08s}}
+
+/* 逐船展示已结算的结果；横向排布保持本时段的先后顺序。 */
+.voyage-settlement #game-close{display:none}.voyage-settlement .game-dialog-head{padding:15px 20px 12px}.voyage-settlement .game-overline{display:none}.voyage-settlement .game-dialog-head h2{margin:0;font-size:21px}.voyage-settlement .game-dialog-head p{margin:6px 0 0;font-size:11px;line-height:1.5}.voyage-settlement .game-dialog-body{padding:18px 20px 16px}
+.settlement-ships{display:flex;align-items:stretch;gap:12px;overflow-x:auto;overscroll-behavior:contain;padding:3px 2px 9px;scrollbar-width:thin;scrollbar-color:#b7c6b4 transparent}
+.settlement-ship{--ship-fill:#d3e8c6;--ship-line:#92ab83;flex:none;width:176px;border:1px solid var(--ship-line);border-radius:13px;background:#fffdf5;padding:12px;animation:settlement-arrive .22s ease-out}
+.settlement-ship[hidden]{display:none}.settlement-ship[data-status="done"]{animation:none}.settlement-ship[data-rarity="blue"]{--ship-fill:#cde2f3;--ship-line:#8baac3}.settlement-ship[data-rarity="purple"]{--ship-fill:#e2d4ef;--ship-line:#b19bc7}.settlement-ship[data-rarity="orange"]{--ship-fill:#f3d9b3;--ship-line:#c8a172}
+.settlement-ship header h3{font-size:14px;line-height:20px;margin:0;color:var(--ink)}.settlement-ship header small{display:block;font-size:10px;line-height:15px;color:var(--muted)}.settlement-ship-core{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:9px;align-items:center;margin-top:10px}
+.settlement-ship-display{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.settlement-ship-art{width:100%;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--ship-line);border-radius:9px;background:var(--ship-fill)}.settlement-ship-art>.resource-art{width:82%;height:82%}.settlement-ship-money{font-size:22px;line-height:25px;font-weight:650;font-variant-numeric:tabular-nums}.settlement-ship-money .resource-art{width:16px;height:16px}.settlement-money-caption{font-size:10px;color:var(--muted);line-height:12px}
+.settlement-score{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.settlement-score-max{font-size:10px;line-height:12px;color:var(--muted)}.settlement-score-track{position:relative;width:19px;height:132px;border:1px solid #82988d;border-radius:6px;background:#e6eadd;overflow:hidden}.settlement-score-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#79a8b7,#487f96);border-radius:3px}.settlement-score-baseline{position:absolute;left:0;right:0;border-top:1px dashed #f8f4dfcc}.settlement-score-value{white-space:nowrap;font-size:16px;line-height:18px;font-variant-numeric:tabular-nums}.settlement-score-unit{font-size:9px;line-height:10px;color:var(--muted)}.settlement-ship-band{min-height:15px;line-height:15px;margin-top:7px;text-align:center;font-size:10px;color:#5b755f}
+.settlement-footer{min-height:98px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding-top:12px}.settlement-total{display:flex;align-items:center;gap:10px;min-height:29px;font-size:12px;color:var(--muted)}.settlement-total>.coin-amount{font-size:25px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.settlement-total .resource-art{width:18px;height:18px}.settlement-confirm{min-width:120px;padding:10px 25px!important}.settlement-total[hidden],.settlement-confirm[hidden]{display:none}.settlement-empty{text-align:center;font-size:16px!important;padding:30px 0 12px;margin:0!important;color:var(--ink)!important}
+@keyframes settlement-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){
+ .voyage-settlement .game-dialog-head{padding:9px 12px 7px}.voyage-settlement .game-dialog-head h2{font-size:18px}.voyage-settlement .game-dialog-head p{font-size:10px;line-height:13px;margin-top:4px}.voyage-settlement .game-dialog-body{padding:6px 10px}
+ .settlement-ships{gap:10px;padding:1px 1px 7px}.settlement-ship{width:clamp(128px,calc((100vw - 60px)/2),158px);padding:7px;border-radius:10px}.settlement-ship header h3{font-size:12px;line-height:16px}.settlement-ship header small{font-size:9px;line-height:10px}.settlement-ship-core{grid-template-columns:minmax(0,1fr) 32px;gap:6px;margin-top:6px}.settlement-ship-display{gap:3px}.settlement-ship-art{width:70px;height:70px}.settlement-ship-money{font-size:18px;line-height:20px}.settlement-money-caption{font-size:9px;line-height:10px}.settlement-ship-money .resource-art{width:13px;height:13px}
+ .settlement-score{gap:2px}.settlement-score-track{height:76px;width:16px}.settlement-score-max{font-size:9px;line-height:10px}.settlement-score-value{font-size:13px;line-height:15px}.settlement-score-unit{display:none}.settlement-score-value::after{content:'分';font-size:8px;margin-left:2px;font-weight:400}.settlement-ship-band{font-size:9px;line-height:12px;min-height:12px;margin-top:4px}.settlement-footer{min-height:60px;padding-top:2px;gap:4px}.settlement-total{min-height:23px;font-size:10px;gap:7px}.settlement-total>.coin-amount{font-size:20px;line-height:23px}.settlement-confirm{padding:7px 24px!important;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.settlement-ship{animation:none}.settlement-ships{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
@@ -199,17 +312,23 @@
   <div class="overlay">
     <div class="top">
       <div class="brand"><div class="eyebrow"><span class="dot"></span>BEACONMAN / 005</div><h1 id="scene-title">守塔人 · 外海孤岛</h1><p class="subtitle">照看灯塔，安排今天的工作。</p></div>
-      <div class="right-top"><button id="return-island" type="button" hidden="">返回小岛<kbd>Esc</kbd></button><button id="open-editor" type="button">布局编辑<kbd>F2</kbd></button><button id="reset" type="button">回到起点<kbd>R</kbd></button></div>
+      <nav class="right-top" aria-label="界面工具">
+        <button id="return-island" type="button" hidden="">返回小岛<kbd>Esc</kbd></button>
+        <button type="button" data-action="journal">守塔日志</button>
+        <button type="button" data-action="help">玩法说明</button>
+        <button type="button" data-action="gm">GM工具</button>
+        <details class="settings header-settings" id="camera-settings"><summary><strong>镜头与步速</strong><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><div class="setting-title"><span id="run-indicator" class="run-indicator">步行</span></div><label class="switch-label"><input id="follow" type="checkbox" checked="">镜头轻微跟随</label><label class="slider-label" for="speed">基础移速<output id="speed-value">160%</output></label><input id="speed" type="range" min="60" max="160" value="160" step="5"><label class="slider-label" for="zoom">镜头距离<output id="zoom-value">100%</output></label><input id="zoom" type="range" min="75" max="140" value="100" step="5"></div></details>
+        <button id="open-editor" type="button">布局编辑<kbd>F2</kbd></button>
+      </nav>
     </div>
     <div class="bottom">
       <div class="utility-dock">
-        <button class="inventory-shortcut" type="button" data-action="inventory">仓库背包<span>食物 · 材料 · 道具</span></button>
-        <details class="settings" id="camera-settings"><summary><strong>镜头与步速</strong><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><div class="setting-title"><span id="run-indicator" class="run-indicator">步行</span></div><label class="switch-label"><input id="follow" type="checkbox" checked="">镜头轻微跟随</label><label class="slider-label" for="speed">基础移速<output id="speed-value">160%</output></label><input id="speed" type="range" min="60" max="160" value="160" step="5"><label class="slider-label" for="zoom">镜头距离<output id="zoom-value">100%</output></label><input id="zoom" type="range" min="75" max="140" value="100" step="5"></div></details>
+        <div class="dock-shortcuts">
+          <button class="board-shortcut" type="button" data-action="board" hidden="">信息看板</button>
+          <button class="inventory-shortcut" type="button" data-action="inventory">仓库</button>
+        </div>
         <nav class="game-tools" aria-label="快捷操作">
-          <button type="button" data-action="wait">跳过时间<small>推进1格</small></button>
-          <button type="button" data-action="journal">守塔日志</button>
-          <button type="button" data-action="help">玩法说明</button>
-          <button type="button" data-action="restart">新一轮</button>
+          <button type="button" data-action="wait">结束时段<small>结算当前航次</small></button>
         </nav>
       </div>
     </div>
@@ -229,13 +348,13 @@
     </aside>
   </div>
   <div class="game-hud" aria-label="经营状态"><div class="game-status-card"><div class="game-clock" id="game-clock"></div><div class="game-resources" id="game-resources"></div></div></div>
-  <aside class="game-rail" id="game-rail" aria-label="目标与下一航次"></aside>
   <div id="game-modal" class="game-modal" hidden="">
     <section class="game-dialog" role="dialog" aria-modal="true" aria-labelledby="game-modal-title" aria-describedby="game-modal-subtitle">
       <header class="game-dialog-head"><div><div class="game-overline" id="game-modal-kicker"></div><h2 id="game-modal-title"></h2><p id="game-modal-subtitle"></p></div><button class="game-close" id="game-close" type="button" aria-label="返回上一级">×</button></header>
       <div class="game-dialog-body" id="game-modal-body"></div>
     </section>
     <aside id="warehouse-panel" class="warehouse-panel" hidden="" aria-label="仓库背包"></aside>
+    <aside id="noticeboard-panel" class="noticeboard-panel" hidden="" role="dialog" aria-modal="true" aria-labelledby="noticeboard-title"></aside>
   </div>
   <div class="toast" id="toast" role="status"></div>
   <div class="error" id="error" role="alert"><p id="error-message">当前浏览器无法启动3D画面。请使用支持WebGL的Chrome或Edge，并开启硬件加速。</p></div>
@@ -313,7 +432,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const RESOURCES={...MATERIALS,...JUNKS};
   const EMPTY=Object.fromEntries(Object.keys(RESOURCES).map(id=>[id,0]));
   const PRICES=Object.fromEntries(Object.entries(MATERIALS).map(([id,s])=>[id,s.price]));
-  const STOCK=Object.fromEntries(Object.entries(RESOURCES).map(([id,s])=>[id,s.category==='junk'?0:[8,4,2][s.tier-1]]));
+  const STOCK=Object.fromEntries(Object.entries(RESOURCES).map(([id,s])=>[id,s.category==='junk'?0:(s.category==='common'?[10,6,4]:[8,4,2])[s.tier-1]]));
   const UPGRADE_TYPES={lens:['metal','plastic','glass'],control:['metal','plastic','rubber'],wall:['stone','plastic','pigment'],generator:['metal','plastic','wire']};
   function upgradeCost(id,level){
     if(!UPGRADE_TYPES[id]||!Number.isInteger(level)||level<1||level>=4)return null;
@@ -332,6 +451,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const {MATERIALS,FUELS,JUNKS,RESOURCES}=Catalog;
   const SLOTS = ['上午1', '上午2', '下午1', '下午2', '傍晚1', '深夜1', '深夜2', '深夜3'];
+  const HEALTH = ['精力充沛','正常','疲惫','急需休息'];
   const FOOD_EFFECTS = {
     restore1:{restore:1,label:'+1',rarity:'green',description:'立即恢复1点体力'},
     restore2:{restore:2,label:'+2',rarity:'blue',description:'立即恢复2点体力'},
@@ -353,10 +473,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const ITEMS = {...Object.fromEntries(Object.entries(RESOURCES).map(([id,s])=>[id,s.name])),...Object.fromEntries(Object.entries(FOODS).map(([id,f])=>[id,f.name]))};
   const COLORS = {white:'白光',amber:'暖黄光',red:'红光'};
   const SHIPS = {
-    green:{name:'沿岸渔船',base:20,weight:55},
-    blue:{name:'商贸货轮',base:35,weight:28},
-    purple:{name:'远洋客轮',base:55,weight:13},
-    orange:{name:'科考船',base:80,weight:4}
+    green:{name:'沿岸渔船',baseRange:[15,25],weight:55},
+    blue:{name:'商贸货轮',baseRange:[30,40],weight:28},
+    purple:{name:'远洋客轮',baseRange:[50,60],weight:13},
+    orange:{name:'科考船',baseRange:[75,85],weight:4}
   };
   const WEATHER = {
     clear:{name:'晴天',decay:1,weight:45,ships:7,deepChance:.9},
@@ -367,26 +487,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     typhoon:{name:'台风',decay:5,weight:1,ships:2,deepChance:.55}
   };
   const CONFIG = {
-    version:5, maxStamina:4, maxFacilityLevel:4, waterRecovery:1, napRecovery:2,
-    // 1～4级暂沿用现有荣誉里程碑；5、6级晋升条件待定，先预留等级与补给解锁。
-    honorThresholds:[0,8,12,20,null,null],
+    version:8, maxStamina:4, maxFacilityLevel:4, waterRecovery:1, napRecovery:2, tiredFailureChance:.3,
+    purchases:{lens:{name:'透镜室',price:140},control:{name:'控制室',price:160},generator:{name:'发电站',price:200},tv:{name:'电视',price:80},board:{name:'信息看板',price:30}},
+    noticeboardUnlockDay:3,
+    upgrades:{quantities:[5,4,3],money:{wall:[100,250,600],lens:[140,350,800],control:[160,400,900],generator:[180,450,1000]}},
+    honorThresholds:[0,12,30,70,130,220],
+    featureUnlocks:{safe:2,tv:3,lens:4,generator:4,control:5,deep:6},
+    milestoneLevelCaps:[1,2,2,3,3,4],
+    shipRarityWeights:[[100,0,0,0],[90,10,0,0],[80,18,2,0],[70,24,6,0],[62,27,10,1],[55,28,13,4]],
     supplyUnlocks:{food:[1,3,5],material:[1,3,5],junk:[1,2,4,6]},
     lootTables:{
       fishing:[['food',1,100],['food',2,60],['food',3,20],['material',1,40],['material',2,10],['junk',1,200],['junk',2,80]],
       safe:[['food',1,40],['food',2,10],['material',1,100],['material',2,60],['junk',1,200],['junk',2,80]],
       deep:[['food',1,10],['food',2,40],['food',3,80],['material',1,80],['material',2,200],['material',3,50],['junk',1,80],['junk',2,200],['junk',3,100],['junk',4,40]]
     },
-    maintenance:{quantity:1,recovery:[25,50,75],wallStoneBelow:40},
+    maintenance:{quantities:[5,3,2],recovery:[15,20,30],wallStoneBelow:40},
     salvageCost:1, deepSalvageCost:1, facilityCost:1, watchMinimumStamina:1,
     conditionThresholds:[80,60,20,0],
     lightPoints:{correct:0,wrong:-65,off:-55},
-    // 试玩节奏初值，阶段日期和船数待后续细定；前期不受天气影响。
-    shipProgression:[
-      {through:2,slots:[0,2],allowed:[0,1,2,3]},
-      {through:4,slots:[0,2,3],allowed:[0,1,2,3]},
-      {through:6,slots:[0,2,3,4],allowed:[0,1,2,3,4]},
-      {through:9,slots:[0,2,3,4,5],allowed:[0,1,2,3,4,5]}
-    ],
+    // 仅保留现有船数初值，数量与荣誉无关；开放时段由里程碑决定。
+    shipCounts:[{through:2,count:2},{through:4,count:3},{through:6,count:4},{through:9,count:5}],
     shipCountVariation:1,
     trade:{slots:[2,3,4],sellPercent:60,traders:{food:{name:'食品商',mode:'buy'},materials:{name:'材料商',mode:'buy'},sell:{name:'收购商',mode:'sell'}}},
     prices:{...Catalog.PRICES,food1:18,food2:30,food3:42,foodSlow:36,kelp:18,fish:30,crab:42,conch:36},
@@ -398,16 +518,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       {min:0,name:'引航失误',multiplier:0,honor:-2,tone:'bad'}
     ],
     facilities:{
-      lens:{name:'灯塔室 · 透镜',short:'透镜',material:'glass',initial:84,decay:8,states:['明亮','磨损','裂开','破碎'],points:[10,-10,-25,-45],description:'用玻璃维护透镜，影响傍晚与深夜的照明评分。'},
-      control:{name:'控制室',short:'控制室',material:'wire',initial:88,decay:4,states:['优秀','良好','破损','故障'],points:[10,-5,-25,-45],description:'用电线维护控制设备；故障时不能切换射灯颜色，但不会直接熄灯。'},
-      wall:{name:'灯塔墙体',short:'墙体',material:'pigment',initial:68,decay:5,states:['全新','暗淡','脱落','损毁'],points:[0,-20,-40,-60],description:'状态较低时先用石块修补，之后用颜料维护。影响日间通航。'},
-      generator:{name:'发电站',short:'发电站',material:'metal',initial:96,decay:2,states:['优秀','良好','破损','故障'],points:[10,-5,-25,-45],description:'用金属维护设备；故障会导致射灯未亮，日中修复后要等次日日初恢复供电。'}
+      lens:{name:'灯塔室 · 透镜',short:'透镜',material:'glass',initial:84,decay:4,states:['明亮','磨损','裂开','破碎'],points:[10,-10,-25,-45],description:'用玻璃维护透镜，影响傍晚与深夜的照明评分。'},
+      control:{name:'控制室',short:'控制室',material:'wire',initial:88,decay:2,states:['优秀','良好','破损','故障'],points:[10,-5,-15,-20],description:'用电线维护控制设备；故障时不能切换射灯颜色，但不会直接熄灯。'},
+      wall:{name:'灯塔墙体',short:'墙体',material:'pigment',initial:68,decay:3,states:['全新','暗淡','脱落','损毁'],points:[0,-20,-40,-60],description:'状态较低时先用石块修补，之后用颜料维护。影响日间通航。'},
+      generator:{name:'发电站',short:'发电站',material:'metal',initial:96,decay:1,states:['优秀','良好','破损','故障'],points:[10,-5,-25,-45],description:'用金属维护设备；故障会导致射灯未亮，日中修复后要等次日日初恢复供电。'}
     }
   };
   const clone = value => JSON.parse(JSON.stringify(value));
   const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
   const round = value => Math.round(value*10)/10;
-  // 天气、船期使用独立种子；查看预告和日中行动不改变未来结果。
+  // 天气、船期及奖励使用独立种子；查看预告和日中行动不改变未来结果。
   function dailyRandom(day,seed,salt){
     let value=(Math.imul(day,2654435761)^(seed>>>0)^salt)>>>0;
     return ()=>{value=(value+0x6d2b79f5)>>>0;let t=value;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
@@ -421,28 +541,38 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return weighted(Object.entries(WEATHER).map(([id,w])=>[id,w.weight]),dailyRandom(day,seed,0x57454154));
   }
   const isLightSlot = slot => slot >= 4;
-  function hasPower(state) { return state.powerReady && state.powerDays>0 && state.facilities.generator.condition>=20; }
+  function owns(state,id){return state.owned[id]===true;}
+  function fullFacilityAccess(state){return state.gmUnlocked;}
+  function featureUnlocked(state,id){
+    if(fullFacilityAccess(state))return true;
+    if(id==='board')return state.day>=CONFIG.noticeboardUnlockDay;
+    if(id==='tv'&&(!owns(state,'board')||!featureUnlocked(state,'board')))return false;
+    return getHonorLevel(state)>=(CONFIG.featureUnlocks[id]||1);
+  }
+  function facilityLevelCap(state){return fullFacilityAccess(state)?CONFIG.maxFacilityLevel:CONFIG.milestoneLevelCaps[getHonorLevel(state)-1];}
+  function hasPower(state) { return featureUnlocked(state,'generator') && owns(state,'generator') && state.powerReady && state.powerDays>0 && state.facilities.generator.condition>=20; }
   function facilityStatus(id,condition){
     const index=CONFIG.conditionThresholds.findIndex(min=>condition>=min),spec=CONFIG.facilities[id];
     return {index,name:spec.states[index],points:spec.points[index]};
   }
-  function requiredColor(day,slot,weather=weatherFor(day)) {
-    if(day<=2)return 'white';
+  function requiredColor(day,slot,weather=weatherFor(day),controlUnlocked=true) {
+    if(day<=2||!controlUnlocked)return 'white';
     if(['downpour','typhoon'].includes(weather))return slot>=5?'red':'amber';
     if(weather==='smog'&&slot===7)return 'amber';
     return 'white';
   }
-  function scheduleFor(day,advanced,weather=weatherFor(day),seed=12112026) {
-    const random=dailyRandom(day,seed,0x53484950),phase=CONFIG.shipProgression.find(p=>day<=p.through),available=[0,2,4,5,7,1,6,3];
+  function scheduleFor(day,honorLevel=1,weather=weatherFor(day),seed=12112026,allPeriods=false) {
+    const level=Number.isInteger(honorLevel)&&honorLevel>=1&&honorLevel<=6?honorLevel:1,periodLevel=allPeriods?6:level;
+    const random=dailyRandom(day,seed,0x53484950),rewardRandom=dailyRandom(day,seed,0x52455744),phase=CONFIG.shipCounts.find(p=>day<=p.through),available=periodLevel<4?[0,2,3,1]:periodLevel<5?[0,2,4,3,1]:[0,2,4,5,7,1,6,3];
+    const variation=CONFIG.shipCountVariation,count=phase?phase.count:clamp(WEATHER[weather].ships+Math.floor(random()*(variation*2+1))-variation,1,8);
     if(!phase)for(let i=available.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[available[i],available[j]]=[available[j],available[i]];}
-    const variation=CONFIG.shipCountVariation,count=phase?phase.slots.length:clamp(WEATHER[weather].ships+Math.floor(random()*(variation*2+1))-variation,1,8);
-    const slots=phase?[...phase.slots]:available.slice(0,count),allowed=phase?phase.allowed:available;
-    const make=(slot,index,extra=false)=>{
-      const rarity=weighted(Object.entries(SHIPS).filter(([id])=>!extra||id!=='green').map(([id,s])=>[id,s.weight]),random);
-      return {id:day+'-'+index,slot,rarity,name:SHIPS[rarity].name,base:SHIPS[rarity].base,color:requiredColor(day,slot,weather),...(extra?{advanced:true}:{})};
+    const slots=Array.from({length:count},(_,i)=>available[i%available.length]);
+    const make=(slot,index)=>{
+      const rarity=weighted(Object.keys(SHIPS).map((id,i)=>[id,CONFIG.shipRarityWeights[level-1][i]]),random);
+      const [min,max]=SHIPS[rarity].baseRange,base=min+Math.floor(rewardRandom()*(max-min+1));
+      return {id:day+'-'+index,slot,rarity,name:SHIPS[rarity].name,base,color:requiredColor(day,slot,weather,periodLevel>=5)};
     };
     const list=slots.map((slot,i)=>make(slot,i));
-    if(advanced)list.push(make(allowed[Math.floor(random()*allowed.length)],'advanced',true));
     return list.sort((a,b)=>a.slot-b.slot);
   }
   function nextRandom(state) {
@@ -454,10 +584,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     state.journal=state.journal.slice(0,100);
   }
   function getHonorLevel(state){
-    const legacy=state.unlocks||{};
-    let level=Math.max(state.honorLevel||1,legacy.specialTrade?2:1,legacy.advancedShips?3:1,legacy.level3?4:1);
+    let level=state.honorLevel||1;
     CONFIG.honorThresholds.forEach((threshold,i)=>{if(threshold!==null&&state.honor>=threshold)level=Math.max(level,i+1);});
     return level;
+  }
+  function recordedHonorLevel(state){
+    // 旧8／12／20里程碑不是新12／30／70门槛的达成证明。
+    let peak=state.honor,cursor=state.honor;
+    for(const voyage of state.history||[]){
+      if(!Number.isFinite(voyage.actualHonor))break;
+      cursor=Math.max(0,cursor-voyage.actualHonor);peak=Math.max(peak,cursor);
+    }
+    for(const row of state.journal||[]){
+      const match=row.type==='milestone'&&row.text?.match(/达到([2-6])级（(\d+)荣誉）/);
+      if(match&&CONFIG.honorThresholds[Number(match[1])-1]===Number(match[2]))peak=Math.max(peak,Number(match[2]));
+    }
+    return getHonorLevel({honor:peak,honorLevel:1});
   }
   function supplySpec(id){
     if(FOODS[id])return {category:'food',tier:Catalog.RARITIES[FOODS[id].rarity].tier};
@@ -468,19 +610,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function itemUnlockLevel(id){const spec=supplySpec(id);return spec?CONFIG.supplyUnlocks[spec.category][spec.tier-1]:Infinity;}
   function isItemUnlocked(state,id){return getHonorLevel(state)>=itemUnlockLevel(id);}
   function unlock(state,report) {
+    const previous=state.honorLevel||1;
     state.honorLevel=getHonorLevel(state);
-    for (const [key,threshold,name] of [['specialTrade',8,'荣誉等级2'],['advancedShips',12,'额外高级航次'],['level3',20,'荣誉等级4']]) {
-      if (!state.unlocks[key] && state.honor>=threshold) {
-        state.unlocks[key]=true; report?.notices.push('荣誉里程碑：已解锁'+name+'。');
-        addLog(state,'milestone','解锁'+name+'，已达成的解锁永久保留。');
-      }
+    for(let level=previous+1;level<=state.honorLevel;level++){
+      const benefits={2:'低级打捞已开放，设施上限2级',3:owns(state,'board')?'电视可购买':'已达到电视荣誉门槛，购买信息看板后可购买电视',4:'透镜室和发电站可购买，设施上限3级，次日起开放傍晚行船',5:'控制室可购买，次日起开放深夜行船',6:'危险打捞已开放，设施上限4级'};
+      const text='荣誉里程碑：达到'+level+'级（'+CONFIG.honorThresholds[level-1]+'荣誉），'+benefits[level]+'。';report?.notices.push(text);addLog(state,'milestone',text);
     }
+    state.unlocks.specialTrade=state.honorLevel>=2;state.unlocks.advancedShips=state.honorLevel>=3;state.unlocks.level3=state.honorLevel>=4;
     if (!state.goalComplete && state.day>=4 && state.honor>=30 && Object.values(state.facilities).some(f=>f.level>=2)) {
       state.goalComplete=true;
       report?.notices.push('试玩目标达成：经营至第4天、荣誉达到30、升级任意设施。可以继续经营。');
     }
   }
   function refuelAtDawn(state,report) {
+    if(!featureUnlocked(state,'generator')||!owns(state,'generator')){state.powerReady=false;return;}
     const chosen=state.fuelChoice;
     if(chosen&&state.inventory[chosen]<1)report?.notices.push('预约的'+ITEMS[chosen]+'库存不足；若供能耗尽，将自动选择低稀有度材料。');
     const id=chosen&&state.inventory[chosen]>0?chosen:(state.powerDays<=0?Object.keys(FUELS).find(id=>state.inventory[id]>0):null);
@@ -496,49 +639,55 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function endDay(state,report){
     const weather=WEATHER[state.weather],loss=[];
     for(const [id,facility]of Object.entries(state.facilities)){
+      if(!featureUnlocked(state,id)||!owns(state,id))continue;
       const decay=Math.ceil(CONFIG.facilities[id].decay*weather.decay),before=facility.condition;
       facility.condition=clamp(before-decay,0,100);
+      if(facilityStatus(id,facility.condition).index>facilityStatus(id,before).index){state.facilityAlerts[id]=true;state.facilityAlerts.board=true;}
       loss.push({id,decay,actual:before-facility.condition});
     }
     report?.dailyDecay.push({day:state.day,weather:state.weather,loss});
     const text='第'+state.day+'天日末按'+weather.name+'损耗：'+loss.map(v=>CONFIG.facilities[v.id].short+' −'+v.decay).join('、')+'。';
     report?.notices.push(text);addLog(state,'decay',text);
-    state.powerDays=Math.max(0,state.powerDays-1);
+    if(featureUnlocked(state,'generator')&&owns(state,'generator'))state.powerDays=Math.max(0,state.powerDays-1);
   }
   function startDay(state,report) {
     state.weather=weatherFor(state.day,state.worldSeed); state.waterUsed=false;state.foodEffect={active:false,elapsed:0};
     state.market={base:{...CONFIG.stock},special:{...CONFIG.stock,metal1:10,wire1:10,plastic1:10,food1:5,food2:4,food3:3,foodSlow:4}};
-    state.schedule=scheduleFor(state.day,state.unlocks.advancedShips,state.weather,state.worldSeed);
+    state.schedule=scheduleFor(state.day,getHonorLevel(state),state.weather,state.worldSeed,!!fullFacilityAccess(state));
     refuelAtDawn(state,report);
+    if(state.day===2){const text='贸易已开放：下午1、下午2、傍晚1可在码头与联合商队交易。';report?.notices.push(text);addLog(state,'trade',text);}
+    if(state.day===CONFIG.noticeboardUnlockDay){const text='信息看板已开放购买：可到家中的电视位置花费'+CONFIG.purchases.board.price+'金币购买，之后从主界面查看灯塔设施状态。';report?.notices.push(text);addLog(state,'feature',text);}
     if(state.day>1){const text='第'+state.day+'天开始：'+WEATHER[state.weather].name+'，船期、贸易库存和饮水次数已更新。';report?.notices.push(text);addLog(state,'day',text);}
     unlock(state,report);
   }
   function initialState(seed) {
-    const state={version:5,day:1,slot:0,money:0,honor:0,honorLevel:1,stamina:4,
-      inventory:{...Catalog.EMPTY,...Object.fromEntries(Object.entries(MATERIALS).filter(([,s])=>s.category==='common'&&s.tier===1).map(([id])=>[id,3])),wood:3,coal:1,fuel:1,food1:2,food2:1,food3:0,foodSlow:1,...SEAFOOD_EMPTY},items:{},
+    const state={version:8,day:1,slot:0,money:0,honor:0,honorLevel:1,stamina:4,health:1,workStreak:0,foodUsed:false,gmUnlocked:false,legacyFacilityAccess:false,facilityAlerts:{board:false,wall:false,lens:false,control:false,generator:false},
+      owned:{wall:true,warehouse:true,lens:false,control:false,generator:false,tv:false,board:false},
+      inventory:{...Catalog.EMPTY,...Object.fromEntries(Object.entries(MATERIALS).filter(([,s])=>s.category==='common'&&s.tier===1).map(([id])=>[id,5])),wood:3,coal:1,fuel:1,food1:2,food2:1,food3:0,foodSlow:1,...SEAFOOD_EMPTY},items:{},
       facilities:Object.fromEntries(Object.entries(CONFIG.facilities).map(([id,f])=>[id,{level:1,condition:f.initial}])),
-      color:'white',weather:'clear',waterUsed:false,fuelPaid:false,powerDays:0,powerReady:false,fuelChoice:null,nightWorked:false,junkPrices:{},
+      color:'white',weather:'clear',waterUsed:false,fuelPaid:false,powerDays:0,powerReady:false,fuelChoice:null,nightWorked:false,nightPenaltyPending:false,junkPrices:{},
       unlocks:{specialTrade:false,advancedShips:false,level3:false},goalComplete:false,
       seed:(seed===undefined?12112026:seed)>>>0,worldSeed:(seed===undefined?12112026:seed)>>>0,journal:[],history:[],schedule:[],market:{},actionCount:0};
     state.junkPrices=junkPricesFor(seed===undefined?Math.floor(Math.random()*4294967296):state.seed);startDay(state,null);
-    addLog(state,'start','来到小岛。先查看船期，维护墙体，帮助第一艘船通过。');
+    addLog(state,'start','来到小岛。先维护墙体并结束时段，让第一艘船通过；积攒金币购买设施和电视。');
     return state;
   }
+  function scoreCeiling(ship){return 100+(isLightSlot(ship.slot)?CONFIG.facilities.lens.points[0]+CONFIG.facilities.control.points[0]+CONFIG.facilities.generator.points[0]+CONFIG.lightPoints.correct:CONFIG.facilities.wall.points[0]);}
   function scoreShip(state,ship,watch=false) {
     const light=isLightSlot(ship.slot),terms=[{name:'基础分',points:100}];
     const add=(name,points)=>terms.push({name,points:round(points)});
-    const device=id=>{const value=state.facilities[id].condition,status=facilityStatus(id,value);add(CONFIG.facilities[id].short+'状态 '+value+'% · '+status.name,status.points);};
+    const device=id=>{const value=state.facilities[id].condition,status=facilityStatus(id,value),unlocked=featureUnlocked(state,id),ready=unlocked&&owns(state,id);add(ready?CONFIG.facilities[id].short+'状态 '+value+'% · '+status.name:CONFIG.facilities[id].short+(unlocked?'未购买':'未解锁'),ready?status.points:CONFIG.facilities[id].points.at(-1));};
     let lightState=null;
     if (light) {
       device('lens');device('control');device('generator');
-      const auto=watch&&state.facilities.control.condition>=20;
-      lightState=!hasPower(state)?'off':(auto||state.color===ship.color)?'correct':'wrong';
+      const auto=watch&&owns(state,'control')&&state.facilities.control.condition>=20;
+      lightState=!featureUnlocked(state,'lens')||!owns(state,'lens')||!hasPower(state)?'off':(auto||state.color===ship.color)?'correct':'wrong';
       const label={off:'射灯未亮',correct:(auto?'值守自动匹配':'射灯正确')+' · '+COLORS[ship.color],wrong:'射灯错误 · '+COLORS[state.color]+' / 要求 '+COLORS[ship.color]}[lightState];
       add(label,CONFIG.lightPoints[lightState]);
     } else device('wall');
     const beforeClamp=terms.reduce((sum,t)=>sum+t.points,0),score=Math.max(0,round(beforeClamp));
     if (score!==round(beforeClamp)) add('评分范围限制',score-beforeClamp);
-    return {...ship,day:state.day,score,terms,...rewardFor(score,ship.base),weather:state.weather,light,lightState,watch};
+    return {...ship,day:state.day,score,maxScore:scoreCeiling(ship),terms,...rewardFor(score,ship.base),weather:state.weather,light,lightState,watch};
   }
   function rewardFor(score,base){const band=CONFIG.bands.find(b=>score>=b.min);return {band:{...band},money:Math.round(base*band.multiplier),honor:band.honor};}
   function settleSlot(state,report,watch=false) {
@@ -552,6 +701,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       unlock(state,report);
     }
     report.passedSlots.push({day:state.day,slot:state.slot});
+    state.foodUsed=false;state.workStreak=0;
     if(state.foodEffect.active){
       state.foodEffect.elapsed++;
       if(state.foodEffect.elapsed>=2){
@@ -567,46 +717,68 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function settleUntil(state,report,day,slot){
     while(state.day<day||(state.day===day&&state.slot<slot))settleSlot(state,report,false);
   }
-  function recoverNight(state,report,day){
-    settleUntil(state,report,day,3);
-    state.stamina=CONFIG.maxStamina;state.nightWorked=false;report.rested=true;report.wakeReason='night';
-    const text='本夜进行过深夜活动，强制补觉至第'+state.day+'天'+SLOTS[state.slot]+'开始，体力恢复满。';
-    report.notices.push(text);addLog(state,'sleep',text);
+  function canWork(state,cost=1){return state.health<3&&(state.health===0||state.stamina>=cost);}
+  function changeHealth(state,report,delta,reason){
+    const before=state.health;state.health=clamp(before+delta,0,3);
+    if(before!==state.health){const text=reason+'：'+HEALTH[before]+' → '+HEALTH[state.health]+'。';report.notices.push(text);addLog(state,'health',text);}
   }
-  function recoverExhaustion(state,report){
-    const nightWorked=state.nightWorked,wakeDay=state.day+(state.slot>=5?1:0);
-    report.rested=true;report.wakeReason='exhaustion';
-    for(let i=0;i<2;i++)settleSlot(state,report,false);
-    if(nightWorked)settleUntil(state,report,wakeDay,3);
-    else if(state.slot>=5)settleUntil(state,report,state.day+1,0);
-    state.stamina=CONFIG.maxStamina;state.nightWorked=false;
-    const text='体力耗尽，强制休息两格；'+(nightWorked?'本夜已进行深夜活动，继续补觉至次日下午2开始。':'若落点是深夜则继续睡到次日上午。')+'第'+state.day+'天'+SLOTS[state.slot]+'醒来，体力恢复满。';
-    report.notices.push(text);addLog(state,'sleep',text);
+  function useEnergy(state,report,cost){
+    if(state.health===0){state.health=1;report.notices.push('精力充沛已使用，本次工作不消耗体力；健康回到正常。');return;}
+    state.stamina-=cost;state.workStreak+=cost;
+    const reasons=[];
+    if(state.workStreak>=2)reasons.push('连续消耗'+state.workStreak+'点体力');
+    if(state.stamina===0){report.exhausted=true;reasons.push('体力用光');}
+    if(reasons.length)changeHealth(state,report,1,reasons.join('、'));
   }
-  function finishTimeAction(state,report,watch=false) {
-    if (watch) {
-      const day=state.day;
-      while(state.day===day) {
-        if(state.facilities.control.condition>=20)state.color=requiredColor(state.day,state.slot,state.weather);
-        settleSlot(state,report,true);
-      }
-      settleUntil(state,report,state.day,3);
-      state.stamina=CONFIG.maxStamina;state.nightWorked=false;report.rested=true;report.wakeReason='watch';
-      report.notices.push('值夜班自动结束本夜；跳过次日上午1、上午2、下午1，下午2醒来并恢复满体力。');
-      addLog(state,'sleep','值夜班后下午2醒来，体力恢复满。');
-    } else {
-      const day=state.day;
-      if(state.slot>=5&&!state.nightWorked){
-        state.nightWorked=true;
-        report.notices.push('已进行深夜活动；本夜仍可逐格继续行动，之后将强制补觉到次日下午2开始。');
-      }
-      settleSlot(state,report,false);
-      if(report.exhausted)recoverExhaustion(state,report);
-      else if(state.day>day&&state.nightWorked)recoverNight(state,report,state.day);
+  function beginLateNight(state,report){
+    if(state.nightWorked)return;
+    state.nightWorked=true;state.nightPenaltyPending=true;
+    report.notices.push('已进入深夜，次日下午1醒来后结算熬夜，健康下降一档。');
+  }
+  function sleepTo(state,report,day,slot,{nap=false,fullNight=false,reason='sleep'}={}){
+    settleUntil(state,report,day,slot);
+    const before=state.stamina;
+    state.stamina=nap?Math.min(CONFIG.maxStamina,before+CONFIG.napRecovery):CONFIG.maxStamina;
+    if(state.nightPenaltyPending){
+      state.nightPenaltyPending=false;
+      changeHealth(state,report,1,'熬夜（醒来结算）');
     }
-    unlock(state,report);
+    if(!nap){
+      if(fullNight)changeHealth(state,report,-1,'睡满整夜');
+      else if(state.health===3)changeHealth(state,report,-1,'睡眠后脱离急需休息');
+    }
+    state.workStreak=0;state.nightWorked=false;state.nightPenaltyPending=false;report.rested=true;report.wakeReason=reason;
+    const text='第'+state.day+'天'+SLOTS[state.slot]+'醒来，'+(nap?'小憩恢复'+(state.stamina-before)+'点体力；仍按熬夜处理，健康不提升。':'体力恢复满。');
+    report.notices.push(text);addLog(state,'sleep',text);
+  }
+  function advanceTime(state,report){
+    const slot=state.slot,day=state.day;
+    if(slot===4||slot>=5)beginLateNight(state,report);
+    settleSlot(state,report);
+    if(state.day>day&&state.nightWorked)sleepTo(state,report,state.day,2,{reason:'night'});
+  }
+  function takeNap(state,report){
+    if(state.slot>=5){
+      beginLateNight(state,report);
+      sleepTo(state,report,state.day+1,2,{nap:true,reason:'night-nap'});
+    }else{
+      // 白天小憩结束当前格并跳过下一格，两格船只照常结算。
+      advanceTime(state,report);advanceTime(state,report);
+      const before=state.stamina;state.stamina=Math.min(CONFIG.maxStamina,before+CONFIG.napRecovery);
+      state.workStreak=0;changeHealth(state,report,-1,'白天小憩');report.rested=true;report.wakeReason='nap';
+      report.notices.push('结束当前时段并跳过下一时段，恢复'+(state.stamina-before)+'点体力。');
+    }
+  }
+  function keepWatch(state,report){
+    beginLateNight(state,report);const day=state.day;
+    while(state.day===day){
+        if(state.facilities.control.condition>=20)state.color=requiredColor(state.day,state.slot,state.weather,featureUnlocked(state,'control'));
+      settleSlot(state,report,true);
+    }
+    sleepTo(state,report,state.day,2,{reason:'watch'});
   }
   function merchantFor(state) {
+    if(state.day<2&&!fullFacilityAccess(state))return null;
     if(!CONFIG.trade.slots.includes(state.slot))return null;
     const prices={...CONFIG.prices,...Object.fromEntries(Object.keys(JUNKS).map(id=>[id,state.junkPrices[id]*2]))};
     const stock=Object.fromEntries(Object.entries(state.market.base).map(([id,count])=>[id,isItemUnlocked(state,id)?count:0]));
@@ -620,18 +792,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return '';
   }
   function spend(state,cost) {for(const [id,n] of Object.entries(cost))if(id==='money')state.money-=n;else state.inventory[id]-=n;}
-  function upgradeCost(id,level) {return Catalog.upgradeCost(id,level);}
+  function upgradeCost(id,level) {
+    const materials=Catalog.upgradeCost(id,level);if(!materials)return null;
+    return {money:CONFIG.upgrades.money[id][level-1],...Object.fromEntries(Object.keys(materials).map(key=>[key,CONFIG.upgrades.quantities[level-1]]))};
+  }
   function maintenanceOptions(state,id){
     const facility=CONFIG.facilities[id],current=state.facilities[id];if(!facility||!current)return [];
+    if(!featureUnlocked(state,id)||!owns(state,id))return [];
     const type=id==='wall'&&current.condition<CONFIG.maintenance.wallStoneBelow?'stone':facility.material;
     return Array.from({length:Math.min(current.level,3)},(_,i)=>{
-      const tier=i+1,material=type+tier,recovery=CONFIG.maintenance.recovery[i];
-      return {material,tier,recovery,actualRecovery:Math.min(100-current.condition,recovery),cost:{[material]:CONFIG.maintenance.quantity},stamina:1,broken:current.condition===0};
+      const tier=i+1,material=type+tier,quantity=CONFIG.maintenance.quantities[i],recovery=CONFIG.maintenance.recovery[i];
+      return {material,tier,quantity,recovery,actualRecovery:Math.min(100-current.condition,recovery),cost:{[material]:quantity},stamina:1,broken:current.condition===0};
     });
   }
   function maintenanceSpec(state,id,material){
     const options=maintenanceOptions(state,id);
-    return material?options.find(o=>o.material===material):options.find(o=>state.inventory[o.material]>=CONFIG.maintenance.quantity)||options[0];
+    return material?options.find(o=>o.material===material):options.find(o=>state.inventory[o.material]>=o.quantity)||options[0];
   }
   function junkPricesFor(seed){
     return Object.fromEntries(Object.entries(JUNKS).map(([id,s])=>{
@@ -642,7 +818,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function pick(state,list){return list[Math.floor(nextRandom(state)*list.length)];}
   function lootPool(state,type){
     const source=type==='fishing'?'fishing':'salvage';
-    return (CONFIG.lootTables[type]||[]).filter(([category,tier])=>getHonorLevel(state)>=CONFIG.supplyUnlocks[category][tier-1]).map(([category,tier,weight])=>({
+    return (CONFIG.lootTables[type]||[]).map(([category,tier,weight])=>({
       category,tier,weight,items:Object.keys(ITEMS).filter(id=>{const spec=supplySpec(id);return spec.category===category&&spec.tier===tier&&(!FOODS[id]||FOODS[id].source===source);})
     }));
   }
@@ -658,7 +834,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return result;
   }
   function validateState(value) {
-    if(!value||![1,2,3,4,5].includes(value.version))throw new Error('存档版本无效');
+    if(!value||![1,2,3,4,5,6,7,8].includes(value.version))throw new Error('存档版本无效');
     value=clone(value);
     if(value.version===1){
       if(!Number.isFinite(value.stamina)||value.stamina<0||value.stamina>100)throw new Error('旧存档体力无效');
@@ -687,24 +863,50 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       value.weather=({fog:'smog',storm:'downpour'})[value.weather]||value.weather;
       if(Array.isArray(value.schedule))value.schedule=value.schedule.map(ship=>{
         const rarity=ship.rarity&&SHIPS[ship.rarity]?ship.rarity:ship.base>=65?'orange':ship.base>=40?'purple':ship.base>=30?'blue':'green';
-        return {...ship,rarity,name:SHIPS[rarity].name,base:SHIPS[rarity].base};
+        // 保留v4旧迁移的固定金额，已公布船期不在升级版本时重抽。
+        const [min,max]=SHIPS[rarity].baseRange;
+        return {...ship,rarity,name:SHIPS[rarity].name,base:(min+max)/2};
       });
       value.version=5;
     }
+    if(value.version===5){
+      if(value.nightWorked!==undefined&&typeof value.nightWorked!=='boolean')throw new Error('存档深夜活动状态无效');
+      value.health=1;value.workStreak=0;value.foodUsed=false;
+      value.nightWorked=!!value.nightWorked||value.slot>=5;value.version=6;
+    }
+    // 旧档保留设施购买记录和原进度，使用资格统一由新里程碑控制。
+    if(value.version===6){value.owned={wall:true,warehouse:true,lens:true,control:true,generator:true,tv:true};value.version=7;}
+    if(value.version===7){value.gmUnlocked=false;value.legacyFacilityAccess=true;value.version=8;}
+    if(typeof value.gmUnlocked!=='boolean'||typeof value.legacyFacilityAccess!=='boolean')throw new Error('存档GM或兼容权限状态无效');
+    if(value.honorLevel!==undefined&&(!Number.isInteger(value.honorLevel)||value.honorLevel<1||value.honorLevel>6))throw new Error('存档荣誉等级无效');
+    if(value.legacyFacilityAccess){value.honorLevel=recordedHonorLevel(value);value.legacyFacilityAccess=false;}
+    if(value.owned&&value.owned.board===undefined)value.owned.board=!!value.gmUnlocked;
+    if(value.facilityAlerts===undefined)value.facilityAlerts={board:false,wall:false,lens:false,control:false,generator:false};
+    if(!value.facilityAlerts||typeof value.facilityAlerts!=='object'||Array.isArray(value.facilityAlerts)||['board',...Object.keys(CONFIG.facilities)].some(id=>typeof value.facilityAlerts[id]!=='boolean'))throw new Error('存档设施提醒无效');
+    if(!value.owned||typeof value.owned!=='object'||Array.isArray(value.owned)||value.owned.wall!==true||value.owned.warehouse!==true||Object.keys(CONFIG.purchases).some(id=>typeof value.owned[id]!=='boolean'))throw new Error('存档设施购买状态无效');
     // 新海产是v3的兼容扩充：旧存档补零，已有库存、当日饮水和持续效果均保留。
     for(const stock of [value.inventory,...Object.values(value.market||{})]){
       if(stock&&typeof stock==='object')for(const id of Object.keys(SEAFOOD_EMPTY))if(!Object.hasOwn(stock,id))stock[id]=0;
     }
     if(value.nightWorked===undefined)value.nightWorked=false;
     if(typeof value.nightWorked!=='boolean')throw new Error('存档深夜活动状态无效');
+    // 旧存档保留已有健康，不补扣旧夜晚；旧v6～v8可能已在进入深夜时扣过。
+    const hasNightPenaltyState=value.nightPenaltyPending!==undefined;
+    if(!hasNightPenaltyState)value.nightPenaltyPending=false;
+    if(typeof value.nightPenaltyPending!=='boolean')throw new Error('存档熬夜待结算状态无效');
     if(!Number.isInteger(value.day)||value.day<1||value.day>10000||!Number.isInteger(value.slot)||value.slot<0||value.slot>7)throw new Error('存档日期无效');
-    // 到达深夜2、3必然已经经过深夜耗时行动，兼容未记录熬夜标记的旧存档。
-    if(value.slot>5)value.nightWorked=true;
+    if(value.slot>=5){
+      if(!value.nightWorked&&hasNightPenaltyState)value.nightPenaltyPending=true;
+      value.nightWorked=true;
+    }
+    if(value.nightPenaltyPending&&!value.nightWorked)throw new Error('存档熬夜待结算状态无效');
+    if(!Number.isInteger(value.health)||value.health<0||value.health>3||!Number.isInteger(value.workStreak)||value.workStreak<0||value.workStreak>CONFIG.maxStamina||typeof value.foodUsed!=='boolean')throw new Error('存档健康或时段状态无效');
     for(const key of ['money','honor','stamina','seed','actionCount'])if(!Number.isFinite(value[key])||value[key]<0)throw new Error('存档数值无效');
     if(value.honorLevel!==undefined&&(!Number.isInteger(value.honorLevel)||value.honorLevel<1||value.honorLevel>6))throw new Error('存档荣誉等级无效');
     value.honorLevel=getHonorLevel(value);
     if(!Number.isInteger(value.powerDays)||value.powerDays<0||typeof value.waterUsed!=='boolean')throw new Error('存档供电或饮水状态无效');
     if(typeof value.powerReady!=='boolean'||(value.fuelChoice!==null&&!FUELS[value.fuelChoice])||!Number.isInteger(value.worldSeed)||value.worldSeed<0||value.worldSeed>4294967295)throw new Error('存档日初供能或天气种子无效');
+    if(!featureUnlocked(value,'generator'))value.powerReady=false;
     value.fuelPaid=value.powerDays>0;
     for(const [id,spec]of Object.entries(JUNKS))if(!Number.isInteger(value.junkPrices?.[id])||value.junkPrices[id]<spec.sellRange[0]||value.junkPrices[id]>spec.sellRange[1])throw new Error('存档垃圾价格无效');
     if(!Number.isInteger(value.stamina)||value.stamina>CONFIG.maxStamina||!WEATHER[value.weather]||!COLORS[value.color])throw new Error('存档状态无效');
@@ -720,18 +922,50 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function createGame(options={}) {
     let state=options.state?validateState(options.state):initialState(options.seed);
     function act(type,payload={}) {
-      const next=clone(state),report={ok:true,type,title:'',notices:[],voyages:[],dailyDecay:[],passedSlots:[],loot:null,rested:false,exhausted:false,start:{day:state.day,slot:state.slot}};
+      const next=clone(state),report={ok:true,type,title:'',notices:[],voyages:[],dailyDecay:[],passedSlots:[],loot:null,rested:false,exhausted:false,workFailed:false,start:{day:state.day,slot:state.slot}};
       const fail=error=>({ok:false,error});
-      let time=true,watch=false;
-      const energy=amount=>next.stamina>=amount;
-      if(type==='water') {
+      let workCost=0;
+      const energy=amount=>canWork(next,amount);
+      const attemptWork=(cost,label,complete)=>{
+        workCost=cost;
+        if(next.health===2&&nextRandom(next)<CONFIG.tiredFailureChance){
+          report.workFailed=true;report.title='疲惫导致'+label+'失败';
+          report.notices.push('本次消耗'+cost+'点体力，工作未完成，材料不消耗、金币不扣除；疲惫时每次工作有30%概率失败。');
+        }else complete();
+      };
+      if(next.health===3&&['water','eat','nap','wait','watch','maintain','upgrade','color','fish','salvage'].includes(type))return fail('急需休息，请选择睡觉到第二天。');
+      if(type==='gm-disable'){
+        next.gmUnlocked=false;
+        if(!featureUnlocked(next,'generator'))next.powerReady=false;
+        report.title='GM解锁已关闭，设施恢复荣誉里程碑限制';
+        report.notices.push('保留金币、物资、已购买设施及等级；未达到里程碑的设施重新锁定。');
+      }else if(type==='gm-unlock-all'||type==='gm-max-all'){
+        next.gmUnlocked=true;for(const id of Object.keys(next.owned))next.owned[id]=true;
+        if(type==='gm-max-all')for(const f of Object.values(next.facilities))f.level=CONFIG.maxFacilityLevel;
+        report.title=type==='gm-max-all'?'GM：全部设施已解锁，四项主要设施已升至4级':'GM：已解锁全部设施与功能';
+        report.notices.push('GM权限已保存，不扣金币、材料、体力，不推进时间；发电站仍按次日日初统一供能。');
+      }else if(type==='purchase'){
+        const id=payload.id,spec=CONFIG.purchases[id];if(!spec)return fail('该设施无需购买或不存在。');
+        if(id==='board'&&!featureUnlocked(next,'board'))return fail('信息看板在第'+CONFIG.noticeboardUnlockDay+'天开放购买。');
+        if(id==='tv'&&!fullFacilityAccess(next)&&(!owns(next,'board')||!featureUnlocked(next,'board')))return fail('请先购买信息看板，再解锁电视。');
+        if(!featureUnlocked(next,id))return fail('需要里程碑'+CONFIG.featureUnlocks[id]+'级解锁'+spec.name+'。');
+        if(owns(next,id))return fail('已经拥有'+spec.name+'，无需重复购买。');
+        const error=costError(next,{money:spec.price});if(error)return fail(error);
+        next.money-=spec.price;next.owned[id]=true;
+        report.title='购买'+spec.name+'完成，支付 '+spec.price+' 金钱';
+        if(id==='generator')report.notices.push('发电站已购入，次日日初统一投料并判定供电；今天不补投。');
+        if(id==='tv')report.notices.push('已开放今天与明天的航行预告。');
+        if(id==='board')report.notices.push('信息看板已购买，可从主界面右下角打开；电视位置不再显示信息看板选项。');
+      }else if(type==='water') {
         if(next.waterUsed)return fail('今天已经喝过免费清水，明天上午重置。');
+        if(next.foodUsed)return fail('本时段已经进食（含清水），推进时段后可以再次进食。');
         if(next.stamina>=CONFIG.maxStamina)return fail('体力已满，清水次数尚未使用。');
-        next.waterUsed=true;const before=next.stamina;next.stamina=Math.min(CONFIG.maxStamina,next.stamina+CONFIG.waterRecovery);
-        report.title='喝了清水，恢复 '+(next.stamina-before)+' 体力';time=false;
+        next.waterUsed=true;next.foodUsed=true;const before=next.stamina;next.stamina=Math.min(CONFIG.maxStamina,next.stamina+CONFIG.waterRecovery);
+        next.workStreak=0;report.title='喝了清水，恢复 '+(next.stamina-before)+' 体力';
       } else if(type==='eat') {
         const id=payload.food||'food1',food=FOODS[id];
         if(!food)return fail('请选择有效的食物。');
+        if(next.foodUsed)return fail('本时段已经进食（含清水），推进时段后可以再次进食。');
         if(next.inventory[id]<1)return fail('没有'+food.name+'，可以打捞、贸易，或小憩恢复体力。');
         if(food.effect==='slow'){
           if(next.foodEffect.active)return fail('今天的持续饱腹效果已经生效，不可叠加。');
@@ -742,48 +976,62 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           next.inventory[id]--;const before=next.stamina;next.stamina=Math.min(CONFIG.maxStamina,next.stamina+food.restore);
           report.title='吃了'+food.name+'，恢复 '+(next.stamina-before)+' 点体力';
         }
-        time=false;
+        next.foodUsed=true;next.workStreak=0;
       } else if(type==='nap') {
-        const before=next.stamina;next.stamina=Math.min(CONFIG.maxStamina,next.stamina+CONFIG.napRecovery);report.title='小憩，恢复 '+(next.stamina-before)+' 点体力';
-      } else if(type==='wait') report.title='跳过当前时段';
+        report.title=next.slot>=5?'深夜小憩至次日下午1，恢复2点体力':'小憩：结束当前时段并跳过下一时段';takeNap(next,report);
+      } else if(type==='wait') {report.title='结束当前时段';advanceTime(next,report);}
       else if(type==='maintain') {
         const f=CONFIG.facilities[payload.id];if(!f)return fail('设施不存在。');
+        if(!featureUnlocked(next,payload.id))return fail('该设施尚未解锁。');
+        if(!owns(next,payload.id))return fail('请先购买'+CONFIG.purchases[payload.id].name+'。');
         if(next.facilities[payload.id].condition>=100)return fail('设施状态已满，无需维护。');
         const spec=maintenanceSpec(next,payload.id,payload.material);if(!spec)return fail('所选材料不适用于该设施当前状态或等级。');
         if(!energy(spec.stamina))return fail('体力不足，需要 '+spec.stamina+' 体力。');
         const error=costError(next,spec.cost);if(error)return fail(error);
-        spend(next,spec.cost);next.stamina-=spec.stamina;
-        next.facilities[payload.id].condition=Math.min(100,next.facilities[payload.id].condition+spec.recovery);report.title=f.short+(spec.broken?'修复':'维护')+'完成，使用'+ITEMS[spec.material]+'，恢复'+spec.actualRecovery+'点状态，当前'+next.facilities[payload.id].condition+'%';
+        attemptWork(spec.stamina,f.short+(spec.broken?'修复':'维护'),()=>{
+          spend(next,spec.cost);
+          next.facilities[payload.id].condition=Math.min(100,next.facilities[payload.id].condition+spec.recovery);report.title=f.short+(spec.broken?'修复':'维护')+'完成，使用'+ITEMS[spec.material]+' '+spec.quantity+'份，恢复'+spec.actualRecovery+'点状态，当前'+next.facilities[payload.id].condition+'%';
+        });
       } else if(type==='upgrade') {
         const f=CONFIG.facilities[payload.id],current=next.facilities[payload.id];if(!f)return fail('设施不存在。');
-        if(current.level>=CONFIG.maxFacilityLevel)return fail('设施已达到4级上限。');
+        if(!featureUnlocked(next,payload.id))return fail('该设施尚未解锁。');
+        if(!owns(next,payload.id))return fail('请先购买'+CONFIG.purchases[payload.id].name+'。');
+        if(current.level>=facilityLevelCap(next))return fail('已达到当前里程碑的设施等级上限'+facilityLevelCap(next)+'级。');
         if(!energy(CONFIG.facilityCost))return fail('升级需要1点体力。');
         const cost=upgradeCost(payload.id,current.level),error=costError(next,cost);if(error)return fail(error);
-        spend(next,cost);next.stamina-=CONFIG.facilityCost;current.level++;
-        report.title=f.short+'升级至 Lv.'+current.level+'；升级效果待定，当前不改变设备状态、评分或衰减';
+        attemptWork(CONFIG.facilityCost,f.short+'升级',()=>{
+          spend(next,cost);current.level++;
+          report.title=f.short+'升级至 Lv.'+current.level+'；升级效果待定，当前不改变设备状态、评分或衰减';
+          report.notices.push('升级费用：支付 '+cost.money+' 金钱；'+Object.entries(cost).filter(([id])=>id!=='money').map(([id,n])=>ITEMS[id]+' '+n+'份').join('、')+'。');
+        });
       } else if(type==='refuel'){
+        if(!featureUnlocked(next,'generator')||!owns(next,'generator'))return fail('请先解锁并购买发电站。');
         const id=payload.material;if(id!==null&&!FUELS[id])return fail('请选择木材、煤炭或燃料。');
         if(id&&next.inventory[id]<1)return fail('没有可预约的'+ITEMS[id]+'。');
-        next.fuelChoice=id;report.title=id?'已预约次日日初投入'+ITEMS[id]+' 1份，供能'+FUELS[id].days+'天；当前不消耗材料':'已取消投料预约；次日日初供能耗尽时自动选择低稀有度材料';time=false;
+        next.fuelChoice=id;report.title=id?'已预约次日日初投入'+ITEMS[id]+' 1份，供能'+FUELS[id].days+'天；当前不消耗材料':'已取消投料预约；次日日初供能耗尽时自动选择低稀有度材料';
       } else if(type==='color') {
+        if(!featureUnlocked(next,'control')||!owns(next,'control'))return fail('请先解锁并购买控制室。');
         if(!COLORS[payload.color])return fail('请选择有效信号光。');
         if(next.facilities.control.condition<20)return fail('控制室故障，需先维护到20状态才能切换射灯颜色。');
-        if(next.color===payload.color)return fail('已经是该信号光，无需花费时间。');
+        if(next.color===payload.color)return fail('已经是该信号光，无需切换。');
         if(!energy(CONFIG.facilityCost))return fail('切换信号光需要1点体力。');
-        next.color=payload.color;next.stamina-=CONFIG.facilityCost;report.title='信号光切换为'+COLORS[payload.color];
+        attemptWork(CONFIG.facilityCost,'切换信号光',()=>{next.color=payload.color;report.title='信号光切换为'+COLORS[payload.color];});
       } else if(type==='watch') {
+        if(!featureUnlocked(next,'control')||!owns(next,'control'))return fail('请先解锁并购买控制室。');
         if(next.slot<5)return fail('深夜1开始后才能选择值守。');
-        if(!energy(CONFIG.watchMinimumStamina))return fail('至少需要1点体力才能选择值夜班。');
-        watch=true;report.title=next.facilities.control.condition>=20?'值守至天亮，自动匹配各时段信号光':'控制室故障，本夜值守保持原射灯颜色，无法自动切换';
+        if(next.stamina<CONFIG.watchMinimumStamina)return fail('至少需要1点体力才能选择值夜班。');
+        report.title=next.facilities.control.condition>=20?'值守至天亮，自动匹配各时段信号光':'控制室故障，本夜值守保持原射灯颜色，无法自动切换';keepWatch(next,report);
       } else if(type==='fish') {
         if(!energy(1))return fail('钓鱼需要1点体力。');
-        next.stamina--;report.loot=loot(next,false,true);report.title='钓鱼台收获';
+        attemptWork(1,'钓鱼',()=>{report.loot=loot(next,false,true);report.title='钓鱼台收获';});
       } else if(type==='salvage') {
         const deep=payload.difficulty==='deep',cost=deep?CONFIG.deepSalvageCost:CONFIG.salvageCost;
+        if(!featureUnlocked(next,deep?'deep':'safe'))return fail('需要里程碑'+(deep?6:2)+'级解锁'+(deep?'危险打捞':'低级打捞')+'。');
         if(!energy(cost))return fail('打捞需要 '+cost+' 体力，可以喝水、吃饭或小憩。');
-        next.stamina-=cost;
-        if(!deep||nextRandom(next)<WEATHER[next.weather].deepChance) {report.loot=loot(next,deep);report.title=(deep?'外礁探宝':'近滩打捞')+'完成';}
-        else {report.loot={};report.title='外礁浪势太急，空手而归';report.notices.push('损失本次时间与体力，已有物资不会丢失。');}
+        attemptWork(cost,deep?'外礁探宝':'近滩打捞',()=>{
+          if(!deep||nextRandom(next)<WEATHER[next.weather].deepChance) {report.loot=loot(next,deep);report.title=(deep?'外礁探宝':'近滩打捞')+'完成';}
+          else {report.loot={};report.title='外礁浪势太急，空手而归';report.notices.push('本次消耗工作体力，已有物资不会丢失。');}
+        });
       } else if(type==='trade') {
         const merchant=merchantFor(next);if(!merchant)return fail('当前没有可交易商船，请查看到港预告。');
         const trader=payload.trader;
@@ -802,35 +1050,32 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(total>next.money)return fail('订单需要 '+total+' 金钱，现有 '+next.money+'。');
         next.money-=total;
         for(const [id,q] of Object.entries(order)){next.inventory[id]+=q;next.market[merchant.id][id]-=q;}
-        report.title=(trader?CONFIG.trade.traders[trader].name+'交易':'整单贸易')+'完成，'+(total>=0?'支付 '+total:'获得 '+(-total))+' 金钱';time=false;
-      } else if(type==='overnight') {
-        if(next.slot<5)return fail('深夜1开始后可以正常过夜。');
-        const day=next.day,late=next.nightWorked;report.title=late?'深夜活动后补觉至次日下午2，恢复满体力':'睡觉至次日上午1，恢复满体力';
-        if(late)recoverNight(next,report,day+1);
-        else settleUntil(next,report,day+1,0);
-        next.stamina=CONFIG.maxStamina;next.nightWorked=false;
-        report.rested=true;report.wakeReason='sleep';
-        time=false;
-      } else if(type==='recover'){
-        if(next.stamina!==0)return fail('当前无需强制休息。');
-        recoverExhaustion(next,report);report.title='体力耗尽后的强制休息';time=false;
+        report.title=(trader?CONFIG.trade.traders[trader].name+'交易':'整单贸易')+'完成，'+(total>=0?'支付 '+total:'获得 '+(-total))+' 金钱';
+      } else if(type==='overnight'||type==='recover') {
+        if(type==='recover'&&next.health!==3)return fail('当前无需强制休息。');
+        const late=next.nightWorked||next.slot>=5;
+        if(late)beginLateNight(next,report);
+        report.title=late?'睡觉至次日下午1，恢复满体力':'睡觉至次日上午1，恢复满体力';
+        sleepTo(next,report,next.day+1,late?2:0,{fullNight:!late});
       } else return fail('未知操作。');
       addLog(next,'action',report.title);
-      if(time){report.exhausted=state.stamina>0&&next.stamina===0;next.actionCount++;finishTimeAction(next,report,watch);}
+      if(workCost)useEnergy(next,report,workCost);
+      if(workCost||['wait','nap','watch','overnight','recover'].includes(type))next.actionCount++;
       unlock(next,report);state=next;
       report.end={day:state.day,slot:state.slot};return report;
     }
     return {
       getState:()=>clone(state),act,
+      acknowledgeAlert(id){if(!Object.hasOwn(state.facilityAlerts,id)||state.facilityAlerts[id]!==true)return false;state.facilityAlerts[id]=false;return true;},
       merchant:()=>merchantFor(state),
-      preview:()=>state.schedule.filter(ship=>ship.slot>=state.slot).map(ship=>scoreShip(state,ship,false)),
-      forecast:(days=3)=>Array.from({length:days},(_,i)=>{
+      preview:()=>state.schedule.filter(ship=>owns(state,'tv')&&featureUnlocked(state,'tv')?ship.slot>=state.slot:ship.slot===state.slot).map(ship=>scoreShip(state,ship,false)),
+      forecast:(days=3)=>!owns(state,'tv')||!featureUnlocked(state,'tv')?[]:Array.from({length:days},(_,i)=>{
         const day=state.day+i,weather=i===0?state.weather:weatherFor(day,state.worldSeed);
-        return {day,weather,ships:i===0?clone(state.schedule):scheduleFor(day,state.unlocks.advancedShips,weather,state.worldSeed),tradeSlots:[...CONFIG.trade.slots]};
+        return {day,weather,ships:i===0?clone(state.schedule):scheduleFor(day,getHonorLevel(state),weather,state.worldSeed,!!fullFacilityAccess(state)),tradeSlots:day>=2||fullFacilityAccess(state)?[...CONFIG.trade.slots]:[]};
       })
     };
   }
-  return {CONFIG,SLOTS,ITEMS,FOOD_EFFECTS,FOODS,MATERIALS,FUELS,JUNKS,RESOURCES,COLORS,SHIPS,WEATHER,createGame,validateState,scoreShip,rewardFor,hasPower,facilityStatus,requiredColor,weatherFor,scheduleFor,merchantFor,upgradeCost,maintenanceSpec,maintenanceOptions,getHonorLevel,supplySpec,itemUnlockLevel,isItemUnlocked,lootPool};
+  return {CONFIG,SLOTS,HEALTH,canWork,owns,featureUnlocked,facilityLevelCap,ITEMS,FOOD_EFFECTS,FOODS,MATERIALS,FUELS,JUNKS,RESOURCES,COLORS,SHIPS,WEATHER,createGame,validateState,scoreShip,scoreCeiling,rewardFor,hasPower,facilityStatus,requiredColor,weatherFor,scheduleFor,merchantFor,upgradeCost,maintenanceSpec,maintenanceOptions,getHonorLevel,supplySpec,itemUnlockLevel,isItemUnlocked,lootPool};
 });
 
 </script>
@@ -839,6 +1084,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 (function(root){
   'use strict';
   const glyphs={
+    stamina:'<path fill="#e8be57" stroke="#a48642" stroke-width="1.5" d="m25 3-18 23h13l-2 15 19-25H24Z"/>',
+    'health-energetic':'<g fill="none" stroke="currentColor" stroke-width="2.3"><path d="m24 7-13 18h10l-1 12 13-19H23Z"/><path d="M8 9v6m-3-3h6m24 19v6m-3-3h6M33 7l3-3M8 36l-3 3"/></g>',
+    'health-normal':'<g fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="22" cy="22" r="16"/><path d="M15 17v3m14-3v3m-15 6c4 7 12 7 16 0"/></g>',
+    'health-tired':'<g fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="22" cy="22" r="16"/><path d="m12 18 7 2m13-2-7 2m-11 0v2m16-2v2m-12 8h8"/><path d="M31 5h7l-7 7h7" stroke-width="1.8"/></g>',
+    'health-rest':'<g fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 17v21m0-7h32v7m-32-14h26a6 6 0 0 1 6 6v1"/><path d="M10 24v-6h8a5 5 0 0 1 5 5v1"/><path d="M32 5a7 7 0 1 0 7 9 7 7 0 0 1-7-9Z"/></g>',
+    'status-fed':'<g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="23" cy="25" r="11"/><path d="M5 7v10c0 4 6 4 6 0V7M8 7v31m29-31c-6 5-6 15 0 15v16"/></g>',
+    'status-worked':'<g fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 10 6-5 14 11-6 7-5-4-12 17a3 3 0 0 0 5 4l12-18m-10-9-4-3m14 13 6 4 6-7-6-4"/><path d="m28 34 4 4 8-9"/></g>',
+    board:'<rect x="5" y="6" width="34" height="28" rx="3" fill="#ad8960" stroke="#6f7157" stroke-width="1.4"/><rect x="9" y="10" width="26" height="20" rx="1" fill="#e3d7b6" stroke="none"/><path stroke="#71876b" stroke-width="2.6" d="M13 15h18m-18 6h13m-13 5h17"/><path stroke="#7b6e4e" stroke-width="2.8" d="M13 34v6m18-6v6"/>',
+    lock:'<path fill="none" stroke="#71816b" stroke-width="3.2" d="M14 20v-7a8 8 0 0 1 16 0v7"/><rect x="9" y="18" width="26" height="22" rx="4" fill="#c5a675" stroke="#7e785b" stroke-width="1.4"/><path fill="#e3cb9b" stroke="none" d="M12 21h20v4H12Z"/><circle cx="22" cy="28" r="3" fill="#61705c" stroke="none"/><path stroke="#61705c" stroke-width="2.6" d="M22 30v4"/>',
     backpack:'<path fill="#3c6058" d="M12 14c0-12 20-12 20 0v4H12Z"/><path fill="#b58d56" d="M10 12h24l5 25H5Z"/><path fill="#d4b57b" d="M10 12h24l2 16H8Z"/><path fill="#718a6c" d="M12 25h20v14H12Z"/><path fill="#ead7a6" d="M20 25h4v10h-4Z"/><path fill="none" stroke="#785e3e" d="M11 18h22m-17 0v6m12-6v6"/>',
     junk:'<path fill="#8fa09a" d="m7 17 12-9 11 6 8 14-15 11-16-9Z"/><path fill="#bac1ac" d="m7 17 12 5 11-8-11-6Z"/><path fill="#7b8e85" d="m19 22 4 17 15-11-8-14Z"/><path fill="none" stroke="#d7ceb0" stroke-width="2" d="m10 28 10-12m-6 15 16-10"/><path fill="#b28c61" d="m5 33 21-7 2 4-21 8Z"/>',
     money:'<path fill="#b68a37" d="M9 14 17 7h15l7 8v17l-9 7H16l-8-8Z"/><path fill="#e2ba60" d="m7 12 9-7h14l8 8v15l-9 8H15l-8-8Z"/><path fill="#f2d488" d="m11 14 7-5h10l6 6v11l-7 6H17l-6-6Z"/><path fill="none" stroke="#aa8035" d="M23 13v15m5-12h-8c-5 0-5 6 0 6h5c5 0 5 6 0 6h-9"/>',
@@ -946,7 +1200,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const kitchen=target(home,'kitchen','厨房 · 冰箱与大箱子',5,-2.8,5.2,3.8,{height:3.1});
     box(kitchen.group,1.6,2.6,1.55,m.cream,-1.7,1.6,-.7);box(kitchen.group,1.63,.06,1.58,m.blue,-1.7,1.5,-.7);box(kitchen.group,.07,.5,.1,m.navy,-1.15,2,.1);
     box(kitchen.group,2.4,1.1,1.65,m.wall,.6,.85,-.6);box(kitchen.group,2.6,.1,1.8,m.stoneLight,.6,1.46,-.6);for(const x of[.05,1.1])cyl(kitchen.group,.27,.27,.03,m.navy,x,1.53,-.6);crate(kitchen.group,.5,1.1,1.55);
-    const tv=target(home,'tv','电视 · 两日航行预告',-.2,-4.8,2.6,1.4,{height:2.9});
+    const tv=target(home,'tv','电视',-.2,-4.8,2.6,1.4,{height:2.9});
     box(tv.group,2.5,.8,1.25,m.wood,0,.7,0);box(tv.group,2.4,1.5,.25,m.navy,0,2.1,0);box(tv.group,2.1,1.15,.08,m.blue,0,2.1,.17);for(let i=0;i<5;i++)box(tv.group,.24,.15+i*.12,.035,i%2?m.cream:m.yellow,-.7+i*.35,1.9+i*.06,.23);exit(home,0,6.7);
     const dock=area('dock','码头区',{shape:'polygon',rx:8,rz:12},{x:0,z:0});dock.focus.z=2;dock.viewHeight=24;water(dock);
     const dockCopy=region(dock,'dock',1.08);dock.extraWalk=[[-2.05,.45,2.5,11.1]];
@@ -1002,7 +1256,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const points=[[-w/2-.18,-d/2-.18],[w/2+.18,-d/2-.18],[w/2+.18,d/2+.18],[-w/2-.18,d/2+.18]].map(([px,pz])=>new THREE.Vector3(px,.08,pz));
       const curve=new THREE.CatmullRomCurve3(points,true,'catmullrom',.1),halo=mesh(new THREE.TubeGeometry(curve,48,.05,5,true),material,group);halo.castShadow=false;
       const el=document.createElement('div');el.className='area-label';el.dataset.facility=id;el.textContent=name;el.hidden=true;labels.appendChild(el);
-      const t={id,name,group,x,z,w,d,solid,enabled,material,label:el,labelHeight:height};a.targets.push(t);return t;
+      const t={id,name,group,x,z,w,d,solid,enabled,material,label:el,labelHeight:height};
+      el.addEventListener('click',event=>{if((t.locked||event.target.closest('[data-alert="tower"]'))&&!el.hidden)root.dispatchEvent(new CustomEvent('beacon:interact',{detail:{area:a.id,id:t.id}}));});
+      a.targets.push(t);return t;
     }
     function floor(a,mat,shape='rect'){
       if(shape==='circle')cyl(a.scene,a.bounds.rx,a.bounds.rx,.55,mat,0,-.275,0,48);
@@ -1058,21 +1314,76 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     function updateState(state){lastState=state;
       const merchant=root.BeaconSimulation.merchantFor(state);ship.enabled=!!merchant;ship.group.visible=!!merchant;ship.name=merchant?merchant.name+' · 贸易':'商船';ship.label.textContent=ship.name;
       if(ship.follow)ship.follow.visible=!!merchant;
+      const featureIds={tv:'tv',generator:'generator','salvage-safe':'safe','salvage-deep':'deep'},Sim=root.BeaconSimulation;
+      for(const a of list.values())for(const t of a.targets){
+        const feature=featureIds[t.id];t.locked=!!feature&&!Sim.featureUnlocked(state,feature);t.requiredLevel=feature?Sim.CONFIG.featureUnlocks[feature]:null;t.requiredHonor=t.requiredLevel?Sim.CONFIG.honorThresholds[t.requiredLevel-1]:null;
+        t.label.classList.toggle('locked',t.locked);t.label.dataset.locked=String(t.locked);t.label.dataset.requiredHonor=t.requiredHonor??'';
+        t.label.textContent=t.name;
+        if(t.locked)t.label.insertAdjacentHTML('beforeend',root.BeaconIcons.svg('lock','facility-lock-icon'));
+        const alertIds=t.id==='tower'?['wall','lens','control']:t.id==='generator'?['generator']:[],pending=alertIds.filter(id=>state.facilityAlerts?.[id]&&Sim.featureUnlocked(state,id));
+        if(pending.length)t.label.insertAdjacentHTML('beforeend',t.id==='generator'?'<button type="button" class="condition-alert" data-action="ack-alert" data-id="generator" data-alert="generator" aria-label="确认发电站状态降档提醒">!</button>':'<span class="condition-alert" data-alert="tower" aria-label="灯塔设施状态降档">!</span>');
+        t.label.setAttribute('aria-label',t.name+(t.locked?'，已锁定，里程碑'+t.requiredLevel+'级、荣誉'+t.requiredHonor+'解锁':''));
+        t.material.color.set(t.locked?'#98a197':'#f3d782');
+      }
       for(const a of list.values()){const night=state.slot>=4;a.ambient.intensity=a.id==='home'?2.2:night?1.2:2.2;a.sun.intensity=a.id==='home'?2:night?.55:2.5;a.scene.background.set(a.id==='home'?'#6e8f84':night?'#294553':'#759e9a');a.scene.fog.color.copy(a.scene.background);}
-      if(lantern)lantern.emissiveIntensity=state.slot>=4&&root.BeaconSimulation.hasPower(state)?2:.4;
+      if(lantern)lantern.emissiveIntensity=state.slot>=4&&root.BeaconSimulation.owns(state,'lens')&&root.BeaconSimulation.hasPower(state)?2:.4;
     }
     function update(a,player,camera,viewport,time){
       let near=null,best=1.7;
       for(const t of a.targets){if(enabled(t)){const d=distance(t,player.position);if(d<best){best=d;near=t;}}}
       for(const entry of list.values())for(const t of entry.targets){
         t.label.hidden=entry!==a||!enabled(t);t.label.classList.toggle('active',t===near);t.material.opacity=t===near?.8+Math.sin(time*4)*.15:0;
-        if(!t.label.hidden){const p=new THREE.Vector3(t.x,t.labelHeight,t.z).project(camera);t.label.style.left=(viewport.left+(p.x+1)*viewport.width/2)+'px';t.label.style.top=(viewport.top+(1-p.y)*viewport.height/2)+'px';}
+        if(!t.label.hidden){const p=new THREE.Vector3(t.x,t.labelHeight,t.z).project(camera),margin=Math.min(80,viewport.width/2-12),x=viewport.left+(p.x+1)*viewport.width/2;t.label.style.left=(t.locked?THREE.MathUtils.clamp(x,viewport.left+margin,viewport.left+viewport.width-margin):x)+'px';t.label.style.top=(viewport.top+(1-p.y)*viewport.height/2)+'px';}
       }
       return near;
     }
     function hide(){for(const a of list.values())for(const t of a.targets){t.label.hidden=true;t.material.opacity=0;}}
-    return {list,update,updateState,resolve,hide,sync(){imported.sync();if(lastState)updateState(lastState);},groundHeight:(a,p)=>a.platform&&Math.hypot(p.x-a.platform.x,p.z-a.platform.z)<a.platform.r?a.platform.height:(a.floorY||0),info:()=>[...list.values()].map(a=>({id:a.id,name:a.name,bounds:a.bounds,walkOutline:a.walkOutline,extraWalk:a.extraWalk,spawn:a.spawn,reuse:a.import?{meshes:a.import.pairs.filter(p=>p.source.isMesh).length,sharedGeometries:a.import.pairs.filter(p=>p.source.isMesh&&p.source.geometry===p.copy.geometry).length,cutawayHidden:a.import.hidden?.length||0}:null,reusedModels:a.import?.pairs.filter(p=>p.copy.userData.editorId).map(p=>p.copy.userData.editorId)||[],targets:a.targets.map(t=>({id:t.id,name:t.name,x:t.x,z:t.z,w:t.w,d:t.d,radius:t.radius,enabled:enabled(t)}))}))};
+    return {list,update,updateState,resolve,hide,sync(){imported.sync();if(lastState)updateState(lastState);},groundHeight:(a,p)=>a.platform&&Math.hypot(p.x-a.platform.x,p.z-a.platform.z)<a.platform.r?a.platform.height:(a.floorY||0),info:()=>[...list.values()].map(a=>({id:a.id,name:a.name,bounds:a.bounds,walkOutline:a.walkOutline,extraWalk:a.extraWalk,spawn:a.spawn,reuse:a.import?{meshes:a.import.pairs.filter(p=>p.source.isMesh).length,sharedGeometries:a.import.pairs.filter(p=>p.source.isMesh&&p.source.geometry===p.copy.geometry).length,cutawayHidden:a.import.hidden?.length||0}:null,reusedModels:a.import?.pairs.filter(p=>p.copy.userData.editorId).map(p=>p.copy.userData.editorId)||[],targets:a.targets.map(t=>({id:t.id,name:t.name,x:t.x,z:t.z,w:t.w,d:t.d,radius:t.radius,enabled:enabled(t),locked:!!t.locked,requiredLevel:t.requiredLevel,requiredHonor:t.requiredHonor}))}))};
   }};
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script id="beacon-voyage-settlement">
+/* 逐船结算展示只读取已结算结果，不再次发奖或抽取随机数。 */
+(function(root){
+  'use strict';
+  const Sim=root.BeaconSimulation,Icons=root.BeaconIcons;
+  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=value=>'<span class="coin-amount" aria-label="'+value+'金币"><span class="amount-number">'+value+'</span>'+Icons.svg('money')+'</span>';
+  function create({report,host,onConfirm}){
+    const ships=report.voyages,total=ships.reduce((sum,v)=>sum+v.money,0),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let phase=ships.length?'ship':'empty',index=0,frame=0,dead=false,started=false;
+    const cards=ships.map((v,i)=>{
+      const max=v.maxScore??Sim.scoreCeiling(v);
+      return '<article class="settlement-ship" data-voyage-index="'+i+'" data-rarity="'+esc(v.rarity)+'" data-status="pending" hidden><header><h3>'+esc(v.name)+'</h3><small>第'+v.day+'天 '+Sim.SLOTS[v.slot]+'</small></header><div class="settlement-ship-core"><div class="settlement-ship-display"><div class="settlement-ship-art">'+Icons.svg('ship')+'</div><div class="settlement-ship-money">'+money(v.base)+'</div><small class="settlement-money-caption">基础金额</small></div><div class="settlement-score"><small class="settlement-score-max">'+max+'</small><div class="settlement-score-track" role="meter" aria-label="'+esc(v.name)+'行船评分" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="100"><div class="settlement-score-fill" style="height:'+Math.min(100,100/max*100)+'%"></div><i class="settlement-score-baseline" style="bottom:'+Math.min(100,100/max*100)+'%"></i></div><b class="settlement-score-value">100</b><small class="settlement-score-unit">分</small></div></div><div class="settlement-ship-band" aria-live="polite"></div></article>';
+    }).join('');
+    host.innerHTML=(ships.length?'<div class="settlement-ships" aria-label="逐船结算">'+cards+'</div>':'<p class="settlement-empty">本时间段没有行船</p>')+'<div class="settlement-footer"><div class="settlement-total" hidden><span>总计奖励</span>'+money(0)+'</div><button type="button" class="primary settlement-confirm" data-action="settlement-confirm" '+(ships.length?'hidden':'')+'>确认</button></div>';
+    const row=host.querySelector('.settlement-ships'),tiles=[...host.querySelectorAll('.settlement-ship')],sum=host.querySelector('.settlement-total'),confirm=host.querySelector('.settlement-confirm');
+    function setMoney(el,value){el.querySelector('.amount-number').textContent=String(value);el.querySelector('.coin-amount').setAttribute('aria-label',value+'金币');}
+    function setShip(i,score,amount){const tile=tiles[i],max=ships[i].maxScore??Sim.scoreCeiling(ships[i]);tile.querySelector('.settlement-score-fill').style.height=Math.min(100,Math.max(0,score/max*100))+'%';tile.querySelector('.settlement-score-value').textContent=Number.isInteger(score)?String(score):score.toFixed(1);tile.querySelector('.settlement-score-track').setAttribute('aria-valuenow',String(score));setMoney(tile.querySelector('.settlement-ship-money'),amount);}
+    function stop(){cancelAnimationFrame(frame);frame=0;}
+    function tween({hold=0,duration,update,done}){
+      stop();const start=performance.now();
+      function tick(now){if(dead)return;const t=Math.min(1,Math.max(0,(now-start-hold)/duration)),eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;update(eased);if(t>=1){frame=0;done();}else frame=requestAnimationFrame(tick);}
+      frame=requestAnimationFrame(tick);
+    }
+    function finishTotal(){stop();phase='done';setMoney(sum,total);sum.dataset.status='done';confirm.hidden=false;confirm.focus({preventScroll:true});}
+    function beginTotal(){phase='total';sum.hidden=false;sum.dataset.status='counting';tween({hold:reduced?0:160,duration:reduced?60:650,update:t=>setMoney(sum,Math.round(total*t)),done:finishTotal});}
+    function beginShip(){
+      phase='ship';const tile=tiles[index],v=ships[index];tile.hidden=false;tile.dataset.status='settling';setShip(index,100,v.base);
+      const right=tile.getBoundingClientRect().right-row.getBoundingClientRect().right;if(right>0)row.scrollTo({left:row.scrollLeft+right+4,behavior:reduced?'instant':'smooth'});
+      tween({hold:reduced?0:320,duration:reduced?60:1050,update:t=>setShip(index,t>=1?v.score:Math.round(100+(v.score-100)*t),Math.round(v.base+(v.money-v.base)*t)),done:finishShip});
+    }
+    function finishShip(){
+      stop();const v=ships[index],tile=tiles[index];setShip(index,v.score,v.money);tile.dataset.status='done';tile.querySelector('.settlement-money-caption').textContent='奖励金额';tile.querySelector('.settlement-ship-band').textContent=v.band.name;
+      index++;if(index<ships.length)beginShip();else beginTotal();
+    }
+    function start(){if(started||dead)return;started=true;if(ships.length)beginShip();else confirm.focus({preventScroll:true});}
+    function skip(){if(dead)return;if(!started){start();if(phase==='empty')return;}if(phase==='ship')finishShip();else if(phase==='total')finishTotal();}
+    confirm.addEventListener('click',()=>{if(phase==='done'||phase==='empty')onConfirm();});
+    return {start,skip,destroy(){dead=true;stop();},getState:()=>({phase,index,total,started,ships:ships.length})};
+  }
+  root.BeaconVoyageSettlement={create};
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
@@ -1081,12 +1392,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Sim=window.BeaconSimulation;
   const {CONFIG,SLOTS,ITEMS,FOODS,MATERIALS,FUELS,JUNKS,RESOURCES,COLORS,WEATHER}=Sim;
-  const SAVE_KEY='beaconman-game-v5';
-  const NIGHT_ACTIONS=new Set(['maintain','upgrade','color','watch','fish','salvage','nap','wait']);
-  const NIGHT_WARNING='如果深夜进行活动，第二天将在下午2时起床，确认是否进行？';
+  const SAVE_KEY='beaconman-game-v8';
+  const NIGHT_WARNING='继续进入深夜将视为熬夜，次日下午1起床，醒来后健康下降一档，确认是否继续？';
   let game,active=null,params={},stack=[],report=null,inventoryTab='food',facilityContext=null;
   const emptyTradeCarts=()=>({buy:{},sell:{}});
   let tradeTab='buy',tradeCarts=emptyTradeCarts(),selectedItem=null,warehousePage=0;
+  let feedbackBusy=false,feedbackRun=0,periodAnimation=null;
+  let settlement=null;
   const $=id=>document.getElementById(id);
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const signed=value=>(value>0?'+':'')+value;
@@ -1112,7 +1424,46 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const itemName=(id,name=ITEMS[id]||id)=>JUNKS[id]?'<span class="item-name">'+window.BeaconIcons.svg('trash','trash-name-icon')+'<span class="item-name-text">'+esc(name)+'</span></span>':esc(name);
   const costText=cost=>Object.keys(cost).length?'<div class="material-costs">'+Object.entries(cost).map(([id,n])=>'<span class="cost-resource">'+resourceIcon(id)+'<span>'+(id==='money'?'金钱':ITEMS[id])+' <b>'+(id==='money'?coinAmount(n):n)+'</b></span></span>').join('')+'</div>':'<small class="no-material">不消耗材料</small>';
   function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(game.getState()));return true;}catch(e){return false;}}
-  function load(){try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('beaconman-game-v4')||localStorage.getItem('beaconman-game-v3')||localStorage.getItem('beaconman-game-v2')||localStorage.getItem('beaconman-game-v1');if(raw){game=Sim.createGame({state:JSON.parse(raw)});return true;}}catch(e){console.warn('经营存档未加载：'+e.message);}game=Sim.createGame();return false;}
+  function load(){try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('beaconman-game-v7')||localStorage.getItem('beaconman-game-v6')||localStorage.getItem('beaconman-game-v5')||localStorage.getItem('beaconman-game-v4')||localStorage.getItem('beaconman-game-v3')||localStorage.getItem('beaconman-game-v2')||localStorage.getItem('beaconman-game-v1');if(raw){game=Sim.createGame({state:JSON.parse(raw)});return true;}}catch(e){console.warn('经营存档未加载：'+e.message);}game=Sim.createGame();return false;}
+  const alertMarker=(id,interactive=false)=>'<'+(interactive?'button type="button" data-action="ack-alert" data-id="'+id+'"':'span')+' class="condition-alert" data-alert="'+id+'" aria-label="'+(id==='board'?'有设施状态降档':CONFIG.facilities[id]?.short+'状态降档')+'">!</'+(interactive?'button':'span')+'>';
+  function acknowledgeAlert(id){if(game.acknowledgeAlert(id)){save();hud();if(active)render();}}
+  function cancelFeedback(){const busy=feedbackBusy;feedbackRun++;feedbackBusy=false;periodAnimation?.cancel();periodAnimation=null;document.body.classList.remove('time-transition','report-enter');document.querySelectorAll('.time-exit-ghost').forEach(el=>el.remove());return busy;}
+  function animateEnergy(before,after,rects){
+    const count=before.stamina-after.stamina;if(count<=0)return;
+    const layer=document.createElement('div');layer.className='energy-burst';layer.setAttribute('aria-hidden','true');
+    for(let index=after.stamina;index<before.stamina;index++){
+      const r=rects[index];if(!r)continue;
+      for(let i=0;i<12;i++){const shard=document.createElement('i');shard.className='energy-shard';shard.style.cssText='left:'+(r.x+(i%3)*r.width/3)+'px;top:'+(r.y+Math.floor(i/3)*r.height/4)+'px;width:'+(r.width/3+1)+'px;height:'+(r.height/4+1)+'px;--shard-x:'+((i%3-1)*19+(i%2?5:-5))+'px;--shard-y:'+(-18-Math.floor(i/3)*7)+'px;--shard-turn:'+(i%2?38:-32)+'deg';layer.appendChild(shard);}
+    }
+    document.body.appendChild(layer);setTimeout(()=>layer.remove(),760);
+  }
+  function fracturePeriod(path,bounds,fill,run,reduced){
+    const svg=name=>document.createElementNS('http://www.w3.org/2000/svg',name),layer=svg('g'),defs=svg('defs'),animations=[],cx=bounds.x+bounds.width/2,cy=bounds.y+bounds.height/2;
+    layer.classList.add('time-exit-ghost','time-shatter');layer.dataset.phase='shatter';layer.setAttribute('aria-hidden','true');layer.setAttribute('transform','translate('+cx+' '+cy+') scale(1.23) translate('+(-cx)+' '+(-cy)+')');layer.appendChild(defs);
+    for(let i=0;i<12;i++){
+      const col=i%3,row=Math.floor(i/3),w=bounds.width/3,h=bounds.height/4,x=bounds.x+col*w,y=bounds.y+row*h,id='period-shard-'+run+'-'+i,clip=svg('clipPath'),polygon=svg('polygon'),piece=svg('g'),shape=svg('path');
+      clip.id=id;clip.setAttribute('clipPathUnits','userSpaceOnUse');polygon.setAttribute('points',[(x+.5)+','+(y+.5),(x+w-.4)+','+(y+.2),(x+w-.5)+','+(y+h-.6),(x+.3)+','+(y+h-.4)].join(' '));clip.appendChild(polygon);defs.appendChild(clip);
+      piece.classList.add('time-shard');piece.setAttribute('clip-path','url(#'+id+')');piece.style.transformBox='view-box';piece.style.transformOrigin=(x+w/2)+'px '+(y+h/2)+'px';shape.setAttribute('d',path.getAttribute('d'));shape.setAttribute('fill',fill);piece.appendChild(shape);layer.appendChild(piece);
+      animations.push(piece.animate([{opacity:1,transform:'translate(0,0) rotate(0deg) scale(1)'},{offset:.65,opacity:.95},{opacity:0,transform:'translate('+((col-1)*22+(i%2?5:-5))+'px,'+((row-1.5)*15-5)+'px) rotate('+((i-5)*7)+'deg) scale(.4)',filter:'blur(1.2px)'}],{duration:reduced?60:920,easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'}));
+    }
+    return {layer,finished:Promise.all(animations.map(a=>a.finished.catch(()=>{}))),cancel(){animations.forEach(a=>a.cancel());}};
+  }
+  async function presentPeriodEnd(before,out){
+    const run=++feedbackRun,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    feedbackBusy=true;active='transition';params={};$('game-modal').hidden=false;document.body.classList.add('game-modal-open','time-transition');syncPanels();hud(before);window.dispatchEvent(new Event('beacon:ui-block'));
+    const path=document.querySelector('.time-segment[data-time-segment="'+before.slot+'"]'),ghost=path.cloneNode(true),style=getComputedStyle(path),fill=style.fill,bounds=path.getBBox(),startScale=style.transform==='none'?1:new DOMMatrixReadOnly(style.transform).a;
+    path.classList.remove('current','available');path.classList.add('consumed');path.dataset.status='consumed';
+    ghost.classList.remove('current','time-segment');ghost.classList.add('time-exit-ghost');ghost.dataset.phase='shake';ghost.removeAttribute('data-time-segment');ghost.removeAttribute('data-status');ghost.style.fill=fill;ghost.style.transformBox='view-box';ghost.style.transformOrigin=(bounds.x+bounds.width/2)+'px '+(bounds.y+bounds.height/2)+'px';ghost.setAttribute('aria-hidden','true');path.after(ghost);
+    periodAnimation=ghost.animate([{transform:'scale('+startScale+') rotate(0deg)'},{offset:.14,transform:'scale(1.05) rotate(-1.7deg)'},{offset:.28,transform:'scale(1.08) rotate(1.9deg)'},{offset:.42,transform:'scale(1.13) rotate(-2.6deg)'},{offset:.56,transform:'scale(1.17) rotate(2.6deg)'},{offset:.7,transform:'scale(1.2) rotate(-1.8deg)'},{offset:.84,transform:'scale(1.22) rotate(1.5deg)'},{transform:'scale(1.23) rotate(0deg)'}],{duration:reduced?40:600,easing:'linear',fill:'forwards'});
+    await periodAnimation.finished.catch(()=>{});if(run!==feedbackRun)return;
+    const shattered=fracturePeriod(path,bounds,fill,run,reduced);ghost.replaceWith(shattered.layer);periodAnimation.cancel();periodAnimation=shattered;
+    await shattered.finished;if(run!==feedbackRun)return;
+    shattered.layer.remove();periodAnimation.cancel();periodAnimation=null;active='report';params={};hud();render();document.body.classList.remove('time-transition');document.body.classList.add('report-enter');
+    if(out.voyages.length)window.dispatchEvent(new CustomEvent('beacon:voyages',{detail:out.voyages}));
+    periodAnimation=document.querySelector('.game-dialog').animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:reduced?60:280,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'});
+    await periodAnimation.finished.catch(()=>{});if(run!==feedbackRun)return;
+    periodAnimation.cancel();periodAnimation=null;feedbackBusy=false;document.body.classList.remove('report-enter');hud();if(settlement)settlement.start();else focusMenu();
+  }
   function notify(text){const el=active==='inventory'?$('warehouse-error'):$('game-error');if(el){el.hidden=false;el.innerHTML=moneyText(text);el.scrollIntoView({block:'nearest'});}}
   function phaseIcon(slot){
     const phase=slot<2?'morning':slot<4?'afternoon':slot===4?'evening':'night';
@@ -1127,29 +1478,40 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const start=-180+i*45+1.5,end=-180+(i+1)*45-1.5,mid=-180+(i+.5)*45;
       const path='M '+point(98,start)+' A 98 98 0 0 1 '+point(98,end)+' L '+point(64,end)+' A 64 64 0 0 0 '+point(64,start)+' Z';
       const label=point(115,mid).split(' ');
-      const count=state.schedule.filter(v=>v.slot===i).length,position=point(81,mid);
+      const count=state.schedule.filter(v=>v.slot===i&&((Sim.owns(state,'tv')&&Sim.featureUnlocked(state,'tv'))||i<=state.slot)).length,position=point(81,mid);
       const ship=count?'<g class="time-voyage-marker '+(i<state.slot?'past':'')+'" data-voyage-slot="'+i+'" data-voyage-count="'+count+'" transform="translate('+position+')"><title>'+name+'：'+count+'艘船</title><g class="time-ship-art" fill="none" stroke="#466052" stroke-width=".65" stroke-linejoin="round" transform="translate('+(count>1?'-15 -7':'-11 -9')+') scale('+(count>1?'.39':'.5')+')">'+window.BeaconIcons.glyph('ship')+'</g>'+(count>1?'<text x="4" y="3" class="time-voyage-count">x'+count+'</text>':'')+'</g>':'';
-      return '<path class="time-segment '+(i<4?'day ':'night ')+(i<state.slot?'consumed':'available')+(i===state.slot?' current':'')+'" data-time-segment="'+i+'" data-period="'+(i<4?'day':'night')+'" data-status="'+(i<state.slot?'consumed':'available')+'" d="'+path+'"><title>'+name+(i<state.slot?'：已消耗':'：尚未消耗')+'</title></path>'+ship+'<text class="time-segment-label '+(i<state.slot?'past':'')+'" data-time-label="'+i+'" x="'+label[0]+'" y="'+label[1]+'" text-anchor="middle" dominant-baseline="middle">'+name+'</text>';
+      return '<path class="time-segment '+(i<4?'day ':i===4?'night evening ':'night deep-night ')+(i<state.slot?'consumed':'available')+(i===state.slot?' current':'')+'" data-time-segment="'+i+'" data-period="'+(i<4?'day':'night')+'" data-status="'+(i<state.slot?'consumed':'available')+'" d="'+path+'"><title>'+name+(i<state.slot?'：已消耗':'：尚未消耗')+'</title></path>'+ship+'<text class="time-segment-label '+(i<state.slot?'past':'')+'" data-time-label="'+i+'" x="'+label[0]+'" y="'+label[1]+'" text-anchor="middle" dominant-baseline="middle">'+name+'</text>';
     }).join('');
     return '<div class="time-ring"><svg viewBox="0 0 260 260" role="img" aria-label="第'+state.day+'天，当前'+SLOTS[state.slot]+'，剩余'+(8-state.slot)+'个时段">'+sectors+'</svg><div class="time-ring-center">'+phaseIcon(state.slot)+'<strong>'+SLOTS[state.slot]+'</strong><small>第 '+state.day+' 天</small></div></div>';
   }
   function energyMeter(state,compact=false){
-    return '<div class="'+(compact?'panel-energy':'energy-card')+'" role="meter" aria-label="角色体力" aria-valuemin="0" aria-valuemax="4" aria-valuenow="'+state.stamina+'" title="剩余'+state.stamina+'点体力"><span class="energy-name">体力</span><div class="energy-track">'+Array.from({length:4},(_,i)=>'<i class="energy-cell '+(i<state.stamina?'full':'')+'" aria-hidden="true"></i>').join('')+'</div></div>';
+    return '<div class="'+(compact?'panel-energy':'energy-card')+'" role="meter" aria-label="角色体力" aria-valuemin="0" aria-valuemax="4" aria-valuenow="'+state.stamina+'" title="剩余'+state.stamina+'点体力"><span class="energy-heading"><span class="energy-name">体力</span>'+window.BeaconIcons.svg('stamina','stamina-icon')+'</span><div class="energy-track">'+Array.from({length:4},(_,i)=>'<i class="energy-cell '+(i<state.stamina?'full':'')+'" data-energy-index="'+i+'" aria-hidden="true"></i>').join('')+'</div></div>';
   }
   function updateScene(){window.dispatchEvent(new CustomEvent('beacon:game-state',{detail:game.getState()}));}
-  function sizeMenus(){document.documentElement.style.setProperty('--mobile-menu-top',Math.ceil(document.querySelector('.game-hud').getBoundingClientRect().bottom+14)+'px');}
-  function nightNote(state){
-    if(state.slot<5)return '';
-    return '<div class="game-note">'+(state.nightWorked?'本夜已进行深夜活动，之后无论主动睡觉、体力耗尽或活动到天亮，均在次日下午2开始时醒来。':'深夜进行耗时行动后，需补觉至次日下午2；未进行深夜行动直接上床，可在次日上午1醒来。')+' 深夜仍可逐格继续行动；值夜班自动完成余夜。</div>';
+  function sizeMenus(){
+    const hud=document.querySelector('.game-hud'),header=document.querySelector('.overlay .top');
+    hud.style.top=Math.ceil(Math.max(innerWidth>900?101:78,header.getBoundingClientRect().bottom+12))+'px';
+    document.documentElement.style.setProperty('--panel-top',Math.ceil(hud.getBoundingClientRect().top)+'px');
+    document.documentElement.style.setProperty('--mobile-menu-top',Math.ceil(hud.getBoundingClientRect().bottom+14)+'px');
   }
-  function hud(){
-    const s=game.getState(),power=Sim.hasPower(s),next=s.schedule.find(v=>v.slot>=s.slot);
-    $('game-clock').innerHTML='<div class="temporal-main">'+timeRing(s)+energyMeter(s)+'</div><div class="time-environment">'+WEATHER[s.weather].name+' · '+(s.slot>=4?'灯光指引':'墙体指引')+' · '+(power?'当日供电就绪':'当日无电')+'</div>'+(s.foodEffect.active?'<div class="food-effect-badge">持续饱腹 · 再推进'+(2-s.foodEffect.elapsed)+'格恢复体力</div>':'')+(s.nightWorked?'<div class="food-effect-badge night-rest-badge">本夜已熬夜 · 次日下午2起床</div>':'');
+  function nightNote(state){
+    return state.nightWorked?'<div class="game-note">已熬夜：睡觉、值守或活动到天亮后，次日下午1醒来，体力回满，不获整夜健康提升。'+(state.nightPenaltyPending?'熬夜健康降档将在醒来时结算。':'熬夜健康降档已结算。')+'深夜小憩也在此时醒来，但只恢复2点体力。</div>':'';
+  }
+  function workLabel(state){return state.health===0?'本次免体力':'1点体力';}
+  function healthStatus(state){
+    const icon=['health-energetic','health-normal','health-tired','health-rest'][state.health];
+    const flag=(id,text)=>'<span class="health-flag" data-status="'+id+'">'+window.BeaconIcons.svg('status-'+id)+'<span>'+text+'</span></span>';
+    return '<div class="health-status" data-health="'+state.health+'"><div class="health-name">'+window.BeaconIcons.svg(icon)+'<strong>'+Sim.HEALTH[state.health]+'</strong></div><div class="health-flags">'+(state.foodUsed?flag('fed','已进食'):'')+(state.workStreak?flag('worked','刚刚工作'):'')+'</div></div>';
+  }
+  function hud(displayState=null){
+    const s=displayState||game.getState(),power=Sim.hasPower(s),ships=s.schedule.filter(v=>v.slot===s.slot).length;
+    document.querySelectorAll('[data-action="wait"]').forEach(el=>{el.disabled=feedbackBusy||s.health===3;el.title=s.health===3?'急需休息，请到床边睡觉':'结束当前时段并结算航次';el.innerHTML='<span class="wait-title">结束时段</span><span class="wait-period" data-period="'+(s.slot<4?'day':'night')+'" data-phase="'+(s.slot<4?'day':s.slot===4?'evening':'deep-night')+'">'+(ships?'<span class="wait-ships">'+resourceIcon('ship')+(ships>1?'<b>×'+ships+'</b>':'')+'</span>':'')+'<span class="wait-period-name">'+SLOTS[s.slot]+'</span></span>';});
+    $('game-clock').innerHTML='<div class="temporal-main">'+timeRing(s)+energyMeter(s)+'</div><div class="time-environment">'+WEATHER[s.weather].name+' · '+(s.slot>=4?'灯光指引':'墙体指引')+' · '+(power?'当日供电就绪':'当日无电')+'</div>'+healthStatus(s)+(s.foodEffect.active?'<div class="food-effect-badge">持续饱腹 · 再推进'+(2-s.foodEffect.elapsed)+'格恢复体力</div>':'')+(s.nightWorked?'<div class="food-effect-badge night-rest-badge">'+(s.nightPenaltyPending?'熬夜待结算 · 次日下午1醒来后降档':'本夜已熬夜 · 健康降档已结算')+'</div>':'');
     const level=Sim.getHonorLevel(s);
-    $('game-resources').innerHTML=[['money','金钱',s.money],['honor','荣誉',s.honor]].map(([id,name,n])=>'<div class="game-resource" data-resource="'+id+'"><span class="status-icon">'+(id==='honor'?'<small class="honor-level" title="荣誉等级决定打捞和贸易的补给解锁；5、6级晋升条件待定">等级'+level+'</small>':'')+resourceIcon(id)+'</span><span class="resource-caption"><span>'+name+'</span><b>'+(id==='money'?coinAmount(n):n)+'</b></span></div>').join('');
-    const goal=s.goalComplete?'试玩目标已达成':'让灯塔重新运转';
-    const minis=Object.entries(CONFIG.facilities).map(([id,f])=>'<div class="facility-mini" title="'+Sim.facilityStatus(id,s.facilities[id].condition).name+'"><span>'+f.short+'</span><i><span style="width:'+s.facilities[id].condition+'%"></span></i><em>'+s.facilities[id].condition+'</em></div>').join('');
-    $('game-rail').innerHTML='<div class="overline">KEEP THE LIGHT</div><h2>'+goal+'</h2><p>'+(s.goalComplete?'可以继续经营、试验其他安排。':'经营至第4天 · 荣誉30 · 任意设施升至2级')+'</p><div class="ship-next"><div class="overline">下一航次</div>'+(next?'<b>'+SLOTS[next.slot]+' · '+shipName(next)+'</b><p>'+(next.slot>=4?'需要 '+COLORS[next.color]:'日间墙体指引')+' · 基础收益 '+coinAmount(next.base)+'</p>':'<p>本日航次已结束</p>')+'</div>'+minis+'<p class="small">剩余供能 '+s.powerDays+' 天（含今天）<br>每天开始前统一供能；日中不补投<br>次日投料：'+(s.fuelChoice?ITEMS[s.fuelChoice]+' 1份':'耗尽时自动选低稀有度')+'</p>';
+    if(s.gmUnlocked)$('game-clock').insertAdjacentHTML('beforeend','<div class="gm-mode-badge">GM已启用 · 设施忽略荣誉限制</div>');
+    $('game-resources').innerHTML=[['money','金钱',s.money],['honor','荣誉',s.honor]].map(([id,name,n])=>'<div class="game-resource" data-resource="'+id+'"><span class="status-icon">'+(id==='honor'?'<small class="honor-level" title="已达成里程碑'+level+'级；当前荣誉'+s.honor+'。达到新门槛后，荣誉回落不降低已达成等级。">等级'+level+'</small>':'')+resourceIcon(id)+'</span><span class="resource-caption"><span>'+name+'</span><b>'+(id==='money'?coinAmount(n):n)+'</b></span></div>').join('');
+    document.querySelector('.board-shortcut').hidden=!Sim.owns(s,'board')||!Sim.featureUnlocked(s,'board');
+    document.querySelector('.board-shortcut').innerHTML=resourceIcon('board')+'<span>信息看板</span>'+(s.facilityAlerts.board?alertMarker('board'):'');
     sizeMenus();updateScene();
   }
   const button=(text,action,extra='',className='',disabled=false)=>'<button type="button" data-action="'+action+'" '+extra+' class="'+className+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
@@ -1166,9 +1528,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     $('game-modal-body').innerHTML='<div class="game-error" id="game-error" role="status" hidden></div>'+body;
     window.dispatchEvent(new Event('beacon:ui-block'));
   }
-  function close(){active=null;params={};stack=[];facilityContext=null;tradeCarts=emptyTradeCarts();$('game-modal').hidden=true;document.body.classList.remove('game-modal-open','storage-only','trade-open','warehouse-visible');$('warehouse-panel').hidden=true;updateScene();$('scene').focus({preventScroll:true});}
-  function focusMenu(){const scope=active==='inventory'?$('warehouse-panel'):$('game-modal-body');(scope.querySelector('[data-default]:not(:disabled)')||scope.querySelector('.primary:not(:disabled)')||scope.querySelector('.inventory-cell.selected:not(:disabled)')||scope.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});}
-  function open(kind,nextParams={},push=true){if(active&&push)stack.push({kind:active,params:{...params},inventoryTab,context:facilityContext});else if(!active)stack=[];active=kind;params=nextParams;render();focusMenu();}
+  function close(){settlement?.destroy();settlement=null;const cancelled=cancelFeedback();active=null;params={};stack=[];facilityContext=null;tradeCarts=emptyTradeCarts();$('game-modal').hidden=true;document.body.classList.remove('game-modal-open','storage-only','trade-open','warehouse-visible','board-only','voyage-settlement');const guide=document.querySelectorAll('.menu-guide .guide-row>span');if(guide[0])guide[0].textContent='确认';if(guide[1])guide[1].textContent='取消/返回';$('warehouse-panel').hidden=true;$('noticeboard-panel').hidden=true;if(cancelled)hud();else updateScene();$('scene').focus({preventScroll:true});}
+  function focusMenu(){const scope=active==='inventory'?$('warehouse-panel'):active==='board'?$('noticeboard-panel'):$('game-modal-body');(scope.querySelector('[data-default]:not(:disabled)')||scope.querySelector('.primary:not(:disabled)')||scope.querySelector('.inventory-cell.selected:not(:disabled)')||scope.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});}
+  function open(kind,nextParams={},push=true){if(feedbackBusy)return;const id=kind==='board'?'board':kind==='room'?nextParams.room:kind==='generator'?'generator':null;if(id&&Sim.featureUnlocked(game.getState(),id)&&Sim.owns(game.getState(),id)&&game.acknowledgeAlert(id)){save();hud();}$('camera-settings').open=false;document.body.classList.remove('camera-settings-open');if(active&&push)stack.push({kind:active,params:{...params},inventoryTab,context:facilityContext});else if(!active)stack=[];active=kind;params=nextParams;render();focusMenu();}
   function back(){const previous=stack.pop();if(!previous){close();return;}active=previous.kind;params=previous.params;inventoryTab=previous.inventoryTab;facilityContext=previous.context;render();focusMenu();}
   function inventory(){dialog('仓库背包','STORAGE / INVENTORY','查看物品不消耗时间。','');}
   function warehouse(){
@@ -1184,20 +1546,40 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const top=$('warehouse-scroll')?.scrollTop||0;
     const cells=Array.from({length:40},(_,i)=>{const item=page[i];if(!item)return '<div class="inventory-cell item-tile empty" aria-hidden="true"></div>';
       const [id,n]=item,water=id==='water',food=FOODS[id],resource=RESOURCES[id],name=water?'清水':ITEMS[id]||id,chosen=-(tradeCarts.sell[id]||0),disabled=water?(selling||s.waterUsed):selling&&(!ITEMS[id]||n<=chosen);
-      const description=water?(s.waterUsed?'今日已饮用，明天恢复':'每天免费一次，恢复1点体力'):(food?.description||(JUNKS[id]?'仅可出售':FUELS[id]?'每份供电'+FUELS[id].days+'天':resource?'设施材料':'对外出售物品'));
+      const description=water?(s.waterUsed?'今日已饮用，明天恢复':'每天免费一次，恢复1点体力，占本时段进食机会'):(food?.description||(JUNKS[id]?'仅可出售':FUELS[id]?'每份供电'+FUELS[id].days+'天':resource?'设施材料':'对外出售物品'));
       return itemTile(id,water?(s.waterUsed?'0/1':'1/1'):n,{name,action:selling?'sell-add':'inventory-select',title:name+' · '+(water?description:'×'+n+(description?' · '+description:''))+(selling&&chosen?' · 已选'+chosen:''),className:(id===selectedItem?'selected ':'')+(water&&s.waterUsed?'daily-used':''),disabled,sellPrice:selling&&ITEMS[id]?merchant.sellPrices[id]:null});
     }).join('');
     const water=selectedItem==='water',food=FOODS[selectedItem],n=s.inventory[selectedItem]||s.items[selectedItem]||0;
     const resourceDescription=JUNKS[selectedItem]?'仅可出售 · 当前卖价'+coinAmount(s.junkPrices[selectedItem])+' · 本档价格范围'+JUNKS[selectedItem].sellRange.map(coinAmount).join('～'):FUELS[selectedItem]?'发电站消耗品 · 每份供电'+FUELS[selectedItem].days+'天':MATERIALS[selectedItem]?'通用材料 · '+MATERIALS[selectedItem].tier+'级':'';
-    const detail=water?'<strong>清水</strong><span>每天免费一次 · 立即恢复1点体力</span><span>'+(s.waterUsed?'今日已饮用，明天恢复。':'剩余1次 · 在厨房饮用，不消耗时间。')+'</span>':selectedItem?'<strong>'+itemName(selectedItem)+'</strong><span>持有 '+n+(selling&&ITEMS[selectedItem]?' · 卖价 '+coinAmount(merchant.sellPrices[selectedItem]):'')+(food?' · '+food.description:'')+'</span>'+(food?'<span>'+food.packaging+'</span>':resourceDescription?'<span>'+resourceDescription+'</span>':''):'<span>'+(inventoryTab==='items'?'尚未获得道具':'当前页暂无物品')+'</span>';
-    const eat=canEat&&food?button('食用 · '+food.description,'eat','data-food="'+selectedItem+'"','primary',n<1||(food.effect==='slow'?s.foodEffect.active:s.stamina>=4)):canEat&&water?button(s.waterUsed?'今日已饮水 · 明天恢复':'饮用清水 · 恢复1点','water','','primary',s.waterUsed||s.stamina>=4):'';
-    panel.innerHTML='<header class="warehouse-head"><div><small>STORAGE</small><h2>'+(canEat?'厨房 · 仓库':'仓库背包')+'</h2></div>'+(active==='inventory'?button('×','back','aria-label="关闭仓库"','warehouse-close'):'<span class="game-pill">'+(selling?'点选出售':'物品库存')+'</span>')+'</header><div class="game-tabs inventory-tabs">'+[['food','食物'],['materials','材料'],['power','发电'],['items','道具']].map(([id,name])=>button(name,'inventory-tab','data-tab="'+id+'"',inventoryTab===id?'selected':'')).join('')+'</div><p class="warehouse-tip">'+(selling?'点击物品加入卖出清单；清水不可出售。':canEat?'选中食物后食用；清水格每天免费饮用一次。':'点击查看物品；食物和清水需在家中厨房使用。')+'</p><div class="game-error" id="warehouse-error" role="status" hidden></div><div class="warehouse-scroll" id="warehouse-scroll"><div class="inventory-grid">'+cells+'</div></div><footer class="warehouse-footer"><div class="warehouse-detail">'+detail+'</div>'+eat+'<div class="warehouse-pages"><small>4列 × 10行 · 同类叠加</small>'+(pages>1?button('‹','inventory-page','data-delta="-1"','',warehousePage===0)+'<span>'+(warehousePage+1)+'/'+pages+'</span>'+button('›','inventory-page','data-delta="1"','',warehousePage===pages-1):'')+'</div></footer>';
+    const detail=water?'<strong>清水</strong><span>每天免费一次 · 恢复1点体力 · 占本时段进食机会</span><span>'+(s.waterUsed?'今日已饮用，明天恢复。':'剩余1次 · 在厨房饮用，不消耗时间。')+'</span>':selectedItem?'<strong>'+itemName(selectedItem)+'</strong><span>持有 '+n+(selling&&ITEMS[selectedItem]?' · 卖价 '+coinAmount(merchant.sellPrices[selectedItem]):'')+(food?' · '+food.description:'')+'</span>'+(food?'<span>'+food.packaging+'</span>':resourceDescription?'<span>'+resourceDescription+'</span>':''):'<span>'+(inventoryTab==='items'?'尚未获得道具':'当前页暂无物品')+'</span>';
+    const eat=canEat&&food?button((s.foodUsed?'本时段已进食 · ':'食用 · ')+food.description,'eat','data-food="'+selectedItem+'"','primary',n<1||s.foodUsed||s.health===3||(food.effect==='slow'?s.foodEffect.active:s.stamina>=4)):canEat&&water?button(s.waterUsed?'今日已饮水 · 明天恢复':s.foodUsed?'本时段已进食':'饮用清水 · 恢复1点','water','','primary',s.waterUsed||s.foodUsed||s.stamina>=4||s.health===3):'';
+    panel.innerHTML='<header class="warehouse-head"><div><small>STORAGE</small><h2>'+(canEat?'厨房 · 仓库':'仓库背包')+'</h2></div>'+(active==='inventory'?button('×','back','aria-label="关闭仓库"','warehouse-close'):'<span class="game-pill">'+(selling?'点选出售':'物品库存')+'</span>')+'</header><div class="game-tabs inventory-tabs">'+[['food','食物'],['materials','材料'],['power','发电'],['items','道具']].map(([id,name])=>button(name,'inventory-tab','data-tab="'+id+'"',inventoryTab===id?'selected':'')).join('')+'</div><p class="warehouse-tip">'+(selling?'点击物品加入卖出清单；清水不可出售。':canEat?'食物与清水共用每时段一次进食机会；清水另限每天一次。':'点击查看物品；食物和清水需在家中厨房使用。')+'</p><div class="game-error" id="warehouse-error" role="status" hidden></div><div class="warehouse-scroll" id="warehouse-scroll"><div class="inventory-grid">'+cells+'</div></div><footer class="warehouse-footer"><div class="warehouse-detail">'+detail+'</div>'+eat+'<div class="warehouse-pages"><small>4列 × 10行 · 同类叠加</small>'+(pages>1?button('‹','inventory-page','data-delta="-1"','',warehousePage===0)+'<span>'+(warehousePage+1)+'/'+pages+'</span>'+button('›','inventory-page','data-delta="1"','',warehousePage===pages-1):'')+'</div></footer>';
     $('warehouse-scroll').scrollTop=top;panel.setAttribute('role',active==='inventory'?'dialog':'region');panel.setAttribute('aria-modal',active==='inventory'?'true':'false');
   }
-  function syncPanels(){document.body.classList.toggle('storage-only',active==='inventory');document.body.classList.toggle('trade-open',active==='trade');document.body.classList.toggle('warehouse-visible',active==='inventory'||active==='trade');warehouse();}
-  function bed(){const s=game.getState(),wake=s.nightWorked?'次日下午2':'次日上午1';dialog('床 · 休息','HOME / REST','选择休息方式，回车确认，Esc取消。',nightNote(s)+'<div class="game-grid"><div class="game-card"><h3>小憩</h3><p>推进1格，恢复2点体力。满体力也可以选择。深夜小憩同样计入深夜活动。</p>'+button('确认小憩 · 1格','nap','',s.slot<5?'primary':'')+'</div><div class="game-card"><h3>睡觉</h3><p>深夜专属。自动结算本夜剩余航次，'+wake+'开始时醒来，恢复满4点体力。</p>'+button(s.slot>=5?'确认睡到'+wake:'深夜才能睡觉','overnight','',s.slot>=5?'primary':'',s.slot<5)+'</div></div>');}
+  function syncPanels(){document.body.classList.toggle('board-only',active==='board');$('noticeboard-panel').hidden=active!=='board';document.body.classList.toggle('storage-only',active==='inventory');document.body.classList.toggle('trade-open',active==='trade');document.body.classList.toggle('warehouse-visible',active==='inventory'||active==='trade');warehouse();}
+  function bed(){
+    const s=game.getState(),late=s.nightWorked||s.slot>=5,wake=late?'次日下午1':'次日上午1',nightHealth=s.nightPenaltyPending?'醒来结算熬夜降档':'熬夜健康降档已结算';
+    dialog('床 · 休息','HOME / REST','选择休息方式，回车确认，Esc取消。',nightNote(s)+'<div class="game-grid"><div class="game-card"><h3>小憩</h3><p>'+(s.slot>=5?'直接结束当日，次日下午1醒来；恢复2点体力，上限4。'+nightHealth+'，不获得健康提升。':'结束当前时段并跳过下一时段，恢复2点体力、健康提升一档。若跨过傍晚进入深夜，也会判定熬夜。')+'</p>'+button(s.slot>=5?'深夜小憩 · 次日下午1醒来':'确认小憩 · 跳过2时段','nap','','',s.health===3)+'</div><div class="game-card"><h3>睡觉</h3><p>结算睡眠期间航次，'+wake+'醒来，体力恢复满4点。'+(late?''+nightHealth+'，不获得整夜提升；正常睡眠仍可脱离急需休息。':'睡满整夜，健康提升一档。')+'</p>'+button('确认睡到'+wake,'overnight','','primary')+'</div></div>');
+  }
+  function lockedBody(id){
+    const state=game.getState(),level=CONFIG.featureUnlocks[id],name=CONFIG.purchases[id]?.name||({safe:'低级打捞',deep:'危险打捞'})[id];
+    let requirement=id==='board'?'第'+CONFIG.noticeboardUnlockDay+'天开放购买，当前第'+state.day+'天。':'需要里程碑'+level+'级 · 荣誉'+CONFIG.honorThresholds[level-1]+'。当前里程碑'+Sim.getHonorLevel(state)+'级。';
+    if(id==='board'&&Sim.featureUnlocked(state,'board'))requirement='已取得购买资格，请到家中的电视位置购买信息看板。';
+    if(id==='tv'&&!Sim.owns(state,'board'))requirement+=' 还需先购买信息看板。';else if(id==='tv'&&!Sim.featureUnlocked(state,'board'))requirement+=' 信息看板从第'+CONFIG.noticeboardUnlockDay+'天开放。';
+    return '<div class="game-card milestone-locked" data-locked-id="'+id+'"><span class="game-pill lock-indicator" aria-label="已锁定">'+window.BeaconIcons.svg('lock','facility-lock-icon')+'</span><h3>'+name+'</h3><p>'+requirement+'</p><p>'+(CONFIG.purchases[id]?'达到条件后才可购买并使用。':'达到门槛后才可进行这项工作。')+'</p></div>';
+  }
+  function lockedDialog(){dialog('设施尚未解锁','MILESTONE / LOCKED','满足解锁条件后开放。',lockedBody(params.feature)+'<div class="game-footer">'+button('知道了','back','','primary')+'</div>');}
+  function featureForView(kind,options){return kind==='room'?options.room:kind==='generator'?'generator':kind==='board'?'board':kind==='work'?({'salvage-safe':'safe','salvage-deep':'deep'})[options.facility]:null;}
+  function purchaseBody(id){
+    const s=game.getState(),spec=CONFIG.purchases[id];if(!Sim.featureUnlocked(s,id))return lockedBody(id);
+    return '<div class="game-card facility-purchase" data-purchase-id="'+id+'"><span class="game-pill">可购买 · 尚未拥有</span><h3>'+spec.name+'</h3><p>'+(id==='board'?'购买后从主界面打开看板，集中查看灯塔设施状态。':id==='tv'?'购买后开放今天和明天的完整航行预告。':id==='generator'?'购买后可维护、升级并预约燃料；次日日初统一供能，购买当天不补投。':'购买后开放该设施的维护、升级'+(id==='control'?'、射灯换色和深夜值守':'')+'。')+'</p>'+costText({money:spec.price})+'<p>仅支付金币，不耗材料、体力或时间。<br>当前余额：'+coinAmount(s.money)+'</p>'+button('购买'+spec.name+' · '+coinAmount(spec.price),'purchase','data-id="'+id+'"','primary',s.money<spec.price)+'</div>';
+  }
   function television(){
-    const s=game.getState(),days=game.forecast(2),rarities=Object.keys(Sim.SHIPS);
+    const s=game.getState();
+    const featureCard=id=>'<div class="tv-feature" data-feature-id="'+id+'">'+(Sim.featureUnlocked(s,id)?purchaseBody(id):button('<strong>'+CONFIG.purchases[id].name+'</strong>'+window.BeaconIcons.svg('lock','facility-lock-icon'),'feature-info','data-feature="'+id+'"','feature-locked'))+'</div>';
+    if(!Sim.owns(s,'board')){dialog('电视','HOME / FUNCTIONS','选择功能。','<div class="game-grid tv-features">'+featureCard('board')+featureCard('tv')+'</div>');return;}
+    if(!Sim.featureUnlocked(s,'tv')||!Sim.owns(s,'tv')){dialog('电视','HOME / TELEVISION','购买后查看两日预告。',featureCard('tv'));return;}
+    const days=game.forecast(2),rarities=Object.keys(Sim.SHIPS);
     const sections=days.map((day,index)=>{
       const label=index?'明天':'今天',title=label+'（第'+day.day+'天）';
       const cards=SLOTS.map((slot,i)=>{
@@ -1210,26 +1592,49 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }).join('');
     dialog('电视 · 航行时间表','HOME / FORECAST','今天与明天，每排四个时段。','<div class="forecast-board">'+sections+'</div>');
   }
-  function towerMenu(){dialog('灯塔','LIGHTHOUSE / ROOMS','选择一个区域，回车进入。','<div class="room-list">'+[['lens','透镜室','照明透镜与清洁维护'],['control','控制室','灯光控制与深夜值班'],['wall','墙体','日间航标与涂装']].map(([id,name,description])=>button('<strong>'+name+'</strong><span>'+description+'</span>','tower-room','data-room="'+id+'"')).join('')+'</div>');}
+  function honorMilestone(state){
+    const level=Sim.getHonorLevel(state),next=level<CONFIG.honorThresholds.length?level+1:null,target=next?CONFIG.honorThresholds[next-1]:null,progress=next?Math.min(100,Math.max(0,state.honor/target*100)):100;
+    const content={2:'低级打捞、蓝色船种，设施等级上限提升至2级',3:'电视购买资格、蓝色食物与材料供货、紫色船种',4:'透镜室与发电站购买资格、傍晚行船，设施等级上限提升至3级',5:'控制室购买资格、深夜行船、紫色食物与材料供货、橙色船种',6:'危险打捞，设施等级上限提升至4级'};
+    return '<section class="noticeboard-milestone" data-level="'+level+'" data-next-level="'+(next||'')+'"><div class="milestone-heading">'+resourceIcon('honor')+'<div><small>荣誉里程碑</small><strong>等级'+level+'</strong></div></div><div class="milestone-track" role="progressbar" aria-label="荣誉里程碑进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress.toFixed(2)+'" aria-valuetext="当前荣誉'+state.honor+'，'+(next?'升级需要'+target:'已达最高等级')+'"><span class="milestone-fill" style="width:'+progress.toFixed(2)+'%"></span></div><div class="milestone-values"><span>当前 <b class="milestone-current">'+state.honor+'</b></span><span>'+(next?'升级 <b class="milestone-target">'+target+'</b>':'<b class="milestone-max">已满级</b>')+'</span></div><p class="milestone-next">'+(next?'等级'+next+'解锁'+content[next]:'已达最高等级，全部里程碑内容已解锁。')+'</p></section>';
+  }
+  function informationBoard(){
+    const s=game.getState(),colors=['#79b965','#cfd3cf','#edcb59','#d77165'];
+    const rows=['wall','lens','generator','control'].map(id=>{
+      const f=CONFIG.facilities[id],v=s.facilities[id],owned=Sim.owns(s,id),unlocked=Sim.featureUnlocked(s,id),status=Sim.facilityStatus(id,v.condition);
+      const ticks=[20,60,80].map(n=>'<i class="condition-tick" data-boundary="'+n+'" style="left:'+n+'%"></i>').join('');
+      const axis=[0,20,60,80,100].map(n=>'<span style="left:'+n+'%"'+(n===0?' class="first"':n===100?' class="last"':'')+'>'+n+'</span>').join('');
+      return '<section class="noticeboard-facility" data-facility="'+id+'" data-owned="'+owned+'" data-state="'+(owned?status.index:'unbuilt')+'"><div class="noticeboard-row-head"><strong>'+({wall:'墙体',lens:'透镜室',generator:'发电站',control:'控制室'})[id]+(s.facilityAlerts[id]?alertMarker(id,true):'')+'</strong><span>'+(owned?status.name:unlocked?'未建造':'')+(!unlocked?window.BeaconIcons.svg('lock','facility-lock-icon'):'')+'</span></div><div class="noticeboard-meter"><div class="condition-track" role="progressbar" aria-label="'+f.short+'状态" aria-valuemin="0" aria-valuemax="100"'+(owned?' aria-valuenow="'+v.condition+'"':' aria-disabled="true"')+'><span class="condition-fill" style="width:'+(owned?v.condition:0)+'%;background:'+colors[status.index]+'"></span>'+ticks+'</div><b class="condition-value">'+(owned?v.condition:'—')+'</b><div class="condition-axis">'+axis+'</div></div></section>';
+    }).join('');
+    dialog('信息看板','LIGHTHOUSE / STATUS','查看设施状态。','');
+    $('noticeboard-panel').innerHTML='<header class="noticeboard-head"><div><small>LIGHTHOUSE STATUS</small><h2 id="noticeboard-title">信息看板</h2></div>'+button('×','back','aria-label="关闭信息看板"','warehouse-close')+'</header><div class="noticeboard-content">'+honorMilestone(s)+rows+'<div class="condition-legend">'+[[0,'80–100'],[1,'60–79'],[2,'20–59'],[3,'0–19']].map(([index,label])=>'<span><i style="background:'+colors[index]+'"></i>'+label+'</span>').join('')+'</div></div>';
+  }
+  function towerMenu(){
+    const s=game.getState();dialog('灯塔','LIGHTHOUSE / ROOMS','选择一个区域，回车进入。','<div class="room-list">'+[['wall','墙体','日间航标与涂装'],['lens','透镜室','照明透镜与清洁维护'],['control','控制室','灯光控制与深夜值班']].map(([id,name,description])=>{
+      const locked=!Sim.featureUnlocked(s,id),level=CONFIG.featureUnlocks[id],status=locked?'locked':Sim.owns(s,id)?'owned':'purchasable';
+      return button('<div class="facility-row-heading"><strong>'+name+'</strong>'+(!locked&&s.facilityAlerts[id]?alertMarker(id):'')+(locked?window.BeaconIcons.svg('lock','facility-lock-icon'):'')+'</div>'+(!locked?'<span>'+(Sim.owns(s,id)?description:'可购买建造')+'</span>':''),'tower-room','data-room="'+id+'" data-facility-state="'+status+'" aria-label="'+name+(locked?'，已锁定，里程碑'+level+'级、荣誉'+CONFIG.honorThresholds[level-1]+'解锁':'')+'"',locked?'facility-locked':'');
+    }).join('')+'</div>');
+  }
   function facilityBody(id){
-    const s=game.getState(),f=CONFIG.facilities[id],v=s.facilities[id],max=v.level>=CONFIG.maxFacilityLevel,cost=Sim.upgradeCost(id,v.level),status=Sim.facilityStatus(id,v.condition);
-    const maintenance=Sim.maintenanceOptions(s,id).map(o=>'<div class="maintenance-choice" data-material-choice="'+o.material+'">'+costText(o.cost)+'<span>恢复'+o.recovery+'点 · 本次可恢复'+o.actualRecovery+'点</span>'+button('使用'+ITEMS[o.material]+' · 1格','maintain','data-id="'+id+'" data-material="'+o.material+'"','',v.condition>=100||s.stamina<1||s.inventory[o.material]<1)+'</div>').join('');
-    return '<div class="game-card"><span class="game-pill">Lv.'+v.level+' / 4 · '+status.name+'</span><div class="game-state">'+v.condition+'<small>/ 100 状态</small></div><p>'+f.description+'</p><p>当前行船评分 '+signed(status.points)+' · 今日结束损耗 '+Math.ceil(f.decay*WEATHER[s.weather].decay)+'<br>状态区间：'+f.states.map((name,i)=>name+' '+['80–100','60–79','20–59','0–19'][i]+'（'+signed(f.points[i])+'）').join('；')+'</p><h3>'+(v.condition===0?'修复':'维护')+'</h3><p>每次1份材料、1格时间、1点体力；支持当前等级及以下材料，最高三级。</p><div class="maintenance-choices">'+maintenance+'</div><div class="game-divider"></div><h3>升级</h3>'+(cost?costText(cost):'')+'<p>等级上限4；升级耗1格时间、1点体力。升级效果待定，当前不改变设备状态、评分、衰减或供能。</p>'+button(max?'已达到4级上限':'确认升级至 Lv.'+(v.level+1),'upgrade','data-id="'+id+'"','primary',max||s.stamina<1||(cost&&Object.entries(cost).some(([key,n])=>s.inventory[key]<n)))+'</div>';
+    const s=game.getState();if(!Sim.featureUnlocked(s,id))return lockedBody(id);if(!Sim.owns(s,id))return purchaseBody(id);
+    const f=CONFIG.facilities[id],v=s.facilities[id],cap=Sim.facilityLevelCap(s),max=v.level>=cap,cost=Sim.upgradeCost(id,v.level),status=Sim.facilityStatus(id,v.condition);
+    const maintenance=Sim.maintenanceOptions(s,id).map(o=>'<div class="maintenance-choice" data-material-choice="'+o.material+'">'+costText(o.cost)+'<span>恢复'+o.recovery+'点 · 本次可恢复'+o.actualRecovery+'点</span>'+button('使用'+o.quantity+'份'+ITEMS[o.material]+' · '+workLabel(s),'maintain','data-id="'+id+'" data-material="'+o.material+'"','',v.condition>=100||!Sim.canWork(s)||s.inventory[o.material]<o.quantity)+'</div>').join('');
+    return (s.health===2?'<div class="game-note">疲惫：每次工作有30%概率失败。失败消耗体力，材料和金币不消耗，工作不完成。</div>':'')+'<div class="game-card"><span class="game-pill">Lv.'+v.level+' / 4 · '+status.name+'</span><div class="game-state">'+v.condition+'<small>/ 100 状态</small></div><p>'+f.description+'</p><p>当前行船评分 '+signed(status.points)+' · 今日结束损耗 '+Math.ceil(f.decay*WEATHER[s.weather].decay)+'<br>状态区间：'+f.states.map((name,i)=>name+' '+['80–100','60–79','20–59','0–19'][i]+'（'+signed(f.points[i])+'）').join('；')+'</p><h3>'+(v.condition===0?'修复':'维护')+'</h3><p>每次选择一种同等级材料，按等级消耗固定份数，消耗1点体力，不推进时间；精力充沛时免体力；支持当前等级及以下材料，最高三级。</p><div class="maintenance-choices">'+maintenance+'</div><div class="game-divider"></div><h3>升级</h3>'+(cost?costText(cost):'')+'<p>当前里程碑等级上限'+cap+'；升级支付上列金币和材料，消耗1点体力、不推进时间；精力充沛时免体力。疲惫失败时金币和材料都不扣。升级效果待定，当前不改变设备状态、评分、衰减或供能。</p>'+button(max?'已达到当前'+cap+'级上限':'确认升级至 Lv.'+(v.level+1),'upgrade','data-id="'+id+'"','primary',max||!Sim.canWork(s)||(cost&&Object.entries(cost).some(([key,n])=>(key==='money'?s.money:s.inventory[key])<n)))+'</div>';
   }
   function room(){
     const id=params.room,name={lens:'透镜室',control:'控制室',wall:'墙体'}[id],s=game.getState();
-    const control=id==='control'?'<div class="game-card"><h3>射灯颜色</h3><p>当前设置：'+COLORS[s.color]+' · '+(Sim.hasPower(s)?'射灯已亮':'今天射灯未亮')+'<br>正确 0分；错误 −65分；未亮 −55分。切换耗1格、1点体力。'+(s.facilities.control.condition<20?'控制室故障，需先维护才能切换颜色。':'')+'</p><div class="game-actions">'+Object.entries(COLORS).map(([color,label])=>button(label+(s.color===color?' · 当前':''),'color','data-color="'+color+'"','',s.color===color||s.stamina<1||s.facilities.control.condition<20)).join('')+'</div></div><div class="game-card"><h3>值夜班</h3><p>至少保留1点体力，自动匹配余夜信号光；次日下午2醒来。供电不足时仍未亮；控制室故障时保持原色。</p>'+button(s.slot>=5?'确认值夜班':'深夜才能值班','watch','','',s.slot<5||s.stamina<1)+'</div>':'';
+    const control=id==='control'&&Sim.featureUnlocked(s,'control')&&Sim.owns(s,'control')?'<div class="game-card"><h3>射灯颜色</h3><p>当前设置：'+COLORS[s.color]+' · '+(Sim.hasPower(s)?'射灯已亮':'今天射灯未亮')+'<br>正确 0分；错误 −65分；未亮 −55分。切换消耗1点体力，不推进时间；精力充沛时免体力。'+(s.facilities.control.condition<20?'控制室故障，需先维护才能切换颜色。':'')+'</p><div class="game-actions">'+Object.entries(COLORS).map(([color,label])=>button(label+(s.color===color?' · 当前':''),'color','data-color="'+color+'"','',s.color===color||!Sim.canWork(s)||s.facilities.control.condition<20)).join('')+'</div></div><div class="game-card"><h3>值夜班</h3><p>至少保留1点体力，自动匹配余夜信号光；次日下午1醒来。供电不足时仍未亮；控制室故障时保持原色。</p>'+button(s.slot>=5?'确认值夜班':'深夜才能值班','watch','','',s.slot<5||s.stamina<1||s.health===3)+'</div>':'';
     dialog(name,'LIGHTHOUSE / '+id.toUpperCase(),'Esc返回灯塔列表。',nightNote(s)+control+facilityBody(id));
   }
   function generator(){
-    const s=game.getState();
+    const s=game.getState();if(!Sim.featureUnlocked(s,'generator')||!Sim.owns(s,'generator')){dialog('发电站 · 购买','LIGHTHOUSE / GENERATOR','购买后开放作业。',purchaseBody('generator'));return;}
     const fuels='<div class="game-card"><h3>日初供能</h3><p>剩余供能'+s.powerDays+'天（含今天） · '+(Sim.hasPower(s)?'今天射灯供电正常':'今天射灯未亮')+'。<br>在这里预约次日开始前投入1份材料，可累加供能天数。选择不耗时、不扣库存；日中获得材料或修好发电站，均要等次日日初。<br>当前预约：'+(s.fuelChoice?ITEMS[s.fuelChoice]+' 1份':'无；供能耗尽时自动按木材、煤炭、燃料选择')+'</p><div class="fuel-choices">'+Object.entries(FUELS).map(([id,f])=>button(resourceIcon(id)+ITEMS[id]+' ×'+s.inventory[id]+'<small>预约次日1份 · 供能'+f.days+'天</small>','refuel','data-material="'+id+'" data-rarity="'+f.rarity+'"',s.fuelChoice===id?'selected':'',s.inventory[id]<1||s.fuelChoice===id)).join('')+'</div>'+button('取消预约 · 自动选择','refuel','data-material=""','',!s.fuelChoice)+'</div>';
     dialog('发电站','LIGHTHOUSE / GENERATOR','第'+s.day+'天 '+SLOTS[s.slot],nightNote(s)+fuels+facilityBody('generator'));
   }
   function beachWork(){
     const id=params.facility,s=game.getState(),fishing=id==='fishing',deep=id==='salvage-deep',name=fishing?'钓鱼台':deep?'大型垃圾堆':'小型垃圾堆';
-    const description=(fishing?'获得3份随机收获，可能包含海产食物、1～2级材料和1～2级海漂垃圾。':deep?'成功获得6份沉船补给，可能包含1～3级食物、1～3级材料和1～4级垃圾；失败空手而归。今天成功率'+Math.round(WEATHER[s.weather].deepChance*100)+'%。':'稳定获得3份沉船补给，可能包含1～2级食物、1～2级材料和1～2级垃圾。')+' 当前荣誉等级'+Sim.getHonorLevel(s)+'，只会获得已解锁的补给。';
-    dialog(name,'BEACH / WORK','每次工作消耗1格时间和1点体力。',nightNote(s)+'<div class="game-card"><h3>'+name+'</h3><p>'+description+'</p>'+(s.stamina===1?'<div class="game-note">本次将用完体力，工作结算后会强制休息。</div>':'')+button(fishing?'确认钓鱼':deep?'确认危险打捞':'确认低级打捞',fishing?'fish':'salvage',fishing?'':'data-difficulty="'+(deep?'deep':'safe')+'"','primary',s.stamina<1)+'</div>');
+    if(!fishing&&!Sim.featureUnlocked(s,deep?'deep':'safe')){dialog(name,'BEACH / LOCKED','海滩设施暂不升级。',lockedBody(deep?'deep':'safe'));return;}
+    const description=(fishing?'获得3份随机收获，可能包含海产食物、1～2级材料和1～2级海漂垃圾。':deep?'成功获得6份沉船补给，可能包含1～3级食物、1～3级材料和1～4级垃圾；失败空手而归。今天成功率'+Math.round(WEATHER[s.weather].deepChance*100)+'%。':'稳定获得3份沉船补给，可能包含1～2级食物、1～2级材料和1～2级垃圾。')+' 掉落表固定，荣誉不影响掉落种类与概率；海滩设施暂为一级。';
+    dialog(name,'BEACH / WORK','工作不推进时间 · '+workLabel(s)+'。',nightNote(s)+(s.health===2?'<div class="game-note">疲惫：工作有30%概率失败。失败消耗体力，没有收获。</div>':'')+'<div class="game-card"><h3>'+name+'</h3><p>'+description+'</p>'+(s.stamina===1&&s.health!==0?'<div class="game-note">本次将用完体力，健康下降一档；时间不会自动推进。</div>':'')+button(fishing?'确认钓鱼':deep?'确认危险打捞':'确认低级打捞',fishing?'fish':'salvage',fishing?'':'data-difficulty="'+(deep?'deep':'safe')+'"','primary',!Sim.canWork(s))+'</div>');
   }
   function dock(){
     const s=game.getState(),merchant=game.merchant();
@@ -1257,17 +1662,30 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return '<div class="game-voyage"><div class="game-voyage-head"><div><h3>'+shipName(v)+'</h3><small>第'+v.day+'天 '+SLOTS[v.slot]+' · '+weatherName(v.weather)+'</small></div><div class="score">'+v.score+'<small>分</small></div></div><div class="game-score-lines">'+v.terms.map(t=>'<div><span>'+esc(t.name)+'</span><b class="'+(t.points<0?'minus':'')+'">'+signed(t.points)+'</b></div>').join('')+'</div><div class="game-reward"><span><span class="game-pill '+v.band.tone+'">'+esc(v.band.name)+'</span> 基础'+coinAmount(v.base)+' × '+v.band.multiplier+'</span><span><strong>'+coinAmount('+'+v.money)+'</strong> · <strong>'+signed(v.actualHonor??v.honor)+'</strong> 荣誉</span></div></div>';
   }
   function result(){
+    if(report.passedSlots.length){voyageResult();return;}
     const s=game.getState();
     const drops=report.loot?(Object.keys(report.loot).length?'<div class="game-loot loot-grid" role="list" aria-label="获得的物品">'+Object.entries(report.loot).map(([id,n])=>itemTile(id,n)).join('')+'</div>':'<p class="loot-empty">本次未获得补给</p>'):'';
     const notices=report.notices.map(t=>'<div class="game-note blue">'+moneyText(t)+'</div>').join('');
     const passed=report.passedSlots.length?'第'+report.start.day+'天 '+SLOTS[report.start.slot]+' → 第'+s.day+'天 '+SLOTS[s.slot]:'时间未推进';
-    dialog('工作记录','ACTION / VOYAGE REPORT',passed,'<div class="game-report-title">'+moneyText(report.title)+'</div>'+drops+notices+(report.voyages.length?report.voyages.map(voyageCard).join(''):(report.type==='trade'?'<p>交易不推进时间、不消耗能量；当前时段的行船尚未结算。</p>':'<p>本次没有船只经过。设施状态与物资变化已保存。</p>'))+'<div class="game-footer">'+button('继续安排','return','','primary')+button('返回场景','close')+'</div>');
+    dialog('工作记录','ACTION / VOYAGE REPORT',passed,'<div class="game-report-title'+(report.workFailed?' work-failed':'')+'" role="status">'+moneyText(report.title)+'</div>'+drops+notices+(report.voyages.length?report.voyages.map(voyageCard).join(''):(!report.passedSlots.length?'<p>时间未推进；当前时段的行船尚未结算，结束时段时结算。设施状态与物资变化已保存。</p>':'<p>本次没有船只经过。设施状态与物资变化已保存。</p>'))+'<div class="game-footer">'+button('继续安排','return','','primary')+button('返回场景','close')+'</div>');
   }
-  function journal(){const s=game.getState();dialog('守塔日志','LOGBOOK / RESULTS','经营记录与逐项评分','<div class="game-tabs">'+button('最近通航','journal-voyages')+button('工作日志','journal-actions')+'</div>'+s.history.slice(0,12).map(voyageCard).join('')+(!s.history.length?'<p>还没有已结算的航次。维护一次设施，见证第一艘船通过。</p>':''));}
-  function help(){dialog('接手这座灯塔','BEACONMAN / 操作与规则','空格交互 · 回车确认 · Esc逐层返回。','<div class="game-welcome"><h3>走进区域，靠近设施，再开始工作。</h3><ol><li>WASD／方向键移动，Shift奔跑。小岛四区均可按空格进入独立场景；场景内靠近设施按空格交互。</li><li>菜单用上下键或Tab选择、回车确认；空格不会执行菜单操作。Esc关闭当前菜单，再按Esc返回小岛。</li><li>仓库背包分食物、材料、发电、道具；木材、煤炭、燃料归入发电。随时可查看，吃饭需走到家中厨房；床可小憩或深夜睡觉；电视提供今天与明天的八格预告。</li><li>工作每格消耗1点体力；最后一点用完后强制休息两格，落点为深夜且本夜未活动则睡到次日上午1。小憩一格恢复2点。</li><li>深夜可逐格行动；本夜一旦进行了耗时行动，之后主动睡觉、体力耗尽或活动到天亮，均强制补觉到次日下午2开始，恢复满体力。</li><li>控制室深夜值班至少保留1点体力，自动完成余夜，次日下午2醒来。贸易不推进时间、不消耗能量；食品商、材料商、收购商每天下午1、下午2、傍晚1合并到港。</li><li>沙滩三处设施：钓鱼台以食物为主，小型垃圾堆稳定打捞，大型垃圾堆危险打捞。无商船时码头没有贸易交互。</li></ol><p>行船基础分100：日间只看墙体，傍晚与深夜看透镜、控制室、发电站及射灯。80–100状态处于最好一档。低于80分无收入；80–99分获得一半；100–119分基础收入；120分起获得1.3倍。</p><p>日末按当天的天气损耗设备，次日开始前统一供能。发电站可以预约次日投料；日中不补投，日中修好也要等次日恢复射灯。控制室故障不能换色，但不会直接熄灯。</p><p>四种设施均可维护并升至4级；升级效果待定。存档自动保存在当前浏览器，布局编辑仍可用。</p></div><div class="game-footer">'+button('开始探索','back','','primary')+'</div>');}
+  function voyageResult(){
+    settlement?.destroy();const first=report.passedSlots[0],last=report.passedSlots.at(-1),period='第'+first.day+'天 '+SLOTS[first.slot]+(report.passedSlots.length>1?' → 第'+last.day+'天 '+SLOTS[last.slot]:''),count=report.voyages.length;
+    dialog('行船结算','VOYAGE / SETTLEMENT',period+' · '+count+'艘'+(count?' · 点击空白处快进':''),'<div id="voyage-settlement-content"></div>');document.body.classList.add('voyage-settlement');
+    const guide=document.querySelectorAll('.menu-guide .guide-row>span');if(guide[0])guide[0].textContent='快进/确认';if(guide[1])guide[1].textContent='快进/关闭';
+    settlement=window.BeaconVoyageSettlement.create({report,host:$('voyage-settlement-content'),onConfirm:close});if(!feedbackBusy)settlement.start();
+  }
+  function journal(){const s=game.getState();dialog('守塔日志','LOGBOOK / RESULTS','经营记录与逐项评分','<div class="game-tabs">'+button('最近通航','journal-voyages')+button('工作日志','journal-actions')+'</div>'+s.history.slice(0,12).map(voyageCard).join('')+(!s.history.length?'<p>还没有已结算的航次。安排好工作后，结束当前时段，见证第一艘船通过。</p>':''));}
+  function help(){dialog('接手这座灯塔','BEACONMAN / 操作与规则','空格交互 · 回车确认 · Esc逐层返回。','<div class="game-welcome"><h3>走进区域，靠近设施，再开始工作。</h3><ol><li>WASD／方向键移动，Shift奔跑。小岛四区均可按空格进入独立场景；场景内靠近设施按空格交互。</li><li>菜单用上下键或Tab选择、回车确认；空格不会执行普通菜单操作。Esc关闭当前菜单，再按Esc返回小岛。行船结算中，点击空白处或按回车／空格／Esc逐段快进；每次只完成当前船或总计，展示完成后确认直接回到场景。</li><li>仓库背包分食物、材料、发电、道具；木材、煤炭、燃料归入发电。随时可查看，吃饭需走到家中厨房；床可小憩或睡觉；电视位置提供信息看板和电视两项功能；第3天起可花30金币购买看板，之后从主界面查看灯塔设施状态。电视需先购买看板，并达到荣誉3级，再花80金币购买，提供今天与明天预告。墙体和仓库默认可用；透镜室140、控制室160、发电站200金币，按里程碑解锁后购买。</li><li>工作只消耗1点体力，不推进时间；同一时段可多次工作。点击结束时段才结船。每时段食物与清水共用一次进食机会；清水另外每天限一次。</li><li>健康分精力充沛、正常、疲惫、急需休息。精力充沛使下一次工作免体力，随后回到正常。疲惫时工作有30%概率失败，体力照扣、材料和金币不扣，工作不完成。连续消耗第2点体力起，每次继续工作都会下降一档；体力用光也会降档，同次操作只降一档。进食、喝水、推进时段和休息打断连续消耗；走路、菜单和换设施不打断。急需休息时须睡到次日。</li><li>白天小憩跳过2时段，恢复2点体力、健康提升一档。傍晚睡觉可于次日上午1醒来，体力回满、健康提升一档；若继续进入深夜，记录熬夜，改为次日下午1醒来后健康下降一档。深夜小憩也到次日下午1，只恢复2点体力，并在醒来时结算熬夜降档。</li><li>控制室深夜值班至少保留1点体力，自动完成余夜，次日下午1醒来。贸易不推进时间、不消耗能量；第二天起，食品商、材料商、收购商每天下午1、下午2、傍晚1合并到港。</li><li>沙滩三处设施：钓鱼台可获得海产食物、材料与垃圾；小型垃圾堆进行低级打捞，大型垃圾堆进行危险打捞。荣誉不改变海滩掉落表；商店商品仍按荣誉解锁。无商船时码头没有贸易交互。</li></ol>'+milestoneTable()+'<p>行船基础分100：日间只看墙体，傍晚与深夜看透镜、控制室、发电站及射灯。80–100状态处于最好一档。低于80分无收入；80–99分获得一半；100–119分基础收入；120分起获得1.3倍。</p><p>日末按当天的天气损耗设备，次日开始前统一供能。发电站可以预约次日投料；日中不补投，日中修好也要等次日恢复射灯。控制室故障不能换色，但不会直接熄灯。</p><p>墙体和购入后的设施可维护，升级上限随里程碑提升至2／3／4级；升级消耗金币及材料，升级效果待定。存档自动保存在当前浏览器，布局编辑仍可用。GM工具可一键解锁购齐或升满全部设施。</p></div><div class="game-footer">'+button('开始探索','back','','primary')+button('新一轮','restart')+'</div>');}
+  function milestoneTable(){
+    const benefits=['墙体维护、钓鱼、进食与睡觉；仅白天行船。第二天独立开放贸易','低级打捞；设施上限2级','达到电视荣誉门槛，先购买信息看板后可购买电视','透镜室与发电站解锁后可购买；傍晚行船；设施上限3级','控制室解锁后可购买；深夜行船','危险打捞；设施上限4级'];
+    return '<div class="milestone-list"><h3>荣誉里程碑</h3>'+benefits.map((text,i)=>'<p><b>'+ (i+1)+'级 · 荣誉'+CONFIG.honorThresholds[i]+'</b><br>'+text+'。船数沿用日期与天气规则；船种稀有度随里程碑提升。</p>').join('')+'</div>';
+  }
+  function gm(){const s=game.getState();dialog('GM工具','DEBUG / FACILITIES','立即生效并保存。','<div class="game-grid"><div class="game-card"><h3>全部解锁</h3><p>开放所有里程碑功能并购齐设施、信息看板和电视，设施等级保持不变。</p>'+button('一键解锁所有设施','gm-unlock-all','','primary')+'</div><div class="game-card"><h3>全部升满</h3><p>同时解锁购齐，墙体、透镜室、控制室、发电站全部升至4级。电视和仓库不设升级。</p>'+button('一键升满所有设施','gm-max-all','','primary')+'</div></div><p>不扣金币、材料、体力或时间；不改变设施状态与荣誉。发电站供能仍在次日日初生效。</p>'+(s.gmUnlocked?'<div class="game-footer">'+button('关闭GM解锁 · 恢复荣誉限制','gm-disable','','danger')+'</div>':'<p>GM未启用，当前按荣誉里程碑限制设施。</p>'));}
   function nightConfirmation(){const s=game.getState();dialog('深夜活动确认','NIGHT / CONFIRM','第'+s.day+'天 '+SLOTS[s.slot],'<div class="game-note night-confirm-message">'+NIGHT_WARNING+'</div><div class="game-footer">'+button('确认进行','night-proceed','','primary')+button('取消','night-cancel')+'</div>');}
-  function render(){if(active==='inventory')inventory();else if(active==='bed')bed();else if(active==='tv')television();else if(active==='tower')towerMenu();else if(active==='room')room();else if(active==='generator')generator();else if(active==='work')beachWork();else if(active==='trade')dock();else if(active==='night-confirm')nightConfirmation();else if(active==='report')result();else if(active==='journal')journal();else if(active==='help')help();else if(active==='restart')dialog('开始新一轮','NEW GAME','只重置经营进度，小岛布局草稿会保留。','<p>当前经营存档将被新的第1天进度替换。</p><div class="game-footer">'+button('确认开始新一轮','restart-confirm','','danger')+button('取消','back')+'</div>');syncPanels();}
+  function render(){const feature=featureForView(active,params);if(feature&&(!Sim.featureUnlocked(game.getState(),feature)||(active==='board'&&!Sim.owns(game.getState(),'board')))){active='locked';params={feature};}if(active==='locked')lockedDialog();else if(active==='board')informationBoard();else if(active==='inventory')inventory();else if(active==='bed')bed();else if(active==='tv')television();else if(active==='tower')towerMenu();else if(active==='room')room();else if(active==='generator')generator();else if(active==='work')beachWork();else if(active==='trade')dock();else if(active==='night-confirm')nightConfirmation();else if(active==='report')result();else if(active==='journal')journal();else if(active==='help')help();else if(active==='gm')gm();else if(active==='restart')dialog('开始新一轮','NEW GAME','只重置经营进度，小岛布局草稿会保留。','<p>当前经营存档将被新的第1天进度替换。</p><div class="game-footer">'+button('确认开始新一轮','restart-confirm','','danger')+button('取消','back')+'</div>');syncPanels();}
   function perform(type,payload={},nightConfirmed=false){
+    if(feedbackBusy)return;
     const world=window.beaconWorld.getState(),context=facilityContext,state=game.getState();
     if(['eat','water'].includes(type)&&!(world.area==='home'&&context?.id==='kitchen'&&active==='inventory'&&params.kitchen)){notify('请走到家中厨房交互后进食。');return;}
     if(['nap','overnight'].includes(type)&&!(world.area==='home'&&context?.id==='bed'&&active==='bed')){notify('请走到家中的床边选择休息。');return;}
@@ -1278,7 +1696,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if(type==='fish'&&context?.id!=='fishing'){notify('请靠近钓鱼台。');return;}
     if(type==='salvage'&&context?.id!==(payload.difficulty==='deep'?'salvage-deep':'salvage-safe')){notify('请靠近对应垃圾堆。');return;}
     if(type==='trade'&&!(world.area==='dock'&&context?.id==='merchant')){notify('请靠近在港商船。');return;}
-    if(!nightConfirmed&&state.slot>=5&&!state.nightWorked&&NIGHT_ACTIONS.has(type)){open('night-confirm',{type,payload});return;}
+    if(!nightConfirmed&&state.health<3&&!state.nightWorked&&((type==='wait'&&state.slot===4)||(type==='nap'&&[3,4].includes(state.slot)))){open('night-confirm',{type,payload});return;}
+    if(type==='purchase'&&!((['tv','board'].includes(payload.id)&&world.area==='home'&&context?.id==='tv'&&active==='tv')||(payload.id==='generator'&&world.area==='lighthouse'&&context?.id==='generator'&&active==='generator')||(['lens','control'].includes(payload.id)&&world.area==='lighthouse'&&context?.id==='tower'&&active==='room'&&params.room===payload.id))){notify('请靠近对应设施购买。');return;}
+    const energyRects=[...document.querySelectorAll('.game-hud .energy-cell')].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};});
     const previous=active?{kind:active,params:{...params},inventoryTab,context:facilityContext}:null,out=game.act(type,payload);
     if(!out.ok){notify(out.error);return;}
     if(type==='trade'){
@@ -1287,7 +1707,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }else tradeCarts=emptyTradeCarts();
     if(out.rested){window.dispatchEvent(new Event('beacon:wake'));facilityContext={area:'home',id:'bed'};stack=[{kind:'bed',params:{},inventoryTab,context:facilityContext}];}
     if(!save())out.notices.push('浏览器未允许自动存档，请保持本页打开。');
-    hud();
+    if(type==='wait'){if(!out.rested&&previous)stack.push(previous);report=out;presentPeriodEnd(state,out);return;}
+    hud();animateEnergy(state,game.getState(),energyRects);
     if(type==='water'||type==='eat'||type==='refuel'){
       render();focusMenu();
       return;
@@ -1297,6 +1718,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if(out.voyages.length)window.dispatchEvent(new CustomEvent('beacon:voyages',{detail:out.voyages}));
   }
   function handleAction(event){
+    if(feedbackBusy){event.preventDefault();return;}
     const target=event.target.closest('[data-action]');if(!target||target.disabled)return;
     const action=target.dataset.action;
     if(action==='night-proceed'){
@@ -1304,6 +1726,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const pending=params;back();perform(pending.type,pending.payload,true);
     }
     else if(action==='night-cancel')back();
+    else if(action==='gm-unlock-all'||action==='gm-max-all'||action==='gm-disable')perform(action);
+    else if(action==='feature-info')open('locked',{feature:target.dataset.feature});
+    else if(action==='board')open('board');
+    else if(action==='ack-alert')acknowledgeAlert(target.dataset.id);
+    else if(action==='purchase')perform('purchase',{id:target.dataset.id});
     else if(['maintain','upgrade'].includes(action))perform(action,{id:target.dataset.id,material:target.dataset.material});
     else if(action==='refuel')perform('refuel',{material:target.dataset.material||null});
     else if(action==='color')perform('color',{color:target.dataset.color});
@@ -1322,7 +1749,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else if(action==='inventory-select'){selectedItem=target.dataset.item;warehouse();$('warehouse-panel').querySelector('[data-item="'+CSS.escape(selectedItem)+'"]')?.focus({preventScroll:true});}
     else if(action==='inventory-page'){warehousePage+=Number(target.dataset.delta);selectedItem=null;if($('warehouse-scroll'))$('warehouse-scroll').scrollTop=0;warehouse();}
     else if(action==='tower-room')open('room',{room:target.dataset.room});
-    else if(action==='help'||action==='journal'||action==='restart')open(action);
+    else if(action==='help'||action==='journal'||action==='restart'||action==='gm')open(action);
     else if(action==='journal-voyages')journal();
     else if(action==='journal-actions'){
       const s=game.getState();dialog('工作日志','LOGBOOK / DAILY ACTIONS','每日结算、行动与解锁记录','<div class="game-tabs">'+button('最近通航','journal-voyages')+button('工作日志','journal-actions')+'</div>'+s.journal.map(row=>'<div class="game-journal-entry"><small>第'+row.day+'天 '+SLOTS[row.slot]+'</small>'+moneyText(row.text)+'</div>').join(''));
@@ -1331,7 +1758,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function init(){
     const loaded=load();
     window.addEventListener('resize',sizeMenus);
+    new ResizeObserver(sizeMenus).observe(document.querySelector('.overlay .top'));
     document.addEventListener('click',handleAction);
+    document.addEventListener('click',event=>{if(active!=='report'||!settlement)return;if(!feedbackBusy&&event.target.closest('[data-action="settlement-confirm"]'))return;event.preventDefault();event.stopImmediatePropagation();if(!feedbackBusy)settlement.skip();},true);
     $('game-close').addEventListener('click',back);
     $('game-modal').addEventListener('click',event=>{if(event.target===$('game-modal'))back();});
     let warehouseDrag=null,suppressWarehouseClick=0;
@@ -1343,6 +1772,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     $('camera-settings').addEventListener('toggle',event=>document.body.classList.toggle('camera-settings-open',event.target.open));
     window.addEventListener('beacon:area-changed',()=>{if(active)close();});
     window.addEventListener('beacon:interact',event=>{
+      if(feedbackBusy)return;
       const {area,id}=event.detail;if(window.beaconWorld.getState().area!==area)return;
       facilityContext={area,id};stack=[];
       if(id==='tower')open('tower');else if(id==='generator')open('generator');else if(id==='bed')open('bed');
@@ -1352,6 +1782,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       else if(['fishing','salvage-safe','salvage-deep'].includes(id))open('work',{facility:id});
     });
     window.addEventListener('keydown',event=>{
+      if(feedbackBusy){event.preventDefault();event.stopImmediatePropagation();return;}
+      if(active==='report'&&settlement&&['Enter','NumpadEnter','Escape','Space'].includes(event.code)){event.preventDefault();event.stopImmediatePropagation();if(event.repeat)return;const phase=settlement.getState().phase;if(phase==='done'||phase==='empty')close();else settlement.skip();return;}
       if(!active){if(event.code==='Space'&&event.target.closest('button,summary,input')){event.preventDefault();event.stopImmediatePropagation();}return;}
       if(event.code==='Escape'){event.preventDefault();event.stopImmediatePropagation();back();return;}
       if(event.code==='Space'){event.preventDefault();event.stopImmediatePropagation();return;}
@@ -1373,12 +1805,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
       }
     },true);
-    Object.defineProperty(window,'beaconGameUI',{value:{isOpen:()=>!!active,close,getState:()=>({view:active,params:{...params},depth:stack.length,inventoryTab,context:facilityContext,tradeTab})}});
+    Object.defineProperty(window,'beaconGameUI',{value:{isOpen:()=>!!active,close,skipSettlement:()=>settlement?.skip(),getState:()=>({view:active,busy:feedbackBusy,settlement:settlement?.getState()||null,params:{...params},depth:stack.length,inventoryTab,context:facilityContext,tradeTab})}});
     Object.defineProperty(window,'beaconGame',{value:{getState:()=>game.getState(),preview:()=>game.preview(),getConfig:()=>JSON.parse(JSON.stringify(CONFIG))}});
-    document.querySelector('.inventory-shortcut').innerHTML=resourceIcon('backpack')+'<span>仓库背包<small>食物 · 材料 · 道具</small></span>';
+    document.querySelector('.inventory-shortcut').innerHTML=resourceIcon('backpack')+'<span>仓库</span>';
+    document.querySelector('.board-shortcut').innerHTML=resourceIcon('board')+'<span>信息看板</span>';
     hud();save();
-    if(game.getState().stamina===0){report=game.act('recover');window.dispatchEvent(new Event('beacon:wake'));facilityContext={area:'home',id:'bed'};stack=[{kind:'bed',params:{},inventoryTab,context:facilityContext}];active='report';render();focusMenu();save();}
-    else if(!loaded)open('help');
+    if(!loaded)open('help');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -1575,6 +2007,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         waterUniforms.dark.value.set(night?'#183e52':storm?'#486773':'#4b7d87');waterUniforms.light.value.set(night?'#396678':'#6f9b9f');
         sweep.visible=night&&powered;beamMaterial.color.set(color);beaconLight.color.set(color);beaconLight.intensity=night&&powered?9:0;
         lanternGlass.material.emissive.set(color);lanternGlass.material.emissiveIntensity=night&&powered?2:.2;
+        const lighthouseLabel=zones.find(zone=>zone.id==='lighthouse').label,pendingFacility=Object.keys(window.BeaconSimulation.CONFIG.facilities).some(id=>gameMood.facilityAlerts?.[id]&&window.BeaconSimulation.featureUnlocked(gameMood,id)),lighthouseAlert=lighthouseLabel.querySelector('[data-alert="lighthouse-zone"]');
+        if(pendingFacility&&!lighthouseAlert)lighthouseLabel.insertAdjacentHTML('beforeend','<span class="condition-alert" data-alert="lighthouse-zone" aria-label="有灯塔设施状态降档">!</span>');
+        if(!pendingFacility)lighthouseAlert?.remove();
         areaWorld.updateState(gameMood);
       });
       for(let a=0;a<Math.PI*2;a+=Math.PI/3)cylinder(.035,.035,.98,6,palette.navy,tower,Math.cos(a)*.69,5.65,Math.sin(a)*.69);
@@ -1736,7 +2171,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(!zone.group.visible)return Infinity;const info=polygonInfo(player.position.x,player.position.z,zoneMetrics(zone));return info.inside?0:info.distance;
       }
       function updateZones(){
-        if(currentArea){$('zone-prompt').querySelector('small').textContent='空格交互，回车确认菜单';nearFacility=areaWorld.update(currentArea,player,camera,viewport,elapsed);$('zone-prompt').classList.toggle('visible',!!nearFacility);$('zone-prompt-name').textContent=nearFacility?(nearFacility.id==='exit'?'返回小岛':'交互：'+nearFacility.name):'';return;}
+        if(currentArea){$('zone-prompt').querySelector('small').textContent=nearFacility?.locked?'空格查看解锁要求':'空格交互，回车确认菜单';nearFacility=areaWorld.update(currentArea,player,camera,viewport,elapsed);$('zone-prompt').classList.toggle('visible',!!nearFacility);$('zone-prompt-name').textContent=nearFacility?(nearFacility.id==='exit'?'返回小岛':nearFacility.locked?nearFacility.name:'交互：'+nearFacility.name):'';if(nearFacility?.locked)$('zone-prompt-name').insertAdjacentHTML('beforeend',window.BeaconIcons.svg('lock','facility-lock-icon'));return;}
         $('zone-prompt').querySelector('small').textContent='进入该区域';
         let nearest=null,best=zoneReach;
         for(const zone of zones){zoneMetrics(zone);const distance=editor.open?Infinity:zoneDistance(zone);if(distance<best){best=distance;nearest=zone;}}
@@ -1754,7 +2189,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           zone.fillMaterial.opacity=active?.045:0;
           projected.copy(zone.labelPoint);zone.group.localToWorld(projected);projected.project(camera);
           zone.label.style.display=zone.group.visible?'':'none';
-          zone.label.style.left=(viewport.left+(projected.x+1)*viewport.width/2)+'px';zone.label.style.top=(viewport.top+(1-projected.y)*viewport.height/2)+'px';
+          let labelX=viewport.left+(projected.x+1)*viewport.width/2,labelY=viewport.top+(1-projected.y)*viewport.height/2;
+          if(zone.id==='lighthouse'&&zone.label.querySelector('[data-alert="lighthouse-zone"]')){
+            const halfW=zone.label.offsetWidth/2,halfH=zone.label.offsetHeight/2,status=document.querySelector('.game-hud')?.getBoundingClientRect();
+            labelX=THREE.MathUtils.clamp(labelX,viewport.left+halfW+8,viewport.left+viewport.width-halfW-8);labelY=THREE.MathUtils.clamp(labelY,viewport.top+halfH+8,viewport.top+viewport.height-halfH-8);
+            if(status&&labelX+halfW>status.left&&labelX-halfW<status.right&&labelY+halfH>status.top&&labelY-halfH<status.bottom){
+              if(status.right+halfW*2+18<viewport.left+viewport.width)labelX=status.right+halfW+10;
+              else{labelX=viewport.left+viewport.width-halfW-12;labelY=Math.min(viewport.top+viewport.height-halfH-8,status.bottom+halfH+10);}
+            }
+          }
+          zone.label.style.left=labelX+'px';zone.label.style.top=labelY+'px';
         }
       }
       function enterZone(){
@@ -1778,7 +2222,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       $('speed').addEventListener('input',event=>{speedScale=Number(event.target.value)/100;$('speed-value').value=event.target.value+'%';});
       $('zoom').addEventListener('input',event=>setZoom(Number(event.target.value)/100));
       $('follow').addEventListener('change',event=>{follow=event.target.checked;});
-      $('reset').addEventListener('click',()=>{reset();canvas.focus({preventScroll:true});});
       $('return-island').addEventListener('click',()=>{leaveArea();canvas.focus({preventScroll:true});});
       window.addEventListener('beacon:return-island',leaveArea);window.addEventListener('beacon:reset-world',reset);
       window.addEventListener('beacon:enter-zone',event=>activateArea(event.detail.id));
@@ -1795,7 +2238,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(moveCodes.has(event.code)){event.preventDefault();canvas.focus({preventScroll:true});held.add(event.code);refreshKeys();}
         if(event.code==='ShiftLeft'||event.code==='ShiftRight')held.add(event.code);
         if(event.code==='Space'&&!event.target.matches('button,input')){event.preventDefault();if(!event.repeat)enterZone();}
-        if(event.code==='KeyR'&&!event.repeat){event.preventDefault();reset();}
       });
       window.addEventListener('keyup',event=>{held.delete(event.code);if(moveCodes.has(event.code))refreshKeys();if(event.code.startsWith('Shift')&&!held.has('ShiftLeft')&&!held.has('ShiftRight'))setRunning(false);});
       window.addEventListener('blur',clearKeys);

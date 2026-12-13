@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.BEACON_PLAYWRIGHT_MODULE||'playwright');
+const {establishedGame}=require('../tests/fixtures.cjs');
 const Sim=require('../src/simulation.js');
 const root=path.resolve(__dirname,'..');
 
@@ -19,7 +20,7 @@ async function main(){
   const tab=id=>page.locator('[data-action="trade-tab"][data-tab="'+id+'"]').click();
   const select=id=>page.locator('[data-action="inventory-tab"][data-tab="'+id+'"]').click();
   async function load(value){
-   await page.evaluate(value=>localStorage.setItem('beaconman-game-v5',JSON.stringify(value)),value);
+   await page.evaluate(value=>localStorage.setItem('beaconman-game-v8',JSON.stringify(value)),value);
    await page.reload();await page.waitForFunction(()=>window.beaconGameUI&&window.beaconWorld);
   }
   async function dock(){await page.evaluate(()=>window.dispatchEvent(new CustomEvent('beacon:enter-zone',{detail:{id:'dock'}})));}
@@ -35,7 +36,7 @@ async function main(){
   }
   for(const width of [1440,390]){
    await page.setViewportSize({width,height:width===390?844:1000});
-   const value=Sim.createGame({seed:12345}).getState();value.slot=2;value.money=300;value.honorLevel=6;value.stamina=1;value.foodEffect={active:true,elapsed:1};value.inventory['junk-rope']=2;
+   const value=establishedGame({seed:12345}).getState();value.slot=2;value.money=300;value.honorLevel=6;value.stamina=1;value.foodEffect={active:true,elapsed:1};value.inventory['junk-rope']=2;
    await load(value);const before=await state();await openTrade();
    assert.deepEqual(await page.locator('.trade-tabs button').allTextContents(),['买入','卖出']);
    let goods=await page.locator('[data-category="food"] [data-shop-item]').evaluateAll(nodes=>nodes.map(node=>node.dataset.shopItem));
@@ -65,7 +66,7 @@ async function main(){
    checks.push('宽度'+width+'：食品材料分类、买卖两份草稿、免费结算、刷新库存和随后行船结算通过');
   }
   for(let slot=0;slot<8;slot++){
-   const value=Sim.createGame().getState();value.slot=slot;value.unlocks.specialTrade=true;
+   const value=establishedGame().getState();value.slot=slot;value.unlocks.specialTrade=true;
    await load(value);await dock();
    assert.equal(await page.evaluate(()=>beaconWorld.getAreas().find(area=>area.id==='dock').targets.find(target=>target.id==='merchant').enabled),[2,3,4].includes(slot));
   }

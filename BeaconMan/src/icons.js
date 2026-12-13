@@ -2,6 +2,15 @@
 (function(root){
   'use strict';
   const glyphs={
+    stamina:'<path fill="#e8be57" stroke="#a48642" stroke-width="1.5" d="m25 3-18 23h13l-2 15 19-25H24Z"/>',
+    'health-energetic':'<g fill="none" stroke="currentColor" stroke-width="2.3"><path d="m24 7-13 18h10l-1 12 13-19H23Z"/><path d="M8 9v6m-3-3h6m24 19v6m-3-3h6M33 7l3-3M8 36l-3 3"/></g>',
+    'health-normal':'<g fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="22" cy="22" r="16"/><path d="M15 17v3m14-3v3m-15 6c4 7 12 7 16 0"/></g>',
+    'health-tired':'<g fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="22" cy="22" r="16"/><path d="m12 18 7 2m13-2-7 2m-11 0v2m16-2v2m-12 8h8"/><path d="M31 5h7l-7 7h7" stroke-width="1.8"/></g>',
+    'health-rest':'<g fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 17v21m0-7h32v7m-32-14h26a6 6 0 0 1 6 6v1"/><path d="M10 24v-6h8a5 5 0 0 1 5 5v1"/><path d="M32 5a7 7 0 1 0 7 9 7 7 0 0 1-7-9Z"/></g>',
+    'status-fed':'<g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="23" cy="25" r="11"/><path d="M5 7v10c0 4 6 4 6 0V7M8 7v31m29-31c-6 5-6 15 0 15v16"/></g>',
+    'status-worked':'<g fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 10 6-5 14 11-6 7-5-4-12 17a3 3 0 0 0 5 4l12-18m-10-9-4-3m14 13 6 4 6-7-6-4"/><path d="m28 34 4 4 8-9"/></g>',
+    board:'<rect x="5" y="6" width="34" height="28" rx="3" fill="#ad8960" stroke="#6f7157" stroke-width="1.4"/><rect x="9" y="10" width="26" height="20" rx="1" fill="#e3d7b6" stroke="none"/><path stroke="#71876b" stroke-width="2.6" d="M13 15h18m-18 6h13m-13 5h17"/><path stroke="#7b6e4e" stroke-width="2.8" d="M13 34v6m18-6v6"/>',
+    lock:'<path fill="none" stroke="#71816b" stroke-width="3.2" d="M14 20v-7a8 8 0 0 1 16 0v7"/><rect x="9" y="18" width="26" height="22" rx="4" fill="#c5a675" stroke="#7e785b" stroke-width="1.4"/><path fill="#e3cb9b" stroke="none" d="M12 21h20v4H12Z"/><circle cx="22" cy="28" r="3" fill="#61705c" stroke="none"/><path stroke="#61705c" stroke-width="2.6" d="M22 30v4"/>',
     backpack:'<path fill="#3c6058" d="M12 14c0-12 20-12 20 0v4H12Z"/><path fill="#b58d56" d="M10 12h24l5 25H5Z"/><path fill="#d4b57b" d="M10 12h24l2 16H8Z"/><path fill="#718a6c" d="M12 25h20v14H12Z"/><path fill="#ead7a6" d="M20 25h4v10h-4Z"/><path fill="none" stroke="#785e3e" d="M11 18h22m-17 0v6m12-6v6"/>',
     junk:'<path fill="#8fa09a" d="m7 17 12-9 11 6 8 14-15 11-16-9Z"/><path fill="#bac1ac" d="m7 17 12 5 11-8-11-6Z"/><path fill="#7b8e85" d="m19 22 4 17 15-11-8-14Z"/><path fill="none" stroke="#d7ceb0" stroke-width="2" d="m10 28 10-12m-6 15 16-10"/><path fill="#b28c61" d="m5 33 21-7 2 4-21 8Z"/>',
     money:'<path fill="#b68a37" d="M9 14 17 7h15l7 8v17l-9 7H16l-8-8Z"/><path fill="#e2ba60" d="m7 12 9-7h14l8 8v15l-9 8H15l-8-8Z"/><path fill="#f2d488" d="m11 14 7-5h10l6 6v11l-7 6H17l-6-6Z"/><path fill="none" stroke="#aa8035" d="M23 13v15m5-12h-8c-5 0-5 6 0 6h5c5 0 5 6 0 6h-9"/>',

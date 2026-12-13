@@ -61,7 +61,7 @@
   const RESOURCES={...MATERIALS,...JUNKS};
   const EMPTY=Object.fromEntries(Object.keys(RESOURCES).map(id=>[id,0]));
   const PRICES=Object.fromEntries(Object.entries(MATERIALS).map(([id,s])=>[id,s.price]));
-  const STOCK=Object.fromEntries(Object.entries(RESOURCES).map(([id,s])=>[id,s.category==='junk'?0:[8,4,2][s.tier-1]]));
+  const STOCK=Object.fromEntries(Object.entries(RESOURCES).map(([id,s])=>[id,s.category==='junk'?0:(s.category==='common'?[10,6,4]:[8,4,2])[s.tier-1]]));
   const UPGRADE_TYPES={lens:['metal','plastic','glass'],control:['metal','plastic','rubber'],wall:['stone','plastic','pigment'],generator:['metal','plastic','wire']};
   function upgradeCost(id,level){
     if(!UPGRADE_TYPES[id]||!Number.isInteger(level)||level<1||level>=4)return null;

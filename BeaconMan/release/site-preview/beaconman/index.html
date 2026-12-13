@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="beaconman-source" content="757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6">
+<meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>BeaconMan · 守塔人</title>
+  <link rel="stylesheet" href="./assets/style-baec0b8aefe0353b.css">
+  <link rel="stylesheet" id="beacon-game-styles" href="./assets/style-a6cf3584a0a87b01.css">
+</head>
+<body class="startup-open">
+  <canvas id="scene" tabindex="0" aria-label="3D小岛，使用WASD或方向键移动，Shift奔跑，靠近区域边缘按空格进入"></canvas>
+  <div class="zone-labels" id="zone-labels" aria-hidden="true"></div>
+  <div class="area-labels" id="area-labels" aria-hidden="true"></div>
+  <div class="overlay">
+    <div class="top">
+      <div class="brand"><div class="eyebrow"><span class="dot"></span>BEACONMAN / 005</div><h1 id="scene-title">守塔人 · 外海孤岛</h1><p class="subtitle">照看灯塔，安排今天的工作。</p><p id="merchant-hours" class="merchant-hours" hidden>商船到港：第2天起，每天 下午1 · 下午2 · 傍晚1</p></div>
+      <nav class="right-top" aria-label="界面工具">
+        <button id="return-island" type="button" hidden>返回小岛<kbd>Esc</kbd></button>
+        <button type="button" data-action="journal">守塔日志</button>
+        <button type="button" data-action="help">玩法说明</button>
+        <button type="button" data-action="gm">GM工具</button>
+        <details class="settings header-settings audio-settings" id="audio-settings"><summary><strong>声音</strong><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><label class="slider-label" for="audio-environment">海浪与海鸥<output id="audio-environment-value">55%</output></label><input id="audio-environment" type="range" min="0" max="100" value="55" step="1"><label class="slider-label" for="audio-effects">操作音效<output id="audio-effects-value">65%</output></label><input id="audio-effects" type="range" min="0" max="100" value="65" step="1"><button id="audio-mute" type="button" aria-pressed="false">静音</button></div></details>
+        <details class="settings header-settings" id="camera-settings"><summary><strong>镜头与步速</strong><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><div class="setting-title"><span id="run-indicator" class="run-indicator">步行</span></div><label class="switch-label"><input id="follow" type="checkbox" checked>镜头轻微跟随</label><label class="slider-label" for="speed">基础移速<output id="speed-value">160%</output></label><input id="speed" type="range" min="60" max="160" value="160" step="5"><label class="slider-label" for="zoom">镜头距离<output id="zoom-value">100%</output></label><input id="zoom" type="range" min="75" max="140" value="100" step="5"></div></details>
+        <button id="open-editor" type="button">布局编辑<kbd>F2</kbd></button>
+      </nav>
+    </div>
+    <div class="bottom">
+      <div class="utility-dock">
+        <div class="dock-shortcuts">
+          <button class="board-shortcut" type="button" data-action="board" hidden>信息看板</button>
+          <button class="inventory-shortcut" type="button" data-action="inventory">仓库</button>
+        </div>
+        <nav class="game-tools" aria-label="快捷操作">
+          <button type="button" data-action="wait">结束时段<small>结算当前航次</small></button>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <aside class="help operation-guide" id="operation-guide" aria-label="操作指引">
+    <div class="play-guide"><div class="guide-row"><div class="keys" aria-hidden="true"><kbd data-key="KeyW">W</kbd><kbd data-key="KeyA">A</kbd><kbd data-key="KeyS">S</kbd><kbd data-key="KeyD">D</kbd></div><span>移动</span></div><div class="guide-row"><kbd>Shift</kbd><span>奔跑</span></div><div class="guide-row"><kbd>空格</kbd><span>交互</span></div></div>
+    <div class="menu-guide"><div class="menu-navigation"><kbd>WASD / 方向键</kbd><span>选择</span></div><div class="guide-row"><kbd aria-label="回车或空格">回车 / 空格</kbd><span>确认</span></div><div class="guide-row"><kbd>Esc</kbd><span>取消/返回</span></div></div>
+  </aside>
+  <div class="zone-prompt" id="zone-prompt" role="status"><kbd>空格</kbd><div><strong id="zone-prompt-name"></strong><small>进入该区域</small></div></div>
+  <div id="layout-editor" hidden>
+    <div class="editor-toolbar"><strong>小岛布局编辑</strong><button id="ed-play" type="button">试玩 · F2</button><button id="ed-undo" type="button">撤销</button><button id="ed-redo" type="button">重做</button><button id="ed-export-quick" type="button">导出HTML</button><span id="ed-status">直接拖动场景中的对象</span></div>
+    <aside class="editor-panel">
+      <div class="ed-section"><h2>选择与摆放</h2><label>选择方式<select id="ed-pick"><option value="region">区域整体</option><option value="object">单个物件</option></select></label><label>当前对象<select id="ed-object"><option value="">点击场景选中对象</option></select></label><p>左键选中并拖动；右键拖动平移镜头。区域整体包含装饰、边界和入口判定。</p></div>
+      <fieldset id="ed-transform" class="ed-section" disabled><legend id="ed-object-name">未选中对象</legend><div class="ed-grid"><label>X位置<input id="ed-x" type="number" step=".25"></label><label>高度Y<input id="ed-y" type="number" step=".1"></label><label>Z位置<input id="ed-z" type="number" step=".25"></label><label>旋转°<input id="ed-rotation" type="number" step="5"></label></div><div class="ed-grid three"><label>X缩放<input id="ed-sx" type="number" min=".1" max="10" step=".05"></label><label>Y缩放<input id="ed-sy" type="number" min=".1" max="10" step=".05"></label><label>Z缩放<input id="ed-sz" type="number" min=".1" max="10" step=".05"></label></div><label class="ed-check"><input id="ed-visible" type="checkbox" checked>显示该对象</label><button id="ed-reset-object" type="button">恢复所选对象</button></fieldset>
+      <div class="ed-section"><h2>镜头构图</h2><div class="ed-buttons"><button id="ed-original-camera" type="button">原Demo视角</button><button id="ed-fit-camera" type="button">拉远看全岛</button></div><label>水平角度 <output id="ed-yaw-value"></output><input id="ed-yaw" type="range" min="-180" max="180" step="1"></label><label>俯视角度 <output id="ed-pitch-value"></output><input id="ed-pitch" type="range" min="20" max="80" step="1"></label><label>视野范围 <output id="ed-view-value"></output><input id="ed-view" type="range" min="12" max="90" step=".5"></label><div class="ed-grid"><label>镜头中心X<input id="ed-camera-x" type="number" step=".5"></label><label>镜头中心Z<input id="ed-camera-z" type="number" step=".5"></label></div><p>“原Demo视角”恢复原相机朝向与取景范围。镜头变化不会旋转地图。</p></div>
+      <div class="ed-section"><h2>保存结果</h2><button id="ed-export-html" class="ed-primary" type="button">导出可玩的HTML</button><div class="ed-buttons"><button id="ed-export-json" type="button">导出布局JSON</button><button id="ed-import" type="button">导入布局JSON</button></div><input id="ed-file" type="file" accept="application/json,.json" hidden><p>修改会保留在本浏览器草稿中。导出HTML可独立试玩；JSON用于后续继续调整和开发。</p></div>
+    </aside>
+  </div>
+  <div class="game-hud" aria-label="经营状态"><div class="game-status-card"><div class="game-clock" id="game-clock"></div><div class="game-resources" id="game-resources"></div></div></div>
+  <div id="game-modal" class="game-modal" hidden>
+    <section class="game-dialog" role="dialog" aria-modal="true" aria-labelledby="game-modal-title" aria-describedby="game-modal-subtitle">
+      <header class="game-dialog-head"><div><div class="game-overline" id="game-modal-kicker"></div><h2 id="game-modal-title"></h2><p id="game-modal-subtitle"></p></div><button class="game-close" id="game-close" type="button" aria-label="返回上一级">×</button></header>
+      <div class="game-dialog-body" id="game-modal-body"></div>
+    </section>
+    <aside id="warehouse-panel" class="warehouse-panel" hidden aria-label="仓库背包"></aside>
+    <aside id="noticeboard-panel" class="noticeboard-panel" hidden role="dialog" aria-modal="true" aria-labelledby="noticeboard-title"></aside>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="error" id="error" role="alert"><p id="error-message">当前浏览器无法启动3D画面。请使用支持WebGL的Chrome或Edge，并开启硬件加速。</p></div>
+  <script id="beacon-layout" type="application/json">{"version":2,"camera":{"yaw":40.426078740099136,"pitch":47.71525276891216,"viewHeight":24,"targetX":0,"targetZ":0},"objects":{},"sceneRevision":3}</script>
+  <!-- 本文件内嵌 Three.js (MIT License)，无需网络、安装或本地服务器。 -->
+  <script id="three-library" src="./assets/three-library-170c6789f43217c9.js" defer></script>
+  <script id="beacon-assets" type="application/json">{"menuBackground":"./assets/image-5b12c4d519098cab.png"}</script>
+  <script id="beacon-materials" src="./assets/beacon-materials-929f151075f05067.js" defer></script>
+<script id="beacon-simulation" src="./assets/beacon-simulation-0f98d31dc170c929.js" defer></script>
+<script id="beacon-icons" src="./assets/beacon-icons-e808786ab1a5bc34.js" defer></script>
+<script id="beacon-audio" src="./assets/beacon-audio-73f219120588b68c.js" defer></script>
+<script id="beacon-area-layouts" src="./assets/beacon-area-layouts-a2548f11c498ecac.js" defer></script>
+<script id="beacon-areas" src="./assets/beacon-areas-a6af311a053e8dfb.js" defer></script>
+<script id="beacon-voyage-settlement" src="./assets/beacon-voyage-settlement-9ee8c7e0edddb8fc.js" defer></script>
+<script id="beacon-facility-feedback" src="./assets/beacon-facility-feedback-b76c79ad070f87c5.js" defer></script>
+<script id="beacon-tutorial" src="./assets/beacon-tutorial-c6c9f83178cce6d7.js" defer></script>
+<script id="beacon-sleep-transition" src="./assets/beacon-sleep-transition-ff241f21bae2b5cc.js" defer></script>
+<script id="beacon-navigation" src="./assets/beacon-navigation-0bc21de2ae5f347b.js" defer></script>
+<script id="beacon-start-screen" src="./assets/beacon-start-screen-6fe7ecba86792c9b.js" defer></script>
+<script id="beacon-game-ui" src="./assets/beacon-game-ui-b79fb824b8ab98d2.js" defer></script>
+  <script src="./assets/scene-14-aad1eb814a3593c3.js" defer></script>
+</body>
+</html>

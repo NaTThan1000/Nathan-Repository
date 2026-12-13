@@ -1,0 +1,2051 @@
+{
+  "date": "2026-12-13",
+  "baseline": "5dc8b40",
+  "authorization": "用户在本轮完整会话末明确调用daily end；仅提交BeaconMan及关联分享记录。按每个文件和内容哈希固定范围，暂存前复核不变。",
+  "files": [
+    {
+      "status": " M",
+      "file": "BeaconMan/PROJECTS.md",
+      "origin": "daily end授权同步的项目记忆、设计、交付与验收记录",
+      "bytes": 25195,
+      "sha256": "f77fe7741f692eb7eec184ae69ce614dbfdd34f089d8e90e66aacfa5e02af735"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/README.md",
+      "origin": "daily end授权同步的项目记忆、设计、交付与验收记录",
+      "bytes": 44120,
+      "sha256": "f2eb49172b08652c4fdfa64165e91312b29c84092b8067520a37d420255d16a4"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/beach-scene-preview.png",
+      "origin": "本轮子场景与经营UI检查更新的预览截图",
+      "bytes": 146373,
+      "sha256": "631daebf42519104ef788e9ce6a24aaaace356d4545ab28e4cdf662fb7cb91e9"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/build.cmd",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 650,
+      "sha256": "11ec45bc74bfc05b492a6c828f5352c61eee936715b2af166c01065b8df65d26"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/demo.html",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 3758564,
+      "sha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/dock-scene-preview.png",
+      "origin": "本轮子场景与经营UI检查更新的预览截图",
+      "bytes": 131429,
+      "sha256": "5d4bb378710963ce89ed45d5886df396502fd8acc1df385bd449ecea7503d10a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/gameplay-preview.png",
+      "origin": "本轮子场景与经营UI检查更新的预览截图",
+      "bytes": 447178,
+      "sha256": "1e1e59c4eff0fbffea01b611542cc200fdb11f48c9443115eb059f234bd46b73"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/home-scene-preview.png",
+      "origin": "本轮子场景与经营UI检查更新的预览截图",
+      "bytes": 238282,
+      "sha256": "2a717bd5370a1f24f461a88806eb1d949c644a4c6f1061ac62018ae117d8826c"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/inventory-preview.png",
+      "origin": "本轮子场景与经营UI检查更新的预览截图",
+      "bytes": 412646,
+      "sha256": "b18a88bb2037c7035da72d6bfdc14d0e51ed872334d381eb7b700352131401a1"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/lighthouse-scene-preview.png",
+      "origin": "本轮子场景与经营UI检查更新的预览截图",
+      "bytes": 120868,
+      "sha256": "1b4c99cc255a443abc722419febc0c4686de93afc6dd616b7f3adad9ccb5660b"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/area-layouts.js",
+      "origin": "电视位置上下直接展示功能时简化设施标签",
+      "bytes": 7698,
+      "sha256": "022f3454c98cc7faf8fb1ac1ff06bec28cd0d42e7017263b682ea4f4c4e5e421"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/areas.js",
+      "origin": "里程碑锁定、红色提醒、鼠标高亮及码头商船显隐",
+      "bytes": 10654,
+      "sha256": "6aaa1a21f0b303c175a641f4b1af055bd3562e984eaf4b975ac11c10c03b0a42"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/game-ui.js",
+      "origin": "已确认的购买、看板、健康、引导、仓库商店及结算串联",
+      "bytes": 93496,
+      "sha256": "47feb39b80239fd35d87e08d6d351eab33f0fb656843f8d6427b842cf3013a2a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/game.css",
+      "origin": "上述桌面UI、页签、进度条、动效与菜单布局",
+      "bytes": 80107,
+      "sha256": "1a8850e2e717334cfe46fa8a1d3f7602357a6f5ca80944d3d0dcfdb65d35b2ae"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/icons.js",
+      "origin": "健康、工作、进食、锁与体力图标",
+      "bytes": 16928,
+      "sha256": "5ac0c8b1aa3c7f4ef0583e9735b85b784d48fdef3ee54b91fccff607fa5b7a8d"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/island.html",
+      "origin": "场景点击行走、转场、状态标签、工具栏及编辑器兼容",
+      "bytes": 765213,
+      "sha256": "229aade14fc986dc98ca89a490248825e2a902819418b4754f739fe5e0b8de94"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/materials.js",
+      "origin": "配合批量维护调整普通材料商店库存",
+      "bytes": 4671,
+      "sha256": "e64e20790bd7a4c9e97d61575d9871d41694ec10ed4ab29f8f8f7167b8b28c52"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/src/simulation.js",
+      "origin": "时间健康、维护购买、里程碑、固定船期及失败成本",
+      "bytes": 53271,
+      "sha256": "ad23d5d82fdb2a64ce6b7d89ebb4bfe3a669a211e6ef821deada32857f2bb3a9"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 852,
+      "sha256": "9e9eab5ac329ffbb6f46f7cb23c99580e873310c858f56af5cf8a535f633e77a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-loot-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 147796,
+      "sha256": "e3e0c5576a5718d78a61fb0dd517e5813144ba243adb292890a6acd9ebe3dc13"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-loot-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 64897,
+      "sha256": "7854c0797e4461f5de2338af2c5a0c42c892811579d3153e6963ba1df6e847a3"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-shop-1440-level1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 137891,
+      "sha256": "0926b231ca121edef54bb54c31c30d6e862ff722dcf4b75f2904b335ed0b2fb3"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-shop-1440-level6.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 146352,
+      "sha256": "69417ceeba08c5281d4983ca80373c6753700461a9fecd847e624914f8e70b5d"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-shop-390-level1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 58593,
+      "sha256": "d0a762d71502993e10c990b617f001105b24f4e5e0c178972d6d5bb8dda5ae41"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-shop-390-level6.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 59035,
+      "sha256": "9b309fcf60a94d821cbc15dba78e584f351c2912c156569f5c83a435c1f9ca7f"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-time-1440-0.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 446396,
+      "sha256": "611d1aac564f93bbf593b2e435a8096ec695748d1be69ae90facad0485be5711"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-time-1440-6.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 390806,
+      "sha256": "b7cb72dac838e1c28a189199ed17d708c596782fb58c1523e2228fbfedc9b11f"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-time-390-0.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 146396,
+      "sha256": "7ee21338a731ad61b2a6ff2386951aabed93556dff6b71f3cbb0957b1f72a18e"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/beach-time-390-6.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 139447,
+      "sha256": "87073286ad0a6a41fd2cac3e1a2a5d113fd1edabd154e3d07d8d70826d545f33"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/browser-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 4729,
+      "sha256": "d8b789f5323a15a32ea9c903408a63e181513e98d3117f5c2962c998fcc8a622"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/control-color-fault.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 121136,
+      "sha256": "4214e0a1a113151849647ea99723bfc24216a50353ae562b4d0e840de3dd9c26"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/daily-weather-decay.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 190572,
+      "sha256": "031ddbee592044c80288c3f80cd9449c445b6b2e27bc3b1d2e3c402f011963ae"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/exported-gameplay.html",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 995902,
+      "sha256": "ac1137d30d33b2acc1fa95ff8cb19fe04c5f52ec72f8df678b94877048108fc6"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/facility-level4.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 136747,
+      "sha256": "b4a2102b3024eb221e13a64ca333ea334cbb91b0b147e30bf292355a319fd925"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/food-variants-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 308176,
+      "sha256": "49eba724b058c30f5719240e60e5519450a9e3cef2d7acef912ad4e444c75c19"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/food-variants-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 70009,
+      "sha256": "b4059d131be47c281256d43b00dec358e9a7c0761870f37c3deb5917cf6eb1c6"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/generator-fuels.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 127083,
+      "sha256": "21ed659ef4d6740065fb99227e49ca4f4ef850b3b15859c92b8f2321d03ecbd0"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/maintenance-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 63429,
+      "sha256": "3ea2c0b7d221ae337f5c1666a461436c9775a362606d0403bb92a05e8cb71678"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/maintenance-tiers.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 131572,
+      "sha256": "cc033c7e69baa3eb542d40f4f68a7770de74fbf1b2a1eafb1aac636c7a002875"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/materials-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 67928,
+      "sha256": "64f1bb66ce4d469bc5b8709e169f065580c0a1fdaadd952eee346bdb7de69a28"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/materials-page1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 436770,
+      "sha256": "3518678ddd1645bf545bb4b895139aa5049e9f63c2b32e0a4b1e1fd0ffa397f2"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/materials-page2.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 438529,
+      "sha256": "619a5e3769e6437ee72cf11d5327b77f994c901152b8c963e99a49e15dba5864"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/money-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 611,
+      "sha256": "92df084c60b6618182e40dd330f6828496733cbbce6e907a3a4c08bbe9735325"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/night-confirm-preview.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 402787,
+      "sha256": "5fbe5942dce1988882366a0a2a96d35cb2aae42e7239bb1eb272c3abb4615207"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/night-sleep-preview.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 207597,
+      "sha256": "ef5b45070be84a3e0fb3455961cecf22fb5fead4c8e2b3b239a363439ef2875a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/night-wake-preview.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 180460,
+      "sha256": "df1380cb49eccdd6cc7033a8d584520510ce86e201e7e3ae7af3ebbe9fe76493"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/sell-prices-1024.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 184588,
+      "sha256": "e26b72bb73b71ffa2c5e4f9d8effa30ce8512fb0f626ac37f7c96066b64ef3a7"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/sell-prices-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 163285,
+      "sha256": "929a0397a2dca8cd4813550e43d4facd89ef7018355d59b11b5229d839e137b1"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/sell-prices-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 62398,
+      "sha256": "7c5e5f37709db4bcf5844412f108a451627ca975fc123fa35dec88ef670fbd51"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/ship-progression-forecast.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 136301,
+      "sha256": "25c35147f9787e3fcc531912f76c8ee5c449af90adf8ad683f8cd4e3b76403f2"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/simulation.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 61126,
+      "sha256": "54c0cceb4b9d2a94dc4f17b05f61303861a86fbee834ac8a00ddf951dbe5b210"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-1024.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 120303,
+      "sha256": "704c6c9a13c69bd4ff549aaeb6e9c4ec57e29e610f330f578e8dfe031b7a5c4a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 125411,
+      "sha256": "0a6a711e568606e59dea12c46f79c97d768b9502f96c7aaa7868df3d101e2c5e"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 65934,
+      "sha256": "3215c2afb9e2858b5db4785a6033edc604f4f333d376190c1f888b82d3e74389"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-acquirer-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 147463,
+      "sha256": "91c310b3e33053c412f8a9ba2e5bfa6395ce69bdccdfb66efd471485f3cda037"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-acquirer-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 69865,
+      "sha256": "68e2e2e388b14be05022d4571557bb050a8c48dd082029c225af575cc034871a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 387,
+      "sha256": "6d75b0516214ac45fd40147a3679990d6fc732dc5bacddc28f64f7b6967f0629"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-food-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 152759,
+      "sha256": "d2f3e1308b84879b6cf625b14b4ab260ce97bf6a8713836d1df585bbd106116c"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-food-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 62981,
+      "sha256": "244064424a4178f89c074c53828f467e27c09178a39501952b56cb5f42125b80"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-materials-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 154272,
+      "sha256": "a23c02db3fff9a3a8729e7bb7265fa06ec9145c590c19963eeb6872d32731ffa"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-materials-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 63180,
+      "sha256": "ef0ba371e3309292eb7af737891ffc8011ea9ac405da0bcf59d6f689fd558c05"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/trade-sell-preview.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 126192,
+      "sha256": "5d3b75a3fa74e0aecf2ac0992aab5bd6cd2603067faabc29f7c4ff17c990e057"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/voyage-scoring-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 91921,
+      "sha256": "8d77c58105c0ef9393bc0d3634b088d77a008d1e3d9b733378ba68951e98dc9f"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/voyage-scoring.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 359151,
+      "sha256": "6b90ece2b2e9f1902a51fbbae3230d39f9c3dedc7d6adee6a9e70c0db143c0f7"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/warehouse-1024.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 341008,
+      "sha256": "e4efed2146ae3d707aef5567d43fc2f09d6f4fd4a0eb016d79f272f257fe0655"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/warehouse-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 388138,
+      "sha256": "cfcab1a16acdf1df38eff84701dacd0d16de33b71bcf32f21c3b4155b7aa5f23"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/warehouse-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 94515,
+      "sha256": "40c3a977f295d7f909b3a84edd79bdf2626fcd7755fb82810b20e180c32fa88a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tests/water-used.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 300206,
+      "sha256": "b0ce45a2b8f21b28809d022c2b4f5b2fed6dc857fb64bcdc7c1bc41803dc0727"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tools/build.mjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 2135,
+      "sha256": "8d682657a1a49f6f8879ce97d2ef2fc2c1ef609d212d87eec4fdcda283c244df"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tools/check-areas.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 59261,
+      "sha256": "170efad711f23649546909dc9371275e3be3ef2197fce761dfa570519640177a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tools/check-beach.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 6082,
+      "sha256": "cf0aacc5f7cb705798d273e032465ff34263cdce8a496891d248fd522c5ef82b"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tools/check-money.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 7890,
+      "sha256": "c2089af92b5a01512e7434684b20728dab2ed7980b3ed238fbc87bd291a2ca4a"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/tools/check-trade.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 6375,
+      "sha256": "2d85d1e2c3f3ef90f37968121cb3b8a2c0ae82d914800d02e414adf55cd748bc"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/交互审计.md",
+      "origin": "daily end授权同步的项目记忆、设计、交付与验收记录",
+      "bytes": 125072,
+      "sha256": "bf79b5ed28f038034e2b65620447944993f56815ba23bc02e9f9fc0521b147a0"
+    },
+    {
+      "status": " M",
+      "file": "BeaconMan/系统说明.md",
+      "origin": "daily end授权同步的项目记忆、设计、交付与验收记录",
+      "bytes": 66107,
+      "sha256": "4eac476d6c5795c5612f396f651d86f08379d055a2ac7e87994dada735f78f68"
+    },
+    {
+      "status": " M",
+      "file": "分享试玩/2026-12-08/README.md",
+      "origin": "本轮Sites新增守塔人及国内访问限制、离线交付记录",
+      "bytes": 6129,
+      "sha256": "b5be60e63a32f0e87177f414c15a3f87da1a54c471bafc8fd8887c9dcfa82458"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/assets/menu-background-v1.png",
+      "origin": "本轮菜单背景图及用户授权生成时的提示词",
+      "bytes": 2018055,
+      "sha256": "5b12c4d519098cab840039c125f3495486b5f7619cb59dc053625040d80b6021"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/assets/menu-background-v1.prompt.md",
+      "origin": "本轮菜单背景图及用户授权生成时的提示词",
+      "bytes": 1538,
+      "sha256": "14a8be5f914e582eb8289d3d4aa6fc7bf2c02ec7b37028661910f5be9df4e8e9"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-area-layouts-a2548f11c498ecac.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 7700,
+      "sha256": "a2548f11c498ecacfde7144470ea9551d8fa29a8eb681baccff902748e1db43b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-areas-a6af311a053e8dfb.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 10656,
+      "sha256": "a6af311a053e8dfb59b6b19d8c91f1419aa9ab409f3446660e9a1d3b523c8af4"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-audio-73f219120588b68c.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 12674,
+      "sha256": "73f219120588b68c47b288139a623f493577fcd3cfececa44dbcb543217d3026"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-facility-feedback-b76c79ad070f87c5.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 4712,
+      "sha256": "b76c79ad070f87c5b47cd9f281f44f893df2c18a086381e5475af877bacb539b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-game-ui-b79fb824b8ab98d2.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 93498,
+      "sha256": "b79fb824b8ab98d2b7b66cd9175bae35271e49ff80e62e1a3a12236cceee899f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-icons-e808786ab1a5bc34.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 16930,
+      "sha256": "e808786ab1a5bc34ccd96393d3df526c4b198b27ee46056b27a2a4c6e49317dc"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-materials-929f151075f05067.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 4673,
+      "sha256": "929f151075f050670c4b29d6e669607bc5b244893242e88d6fd822ea69b5d485"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-navigation-0bc21de2ae5f347b.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 2061,
+      "sha256": "0bc21de2ae5f347bc4843a7b2b6b1cd20902ec85954f1e363db1c51848c723a6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-simulation-0f98d31dc170c929.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 53273,
+      "sha256": "0f98d31dc170c929f20077c1738ac412799262eb9121d8fecfb3123b0d136992"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-sleep-transition-ff241f21bae2b5cc.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 1747,
+      "sha256": "ff241f21bae2b5ccf7d5446a9863e87599887cbf9d02482b661342df496710f7"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-start-screen-6fe7ecba86792c9b.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 3746,
+      "sha256": "6fe7ecba86792c9b4e11007b8cf923fd4cc31034917d610d482a7b19790de539"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-tutorial-c6c9f83178cce6d7.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 4811,
+      "sha256": "c6c9f83178cce6d789089e6de50fb56dd3ef883bed930bdeae7b4f5621e01c3e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/beacon-voyage-settlement-9ee8c7e0edddb8fc.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 5506,
+      "sha256": "9ee8c7e0edddb8fc8432954f32c7357fe7cc58dbd7d79f8c0c48ce7acbe81098"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/image-5b12c4d519098cab.png",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 2018055,
+      "sha256": "5b12c4d519098cab840039c125f3495486b5f7619cb59dc053625040d80b6021"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/offline-source-757d5315dbc1bb0a.txt",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 3758564,
+      "sha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/scene-14-aad1eb814a3593c3.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 77515,
+      "sha256": "aad1eb814a3593c38d69592d3c1ef21f972184da0ad72779603f7bd066fbfe56"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/style-a6cf3584a0a87b01.css",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 80109,
+      "sha256": "a6cf3584a0a87b01a9fc5d1396d6b0a638810c3082d6556705ccf103019ed079"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/style-baec0b8aefe0353b.css",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 8959,
+      "sha256": "baec0b8aefe0353b5a5e9fa72b7590c1b4d91969e7b7647b52b8614410a8235c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/assets/three-library-170c6789f43217c9.js",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 669884,
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/site-preview/beaconman/index.html",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 10827,
+      "sha256": "dbac3b005bda7726670e7cd901e31a26a775889032c3c82b291f3b7284752b16"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/web/index.html",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 3758564,
+      "sha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/守塔人-离线试玩包.zip",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 2238114,
+      "sha256": "ee6d3d5036b5a2c0806714fcb616f43cdaa4e36c81e823eaa101c33f0bd87a0e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/release/守塔人-试玩版.html",
+      "origin": "本轮构建的可运行游戏、离线分享包及静态网页发布产物",
+      "bytes": 3758564,
+      "sha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/audio.js",
+      "origin": "本轮用户授权的内置海浪、海鸥、音效、音量及后台暂停",
+      "bytes": 12672,
+      "sha256": "149c631603ff6e529688edc397ea7e82377fb41591586e502e8c1249f62efb12"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/facility-feedback.js",
+      "origin": "用户要求的一秒工作、维护条与升级结果",
+      "bytes": 4710,
+      "sha256": "d9afe02e946cf1cb154c19c30b5f96ee788fa28aa350971499fa79ae4e3ac103"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/navigation.js",
+      "origin": "点击目标后实际走近交互的寻路规则",
+      "bytes": 2059,
+      "sha256": "e231b5a4ee01032e200f817cf7b2144da04032fe048dd4d990072f1d266e61a5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/sleep-transition.js",
+      "origin": "用户要求的结算确认后黑屏跨日",
+      "bytes": 1745,
+      "sha256": "2e2517a6ba2b632cc3a62d353e763625ae733cc63f0d1c6e9d2f9a3f26bcb90c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/start-screen.js",
+      "origin": "菜单背景、四段原文与进入游戏揭示",
+      "bytes": 3744,
+      "sha256": "919dcfe9a55cdb28d1cbeb49f1c3c73060854f8bcbc2ef0f1d4e4a29d775d860"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/tutorial.js",
+      "origin": "用户指定的新手原文、限制、后续对话与健康教程",
+      "bytes": 4809,
+      "sha256": "612e3298aaf55cd5f2b5efc2d95f8ecb6576f04905ca3d2fc16cb83a9fda3564"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/src/voyage-settlement.js",
+      "origin": "逐船评分和金额、总计奖励及逐阶段快进",
+      "bytes": 5504,
+      "sha256": "20ea823ad3d41b7bded25d1c8c4e0128cda099f897ee06a9827d5c40331b0590"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/audio-ambience-preview.wav",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 1536044,
+      "sha256": "c2e67230ab1861a8831d6cb4b1ea00a28ae84dbc523e7edb29e306317e21e6ed"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/audio-release-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1214,
+      "sha256": "51f62cc3021fff63b229e75291e43b9c30be21cfadcff75d204ea2142ae18cf2"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/audio-settings-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 448031,
+      "sha256": "8406986d58583a3a654350410e3702159879b24d1bb6727b0aa2148710455164"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/audio-settings-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 681265,
+      "sha256": "fc08090cb9b69d7d22b98c8f8dd0dd181f5246b2ed9f5f97240bd2cb6788955e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 828,
+      "sha256": "26af17e229c135e5ab0682ab043b34398da5f7def17d8bff329a2ba2ba3a7178"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-empty.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 154833,
+      "sha256": "37aac395a5bb91ed09bc70e0643afeeba51e1e1688892a02c25664cefc19f307"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-preview-deep.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 188158,
+      "sha256": "3ef27c702370f4c92dd9c60fd56083e9f231dc53bb2597d5b4ff47b9b1f530e6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-preview-fishing.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 180996,
+      "sha256": "0f85cba9719ea29deb585e3b7eea7fc7f9fcbe830147baf42a2049d9a95b91d6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-preview-safe.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 180083,
+      "sha256": "12dcb5fa24a644851007a0bf964e1eafd352d6eb9776fc4e854b839634016f19"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-progress.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 106364,
+      "sha256": "9f3d2bfcb9042714868edeb202c3bc40390fb0c892f3c72eb92aab09ef6c4cc6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-result-deep.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 158293,
+      "sha256": "6f653d6f4958e30dfe0ead640761e9d9c80088ebb59c745d12bc8512ff7bb49a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-result-fishing.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 157222,
+      "sha256": "0ad4eacdb321bd91e71812ada63600c960cd0024b1352ac2ec2ce6df4bbd495a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/beach-work-result-safe.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 157131,
+      "sha256": "cda4b8b48402e7a7df91c03ba3e517aa6df44c4bece731f2a0830bccb759c6d8"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/continuous-work-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 143484,
+      "sha256": "e38fa76bc8a220e6ac096ecbe0aa5ed6a88f59541065e037ba9cb5f62d239140"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/continuous-work-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 67759,
+      "sha256": "2cccd1ccea34fb0b8db81308b548e7be40863e80420f928a23b61297d59a22ee"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/daily-end-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1885,
+      "sha256": "23aa9ac9da55269d306ff128d157dc41b43ca65c86e36ee24aaafea693d89361"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/dialogue-hidden-ui-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 751961,
+      "sha256": "0867fac015458c3bf133718f4edd13ea1ef355548fed324b8c40ace69ff758e1"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/discovery-input-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1406,
+      "sha256": "8e3ad8594e3478ca26de7bbb4c0ee640e63bc7732617671c792d4147af569d8f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/discovery-tv-alert-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 269000,
+      "sha256": "478f7e125786b3a4ef12baa95d0db0e2a230b1065f5fa6b891fdd762cc8148e5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/discovery.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 2948,
+      "sha256": "863c241df1220dbac78b9657c9ea2e1336fde088dadfcce0db5ea286fbd415b1"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1280,
+      "sha256": "4e0330a858d7fbc4f9f4e042c69dbf97d6e456020d55bd1f55b2c92c72a16b95"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-color-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 103111,
+      "sha256": "4c1e860eac756076212afbc654d74b47cdda35d6ca0bd775712bd1a17ccd3c95"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-color-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 121118,
+      "sha256": "66655c45a335664cad4eb878a35cda691ff474a5ccf8f7d27d5dd72c5cc46d4c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-color.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1390,
+      "sha256": "c9ea9a6c4f82d572bd3277f9a77072ee477692daf2a367c660aa9adc9996b47a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-maintain-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 125453,
+      "sha256": "512168f45573305a6b22e8c1bf27b2868b5ae3a47286895022c2858e199ef566"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-maintain-result-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 160117,
+      "sha256": "aa6809c706a0ff3ac67bedc4d84920490d1edf83c12b7a9f01244da8be8a59fa"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-upgrade-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 128802,
+      "sha256": "b6c3ca3f0c0db5bcb7aba6259c25538ee91aa812aec9ae53a7d017de0d17d5ea"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-upgrade-result-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 146638,
+      "sha256": "654ad2f9e000454388be26312ab2e124cf34bea3125edb0cb626c57002a1f99a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/facility-working-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 102701,
+      "sha256": "97108a54284e721821a0b2357166044e0eda8a4f369a327b3daaf3a00612f517"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/fatigue-failure-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 149372,
+      "sha256": "8a5acbd189f56dc9b95e619aa9009ebc7bc602a56394e20a7bd563b91f0eaca5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/fatigue-failure-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 70700,
+      "sha256": "f4dafd87a5c09008daf2e0946abd1f17af072d634fe7b0ddb7071917b3f4dcad"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-alerts-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 423768,
+      "sha256": "14ab955bd06694b0311f37f0635d6b594dac40bc7b18dadef3e908014ccb67b3"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-alerts-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 92226,
+      "sha256": "3d75bf7e99e27bea3183cbe76412e84515ad54dd13727a967c7719d1595f4145"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1068,
+      "sha256": "5f69bca44cf898a97bf804762ba0f547009819379a533577019055d8d262adb9"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-energy-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 157736,
+      "sha256": "68b9452f359e6d3a02db5c44a6ef94dfbe607b9bcf604eaeef59fcdb985b49b9"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-energy-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 70503,
+      "sha256": "2216554f0ce758a398fcfa9d03042dd51d753a168fcc3cf7ea9c20c95a8b87aa"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-island-alerts-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 457923,
+      "sha256": "1547f7fb6a04bedbe9db985e33e8ab8713a9f891152441eb59f2e97248d871b1"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-island-alerts-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 156775,
+      "sha256": "3ce736a254e0e5596d408747d19c7f60f5d46bc3c48e7b5105f373d1a22cfd2d"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-night-button.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 145387,
+      "sha256": "a2819452a8e1db6f0bbd4ed744b50881256cab472065c48ce42a877179bc97e2"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-period-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 457169,
+      "sha256": "73c600f04bd8da9eb434ea8cde52f6f6ee607ac9e954d159da0b1b8f0d113941"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-period-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 103898,
+      "sha256": "5543410ef4472f5371c849dbf86cf62a8827f785f87f23416356c5cb84981008"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-report-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 397313,
+      "sha256": "46441549889deab9d475d36eb0dffa708dee2f1b12a1ee9999677807f3ea7d1f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback-report-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 86360,
+      "sha256": "8a2982a0559b4ee36361e85af94c1947766d3b2c51c5477078fdad48cafb51ed"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/feedback.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 4232,
+      "sha256": "61bd00363f79d0250edc036a6fc952406839e4f71d240675074bd6505c2e8432"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/fixtures.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 761,
+      "sha256": "7cf5b855e0094136751b1e85f35560f86db671301519f6f53d1d33a7a540451a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/gm-tools-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 423711,
+      "sha256": "f09c0751cc769811a712d5adc68e2996b87115efbb871a22981680960b2ce264"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/gm-tools-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 83482,
+      "sha256": "bdefd8036440cd8b9db59b76a13f121f72149da0e160a41752cc42abb3afab37"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-layout-1024.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 301375,
+      "sha256": "5bc1a90c06b4b68aef7dcc1dcbbdb5fe1bc4facd2c6213f68a8c4b5b33d9e575"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-layout-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 448963,
+      "sha256": "8607561940070ee8a6063135583fa52d9e526216ec46f59083bf509293183600"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-layout-320.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 129495,
+      "sha256": "89ac102f220240be73d835ff7942c1416020bb9e2093ceaccd6827f5d49766bc"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-layout-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 150682,
+      "sha256": "d2aa3d03a1e27509ef80175818612629145b31116bfba5a7e92bb789b7f75df4"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-layout-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 587,
+      "sha256": "1fe802ca77f9893f2780e6868daa863c85cb0e5170ebf5ab85bdc92893f802ca"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-settings-1024.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 296942,
+      "sha256": "a5e6358dda3da49d5bff6a0c6e3f7a7c3b6d444a961308872f3c294cf64c3b7e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-settings-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 430900,
+      "sha256": "cb6c12bfac10f121280e979300ac22f482ab7a4c3e05c1c873df77545d44ce59"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-settings-320.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 128879,
+      "sha256": "8aeacf74541e88583c4f2a73b0cf00f09f72613f5531746525fbc030864f0a0e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/header-settings-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 149865,
+      "sha256": "e3e05247051757fb1302110aaa08eed4465e73cfb7ce6ae16a335b5a902112aa"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-flags-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 454110,
+      "sha256": "17adb23e347148ec625c0b05c1457616417ae4d54afd654ba2a0b3e39cce07d1"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-flags-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 155500,
+      "sha256": "fdb0f830b34fbafa39053d74ca68567591918f29ae32eeaecdda3c5c5e52a11b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-1440-0.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 389410,
+      "sha256": "9e2a618ea7cfcf45d9ac700f52d94a842d2cd138ed627ffce88d727a3c231806"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-1440-1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 389105,
+      "sha256": "8a86ad9afd07dd84bc39fac0ba0ef31211aef1cb30112146f61fa08a55120a42"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-1440-2.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 389650,
+      "sha256": "98990030eeb5c88474945f2237100dfbf5992127ba6d28ee373d708163864597"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-1440-3.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 391075,
+      "sha256": "74a107c56f605c040fb2cdc2d0f09a9343807c79de1b65a82dd9e9a9234f164e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-390-0.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 139924,
+      "sha256": "0279e697d5b6de41558149125a9a77be374e002915d3405006798abb59a879a1"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-390-1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 139779,
+      "sha256": "da2883766d5c8f4712d3e13a3c671334c2578c9d959481373a4b4cb76ac35e6c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-390-2.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 140127,
+      "sha256": "fd1fcfb1acd696d9060761f43e9dceff75c67d0b49ea7d6abe7a07ae36269a16"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-icons-390-3.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 140748,
+      "sha256": "9bbfb0a84fedd61487764f5104ab981b7c6677fa3ae2d4c643b663e8585870c2"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-time-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 204113,
+      "sha256": "9ed7fb2556569ac98dd3bb116813dde12ad46c48f95ab654556868093b50aec9"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-time-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 72811,
+      "sha256": "8c49e5c6d656dff0c008c4b81b3c280241446cec9c78585bb191408581ef51b4"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-time-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1616,
+      "sha256": "ec550ea81992d1ab2b134446643f7f1745197c986f53da894b56d120c22fb6d1"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/health-time.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 20183,
+      "sha256": "217f1d47fe496ceaf9bc528ccc072a1ffd8ebf1664eaa52c169f93f0ca7fd4d5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-details-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 367181,
+      "sha256": "9c38b52347021f49c95254badd2303b77c00293e9dfece05b52127084e9a66ac"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-details-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 496147,
+      "sha256": "2c6d9d9c14253cf9d54587decaa86d33682e480309e65c21dbe16d2fe76d10e3"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-feedback.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 2983,
+      "sha256": "a3ff1205d582137c04f1a6af9e511c6a51e65e99de201ddc4764877dad9ebd6f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-level-up-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 396342,
+      "sha256": "63ac10e8928b8fb30aeeb8a867b392389ce723a4c27d3039ba460c81ed80c337"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-locked-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 140755,
+      "sha256": "c14f4e97f4842e1909f98e2eac3a53beaae58c9a88b0cadafdd08e6a0b1e3382"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-locked-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 63911,
+      "sha256": "5769a58849f3c2712efa10a54bbb1718370bba28f8325b4b33352a22dc159bec"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-menu-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1331,
+      "sha256": "506f934470485e02069dc154bd18e56897c806abe6994c7c0d83dd0a2c269da3"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/honor-multiple-levels-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 158831,
+      "sha256": "7956c52478c628f8069ea1450f3f76b80f719f871546ee438ef1353ab1ac347c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/lock-icons-scene-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 236414,
+      "sha256": "8b5877dd6f4680821ce4108caefee9136a86f0bd9081ce269d8522899be17165"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/lock-icons-scene-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 77551,
+      "sha256": "9d00e1748fcf09b0bc059283e4bf38bf234760540e9fc0341ef799793461d023"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/lock-icons-tower-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 130045,
+      "sha256": "41d4b768d8727b2eb81350973f5f1f9632f09ab68953cd457b57ae73a5697933"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/lock-icons-tower-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 59523,
+      "sha256": "2cb688346ccc830c0167405294947d68bbbf96e388e203f450d0d3768d62095a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/maintenance-532-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 130659,
+      "sha256": "e303159149ed4ffabc9b80b834d13048637e7159c5a55672570d577ec9909740"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/maintenance-532-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 73382,
+      "sha256": "c86f37937f53ae9c4a8b46090cc2edfa546654b411998deeefb9b9c235ffc6c5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/merchant-hours-aligned-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 159603,
+      "sha256": "e8dc0b573ba0a7d8e838810e4818ef694be6e0ce66eb9c5ef2e2d847381e6cba"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/milestone-evening-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 137991,
+      "sha256": "46c56ebb82698fe7c72e39b20b4bfc66b5dec8570f6d171d22e3763f2f5d49cb"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/milestone-evening-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 73415,
+      "sha256": "c5d61c7065f680d7e9fae8efa5059681f5df2c17ed78e9cb181be96b65557fc3"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/milestone-gm-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1505,
+      "sha256": "697d16ff4eb384d8415711f758e333c92f6d9e1a47efcbd1069c54ef8d9a73fa"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/milestone-gm.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 16715,
+      "sha256": "0defa9032f31e79f710bc5528e0d52afa01954853d7aafa2fa7909fb5d48b53b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/mouse-walking-island-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 715329,
+      "sha256": "d62286d2e0b37c164eeb188fc58f62fa28bcc1777ed0b5159535487b999b8aa0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/navigation.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1481,
+      "sha256": "6cc4a1c17573fc2dbdabfeea26b65f1b1bec7fb91a62b8ffbd7798204ded41e0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/night-penalty-wake-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 180103,
+      "sha256": "35998bac76d029d194d12f61d0aa7502b02e36fe69c9488cddbb22646ab4b0b9"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/night-penalty-wake-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 68569,
+      "sha256": "d1546699abd64651dc746b8c72da3218d5b581b310d1e615f9e9db5529fdc747"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1948,
+      "sha256": "fc49717dc345e1178f296fc0e513998538ceac509ead76802b6d9db33bd998b0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-baseline.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 526,
+      "sha256": "9b4bbdd8148e31e97e6e14fd8d56a39bc0448445f974d76558c052ed51856dac"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-compact-1024.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 238516,
+      "sha256": "3d90f3478f20923f6798d853a899bd21e2640cf680bbfb19c1a50800da03f14d"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-compact-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 420606,
+      "sha256": "7c38d1c87863679b094e4b3deeb672f62d4a8a5c67ba42294f295e141ddcb58a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-compact-320.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 80888,
+      "sha256": "68d39b854dadce308742dcb3accc55dcddac89baee573a6c94d9c97040703e74"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-compact-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 89580,
+      "sha256": "48515d67f3c6d0bc627f728b6e2f1bf85d5fc3a04ba95fe26e2a6bdfb432d2ea"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-dock-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 234616,
+      "sha256": "f0b6c1a581aeaa182889285b2ccf2adfe6574de33bd408f0f570cc4c493a196b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-dock-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 76477,
+      "sha256": "61a7f56406f6cfa3fb8177d742d11643d9be7b69f61fb846a4ba17d9ff5ce7d2"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-milestone-1440-level1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 417103,
+      "sha256": "5fe189ea2994f48916f8f11b0afc88f62f54535d815cc02ae3f798cd4586374a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-milestone-1440-level4.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 418802,
+      "sha256": "9b11240dd887f340ed259566a58218b5157b893d0a8e99a176d3adf7f89201cf"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-milestone-1440-level6.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 417417,
+      "sha256": "b3300dceea7eaaceec9aed35b860d73e35ca7a4ae010285f736fcdd3323b1e99"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-milestone-390-level1.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 87395,
+      "sha256": "82c129f561318c330c5d002916fa199adad57f3c2be3c60355419b5d818f08a6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-milestone-390-level4.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 88977,
+      "sha256": "21b7f09407fdf761bff14b7c034e2627d3d7f5ede29eb0e777a13df9b2aa182c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-milestone-390-level6.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 87816,
+      "sha256": "6ed54b16a8e6ff4fbc2016154247788cec4fc3bce82ed1a2104ae8f50ef6e7bd"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-scroll-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 88479,
+      "sha256": "5b7bdd3b6cf265e11b1676e5935ff27120afc48eaa41c0a915c8862c7f55395f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-status-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 418104,
+      "sha256": "78aa1f96359e148cd925a3fe04a56903bdabb1b368292624b56c23691fef6790"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-status-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 88251,
+      "sha256": "7771e04c87f2a0b90c395d1e0ff063e64eebc3d3d446bc7a4d0e864f697d7ec4"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-tv-locked-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 239440,
+      "sha256": "cc76693c870b0fbc652e8457a38b65f07f1445ff960d7a76ff7d8938de45f0fb"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-tv-locked-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 60818,
+      "sha256": "37a6bb202021c5a4098910eebf8931f070ed185485dc7f623e8be9546bd7f26c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-tv-purchase-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 191525,
+      "sha256": "e30aaa0b3ea7c28af613e9ca656a1ab7bfc75323800771408dbc71234df4da31"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard-tv-purchase-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 66504,
+      "sha256": "fe1ce6d9deb1bc678dea0e8a3675e8426cc14ecd7081cf7b45c89328bb311b1c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/noticeboard.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 6177,
+      "sha256": "d0767868edaad1f821e1faed4b9daab70620defff96c257abbac611ebc70158b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/panels-aligned-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 150239,
+      "sha256": "5b821a1e54bb3d5c90972909810820e5aa5cae1ccc26fee2b49a7411fca7c3fb"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/panels-aligned-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 163626,
+      "sha256": "d936a64e763bb8fcd01ad8c351c6a65a11f2a15806c9a7341080f0e560d17f90"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/purchase-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1125,
+      "sha256": "9511834db1d3f12f65f7c7acaeb98507063887f1e63550074e16afb3a775d32d"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/purchase-playthrough.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 3736,
+      "sha256": "9268295e9d41dc552bedafda5c6d06eaf4ecd59aeae235f8239383ee7d2a4ff7"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/purchase-playthrough.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 159803,
+      "sha256": "c8876a1f0c3a9c3b54c3bdfd13822cc2ba6b05ee23ca792d5aed02b91ad19a83"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/purchase-tv-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 187934,
+      "sha256": "6c6f8e0c461ce9e1797c1bdd7541997bb56cf6864a7f477b58f013dc305059ed"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/purchase-tv-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 65295,
+      "sha256": "e92e808c3b2a48d9f63add17f6b43f01d734ee08a9576d7402322c732ea3c116"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/purchase.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 9902,
+      "sha256": "5868b196c8e4166d4383617787da080b4bb30fd77a6f497c1a2d2b4a21e6a40f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 784,
+      "sha256": "b9ca889f3b1f9c3f97a0593c696efa8033b1c340b5368359120b88d0b1ae7302"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-clock-full-schedule.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 558625,
+      "sha256": "962db0a55a3528c1f4641df4d6a96ce449b075fd01c34c2059f143059827c712"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-deep-health-risk.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 188507,
+      "sha256": "b9bbc8afb7b0171d72b64e3d4d77c17663e7821f7d36217f2fe28b420c5b90b0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-enter-center.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 745608,
+      "sha256": "4ef7e5d6a737d2b68bcc4cb85721ec1201fc7944fce96cb99db2037b981ec487"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-exit-edge.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 456357,
+      "sha256": "847f1de996fdfc5a378241b8abbfe6824f68ec9a04c3d05856ab9f2f820c01b0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-map-ship-absent.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 561287,
+      "sha256": "3d3062f601003d6333cdd62ba658f0be8123ee2128ad018c5bb9ea2cc2e4a4bc"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-map-ship-present.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 708674,
+      "sha256": "4a655341a8fdc5a30e60f5ec59bb2ec05017add3fb76c7a1b1fe360cf465be4b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/region-rules.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 4346,
+      "sha256": "92672a89aea8b33615574eb31c9e2441c19ffe891a1d821ebac11ee129c3339d"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1327,
+      "sha256": "8e667dbaa31956234a395c40a14fc29c7c158fc524d81d141771bb02bb334fff"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-falling-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 392122,
+      "sha256": "3fa184eb9b566489c061a49e4258aee44ccd45e0cbe7a42bd48265bd5c57b972"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-falling-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 82610,
+      "sha256": "6cedf7d70b5eb2420ff4af1db6b73324e1ba7eb41a7c38521a747bcf5bdaf94d"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-night-320.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 89916,
+      "sha256": "0c10ea49ddb561cb972c8d52948754850f8ed4f9ad4f0fcd070b74641c20cfcb"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-rising-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 354953,
+      "sha256": "19daab0cf10a72b155ca9a40386e92ba6ca84a139ba08b52ba9c8bbd76ec6a1a"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-rising-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 86109,
+      "sha256": "1e012d4b01a29d31d6302f62bca90521b48f8c610fd137434ca87545fcad96fe"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-two-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 402366,
+      "sha256": "b9c285209f4bd5c64dd5188615f4b34b2a9d206d2e400351cc5f3e696638d316"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/settlement-two-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 89308,
+      "sha256": "69d9f1a3ef9c9cc071c84f81548d435d76dd0c60e5e8a95b6dfc667a6671cc94"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/shop-maintenance-recommend-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 148859,
+      "sha256": "4b5ce966a19681e500a028acdd3f8751201433f638e701cfaca2bfe9377d1e08"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/shop-maintenance-recommend-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 162251,
+      "sha256": "fbee100b002579967a93df777623eec5f3ce0818b882f208fbcdf7b5458436d5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/shop-recommendation.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 2181,
+      "sha256": "34fe0cb60768ea75aa5ce7cc8e2f43654db65d1c19244b813447d0bea0a7e499"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/shortcut-keycaps-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 701573,
+      "sha256": "3135b3e70a3725bacb9732562ca99368169de4cb3a7a8d8c3785726607f709b9"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/sleep-closing-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 240551,
+      "sha256": "8b59bf5b519de8a1bd680efca54899828d6e7b53556ee50d9bd2b8384b00af90"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/sleep-home-next-day-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 276751,
+      "sha256": "1aaf3dfacbc034886caa48a930588cce5b2a817a2df8ed2a95ddb896486c3d91"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/sleep-opening-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 176801,
+      "sha256": "d869cf31681796352c63bcac2cffaa43113e2605546bf59aba046c2ef8913826"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/start-menu-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 1488798,
+      "sha256": "bc89240eb82091030e3a7abdb4b1a3193d191157c8b4320944c5534eb4c2cd20"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/start-menu-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 2240475,
+      "sha256": "7cd13047b2c55eb09827f874fab12acd35c889599e36d08494437d3a7671b15e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/start-navigation-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1078,
+      "sha256": "deeea41e4204f54a6371ccad1f79ab52523e8edd8e7e6a7b2659da534a273d35"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/start-prologue-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 71284,
+      "sha256": "6a1d5af73614060d24b045002b9f8ea5de6608286a81aa9aa4ce222280261027"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/start-prologue-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 76061,
+      "sha256": "3471b51495e56db83a6e94303eecf2cf59d046b420812737c69a92a41bae8fe0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/start-reveal-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 116286,
+      "sha256": "827c04109e380912ed459f436c1199f9890a8ab15c7a278af2fba0a46837082e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 934,
+      "sha256": "1400f22a83f671010e3bf6f9c685d68c2c59285548a3198187d7e530e9ec551b"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial-health-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 165114,
+      "sha256": "deeb176db3d8139a52a7872c7120e5fd92715734f37e0ef88708d23b1aeb22f5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial-health-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 165784,
+      "sha256": "4b926a42426aee7cb0c170df1bd9185dbfc697bd44bf4d97148d0c019a466db0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial-intro-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 480652,
+      "sha256": "cc7a083fdee7d997b006f3636b72179be2211d075fe06dbddef6ee3d8363b1fa"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial-intro-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 752119,
+      "sha256": "e62bd242aafdb0b9f66d7627e0c9acf16af1105e835ada0125bcd4b7d86af7d6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial-wait-pointer-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 134833,
+      "sha256": "0006cc29015f7b31e3ce6ee2910af599e6cd823f3ed1ca38387259fc15f04bdc"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tutorial.test.cjs",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1989,
+      "sha256": "3aff209110854b0ec5456f70a8487593cdd83a7106c057b783b37fd6f6384e7f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tv-stacked-board-owned-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 262084,
+      "sha256": "eaf4793da26eb32931d392ca130e09c914d05ab7dc9f037c948811e2b2fd8766"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/tv-stacked-locked-1920.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 188335,
+      "sha256": "202e0c27730e9e927f4a23b37370a1992a5b78e4eb7a5cb54232950b17a2949c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/upgrade-cost-1440.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 150668,
+      "sha256": "9c03a765245cd02432ce45bba263f88ecffc2d93c7c15a7525709a9a56ecf31e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/upgrade-cost-390.png",
+      "origin": "本轮浏览器专项生成的截图、离线导出及音频试听验收材料",
+      "bytes": 71634,
+      "sha256": "24c451459c8194ed0a426477ceec569ba15220418cdb22fe76ab3e390e41338d"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/warehouse-shop-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1289,
+      "sha256": "bd8252c7a4d26894af74e4265a49eaf43c9d8e0dd50a90bea9225870d3d35c43"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tests/website-release-audit.json",
+      "origin": "上述功能对应的规则测试、浏览器测试样例及验收结果",
+      "bytes": 1283,
+      "sha256": "d3123c58b1742475262c2c76808aa4b9c0eef8a26c9ddc4067af0c21f6a0a1f6"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/browser-flow.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 1311,
+      "sha256": "71effbaa4785218016622b2502fdb65791abcb2235dc967d27186ec041c004d7"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-audio-release.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 12521,
+      "sha256": "78aaee464e9e74eff05b90644667a0ca99ec48c30b007ecdfd03d22ab09fa21f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-beach-work.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 10928,
+      "sha256": "3e60181b7e7bab056f198780231b14da6825f898263b075e9260a952ef3e1bcd"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-discovery-input.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 17353,
+      "sha256": "2573f976764762544bf5d352bfc471a567ae670be0b213a2231827799f9c0195"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-facilities.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 16662,
+      "sha256": "c2aebdf67868bdef00610314a4dacdd17f253af11c79412a536c1bb7e1bb98e3"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-feedback.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 13433,
+      "sha256": "00c6b2e0659adb520046c73803eb48e8015c393cc782a40c8c16f9615565f18c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-health.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 18938,
+      "sha256": "1d649dcabbbef21f333e33a2b617e9495efd2d7a54e47b65f815ce36d4536a35"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-honor-menu.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 14040,
+      "sha256": "c32256228ebf2e3466694631f5c04ee8caa4ee22a2f487efbbae4d83322c4a6c"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-milestone-gm.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 15165,
+      "sha256": "e056a6d98522804347386d256be9313f76c3af2610c869387b1dbc19fbd8edc5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-noticeboard.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 17220,
+      "sha256": "1ce01fc7b15f2db50181e12780de1f02e3832f93d2093e25464fede0ae909691"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-purchase.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 11412,
+      "sha256": "92a0e7af5197edab0363e997fc955c679faa1ca6b3bf5196e3ea5aa440eab885"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-regions.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 9794,
+      "sha256": "76070519603c8a697d76835a8a57e4781f563c1c163f5d6df7694a7619daa71f"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-settlement.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 11310,
+      "sha256": "ca9a0a3a8c40399a03b883f04f1ff827198c122d84a4a000538471a555b36ccf"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-start-navigation.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 11426,
+      "sha256": "cc367d80a4d46477a63df185d65126efc69038300940b5977fdb9938ee69447e"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-tutorial.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 13391,
+      "sha256": "55d5e100f40010a0f8286796417c13d53fadee36910fb0619c0d5164ff4176d5"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/check-warehouse-shop.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 13051,
+      "sha256": "ed87e97fc9ad81aa00b8af581ed758450dc44d5cb8c677796dbe34c256f0d5f0"
+    },
+    {
+      "status": "??",
+      "file": "BeaconMan/tools/prepare-website.cjs",
+      "origin": "上述实现对应的构建、浏览器专项及网页适配工具",
+      "bytes": 3731,
+      "sha256": "0281b6820194672d5a6311dfc88ff0f9ef43b9667122d5281538882db555077d"
+    }
+  ],
+  "review": {
+    "sourceModuleMappingVerified": true,
+    "unitTestsPassed": 206,
+    "latestOfflineBrowserChecks": 42,
+    "generatedReleaseHtmlMatchesSource": true,
+    "zipMatchesHtml": true,
+    "otherProjectFiles": 0,
+    "stagedBefore": 0,
+    "mainSyncedBeforeCommit": true
+  },
+  "selfFile": {
+    "file": "BeaconMan/tests/daily-end-scope-review.json",
+    "origin": "本轮暂存风险审查生成的逐文件清单及内容哈希；不包含任何历史未核对路径。"
+  }
+}

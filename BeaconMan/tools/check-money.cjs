@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.BEACON_PLAYWRIGHT_MODULE||'playwright');
+const {establishedGame}=require('../tests/fixtures.cjs');
 const Sim=require('../src/simulation.js');
 const root=path.resolve(__dirname,'..');
 async function main(){
@@ -13,12 +14,12 @@ async function main(){
   await page.goto(pathToFileURL(path.join(root,'demo.html')).href);await page.waitForFunction(()=>window.beaconGameUI);
   const state=()=>page.evaluate(()=>beaconGame.getState());
   const click=selector=>page.locator(selector).click();
-  async function load(value){await page.evaluate(value=>localStorage.setItem('beaconman-game-v5',JSON.stringify(value)),value);await page.reload();await page.waitForFunction(()=>window.beaconGameUI);}
+  async function load(value){await page.evaluate(value=>localStorage.setItem('beaconman-game-v8',JSON.stringify(value)),value);await page.reload();await page.waitForFunction(()=>window.beaconGameUI);}
   async function openTrade(){await page.evaluate(()=>{window.dispatchEvent(new CustomEvent('beacon:enter-zone',{detail:{id:'dock'}}));window.dispatchEvent(new CustomEvent('beacon:interact',{detail:{area:'dock',id:'merchant'}}));});}
   const amounts=selector=>page.locator(selector+' .coin-amount').evaluateAll(nodes=>nodes.map(node=>node.firstChild.textContent));
   for(const width of [1440,1024,390]){
    await page.setViewportSize({width,height:width===390?844:1000});
-   const value=Sim.createGame({seed:12345}).getState();value.slot=2;value.money=500;value.honorLevel=6;
+   const value=establishedGame({seed:12345}).getState();value.slot=2;value.money=500;value.honorLevel=6;
    for(const id of Object.keys(Sim.ITEMS))value.inventory[id]=3;
    await load(value);const before=await state(),merchant=Sim.merchantFor(before);await openTrade();
    assert.deepEqual(await amounts('[data-resource="money"] b'),['500']);
@@ -51,7 +52,7 @@ async function main(){
    checks.push('宽度'+width+'：全部'+seen.length+'种物品售价、金币图标、持有数量和名称可读性正确');
   }
   await page.setViewportSize({width:1440,height:1000});
-  const value=Sim.createGame({seed:12345}).getState();value.slot=2;value.money=100;value.facilities.wall.condition=100;
+  const value=establishedGame({seed:12345}).getState();value.slot=2;value.money=100;value.facilities.wall.condition=100;
   value.schedule=[{id:'money-ship',slot:2,rarity:'blue',name:'商贸货轮',base:35,color:'white'}];
   value.journal=[
    {day:1,slot:0,type:'action',text:'整单贸易完成，支付 28 金钱'},
@@ -75,7 +76,7 @@ async function main(){
    if(text.includes('维护25点'))assert.equal(await row.locator('.coin-amount').count(),0);
   }
   checks.push('余额、预期收益、买入合计、卖出单价与小计、交易回执、行船结算及新旧日志的金额均追加金币，非金额数字不追加');
-  const poor=Sim.createGame({seed:12345}).getState();poor.slot=2;poor.money=0;await load(poor);await openTrade();await click('[data-shop-item="food1"] [data-delta="1"]');
+  const poor=establishedGame({seed:12345}).getState();poor.slot=2;poor.money=0;await load(poor);await openTrade();await click('[data-shop-item="food1"] [data-delta="1"]');
   await page.locator('[data-action="trade"]').evaluate(node=>node.disabled=false);await click('[data-action="trade"]');assert.deepEqual(await amounts('#game-error'),['18','0']);assert.equal((await state()).money,0);
   checks.push('金额不足提示按18／0显示金币，失败交易不改变余额');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);

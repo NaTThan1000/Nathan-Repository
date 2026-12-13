@@ -1,0 +1,42 @@
+[
+  {
+    "viewport": 1440,
+    "width": 121,
+    "height": 52
+  },
+  {
+    "viewport": 1024,
+    "width": 107,
+    "height": 52
+  },
+  {
+    "viewport": 900,
+    "width": 107,
+    "height": 52
+  },
+  {
+    "viewport": 800,
+    "width": 92,
+    "height": 49
+  },
+  {
+    "viewport": 600,
+    "width": 92,
+    "height": 49
+  },
+  {
+    "viewport": 580,
+    "width": 77.5,
+    "height": 47
+  },
+  {
+    "viewport": 390,
+    "width": 77.5,
+    "height": 47
+  },
+  {
+    "viewport": 320,
+    "width": 77.5,
+    "height": 47
+  }
+]

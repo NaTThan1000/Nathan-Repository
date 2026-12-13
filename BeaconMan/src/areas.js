@@ -18,7 +18,8 @@
       const points=[[-w/2-.18,-d/2-.18],[w/2+.18,-d/2-.18],[w/2+.18,d/2+.18],[-w/2-.18,d/2+.18]].map(([px,pz])=>new THREE.Vector3(px,.08,pz));
       const curve=new THREE.CatmullRomCurve3(points,true,'catmullrom',.1),halo=mesh(new THREE.TubeGeometry(curve,48,.05,5,true),material,group);halo.castShadow=false;
       const el=document.createElement('div');el.className='area-label';el.dataset.facility=id;el.textContent=name;el.hidden=true;labels.appendChild(el);
-      const t={id,name,group,x,z,w,d,solid,enabled,material,label:el,labelHeight:height};a.targets.push(t);return t;
+      const t={id,name,group,x,z,w,d,solid,enabled,material,label:el,labelHeight:height};
+      a.targets.push(t);return t;
     }
     function floor(a,mat,shape='rect'){
       if(shape==='circle')cyl(a.scene,a.bounds.rx,a.bounds.rx,.55,mat,0,-.275,0,48);
@@ -74,19 +75,32 @@
     function updateState(state){lastState=state;
       const merchant=root.BeaconSimulation.merchantFor(state);ship.enabled=!!merchant;ship.group.visible=!!merchant;ship.name=merchant?merchant.name+' · 贸易':'商船';ship.label.textContent=ship.name;
       if(ship.follow)ship.follow.visible=!!merchant;
+      const featureIds={tv:'tv',generator:'generator','salvage-safe':'safe','salvage-deep':'deep'},Sim=root.BeaconSimulation,newContent=Sim.unseenContent(state);
+      for(const a of list.values())for(const t of a.targets){
+        const feature=featureIds[t.id];t.locked=!!feature&&!Sim.featureUnlocked(state,t.id==='tv'&&!Sim.owns(state,'board')?'board':feature);t.requiredLevel=feature?Sim.CONFIG.featureUnlocks[feature]:null;t.requiredHonor=t.requiredLevel?Sim.CONFIG.honorThresholds[t.requiredLevel-1]:null;
+        t.label.classList.toggle('locked',t.locked);t.label.dataset.locked=String(t.locked);t.label.dataset.requiredHonor=t.requiredHonor??'';
+        t.label.textContent=t.name;
+        if(t.locked)t.label.insertAdjacentHTML('beforeend',root.BeaconIcons.svg('lock','facility-lock-icon'));
+        const alertIds=t.id==='tower'?['wall','lens','control']:t.id==='generator'?['generator']:[],pending=alertIds.filter(id=>state.facilityAlerts?.[id]&&Sim.featureUnlocked(state,id));
+        if(pending.length)t.label.insertAdjacentHTML('beforeend',t.id==='generator'?'<span class="condition-alert" data-alert="generator" aria-label="发电站状态降档提醒">!</span>':'<span class="condition-alert" data-alert="tower" aria-label="灯塔设施状态降档">!</span>');
+        const discoveryIds=t.id==='tower'?['lens','control']:t.id==='tv'?['board','tv']:t.id==='merchant'?['trade']:feature?[feature]:[],fresh=discoveryIds.filter(id=>newContent.includes(id));
+        if(fresh.length&&!pending.length)t.label.insertAdjacentHTML('beforeend','<span class="condition-alert content-alert" data-new-content="'+fresh.join(' ')+'" aria-label="新内容已解锁">!</span>');
+        t.label.setAttribute('aria-label',t.name+(t.locked?'，已锁定，里程碑'+t.requiredLevel+'级、荣誉'+t.requiredHonor+'解锁':''));
+        t.material.color.set(t.locked?'#98a197':'#f3d782');
+      }
       for(const a of list.values()){const night=state.slot>=4;a.ambient.intensity=a.id==='home'?2.2:night?1.2:2.2;a.sun.intensity=a.id==='home'?2:night?.55:2.5;a.scene.background.set(a.id==='home'?'#6e8f84':night?'#294553':'#759e9a');a.scene.fog.color.copy(a.scene.background);}
-      if(lantern)lantern.emissiveIntensity=state.slot>=4&&root.BeaconSimulation.hasPower(state)?2:.4;
+      if(lantern)lantern.emissiveIntensity=state.slot>=4&&root.BeaconSimulation.owns(state,'lens')&&root.BeaconSimulation.hasPower(state)?2:.4;
     }
-    function update(a,player,camera,viewport,time){
+    function update(a,player,camera,viewport,time,hover=null){
       let near=null,best=1.7;
       for(const t of a.targets){if(enabled(t)){const d=distance(t,player.position);if(d<best){best=d;near=t;}}}
       for(const entry of list.values())for(const t of entry.targets){
-        t.label.hidden=entry!==a||!enabled(t);t.label.classList.toggle('active',t===near);t.material.opacity=t===near?.8+Math.sin(time*4)*.15:0;
-        if(!t.label.hidden){const p=new THREE.Vector3(t.x,t.labelHeight,t.z).project(camera);t.label.style.left=(viewport.left+(p.x+1)*viewport.width/2)+'px';t.label.style.top=(viewport.top+(1-p.y)*viewport.height/2)+'px';}
+        const highlighted=hover?hover===t:t===near;t.label.hidden=entry!==a||!enabled(t);t.label.classList.toggle('active',highlighted);t.material.opacity=highlighted?.8+Math.sin(time*4)*.15:0;
+        if(!t.label.hidden){const p=new THREE.Vector3(t.x,t.labelHeight,t.z).project(camera),margin=Math.min(80,viewport.width/2-12),x=viewport.left+(p.x+1)*viewport.width/2;t.label.style.left=(t.locked?THREE.MathUtils.clamp(x,viewport.left+margin,viewport.left+viewport.width-margin):x)+'px';t.label.style.top=(viewport.top+(1-p.y)*viewport.height/2)+'px';}
       }
       return near;
     }
     function hide(){for(const a of list.values())for(const t of a.targets){t.label.hidden=true;t.material.opacity=0;}}
-    return {list,update,updateState,resolve,hide,sync(){imported.sync();if(lastState)updateState(lastState);},groundHeight:(a,p)=>a.platform&&Math.hypot(p.x-a.platform.x,p.z-a.platform.z)<a.platform.r?a.platform.height:(a.floorY||0),info:()=>[...list.values()].map(a=>({id:a.id,name:a.name,bounds:a.bounds,walkOutline:a.walkOutline,extraWalk:a.extraWalk,spawn:a.spawn,reuse:a.import?{meshes:a.import.pairs.filter(p=>p.source.isMesh).length,sharedGeometries:a.import.pairs.filter(p=>p.source.isMesh&&p.source.geometry===p.copy.geometry).length,cutawayHidden:a.import.hidden?.length||0}:null,reusedModels:a.import?.pairs.filter(p=>p.copy.userData.editorId).map(p=>p.copy.userData.editorId)||[],targets:a.targets.map(t=>({id:t.id,name:t.name,x:t.x,z:t.z,w:t.w,d:t.d,radius:t.radius,enabled:enabled(t)}))}))};
+    return {list,update,updateState,resolve,hide,sync(){imported.sync();if(lastState)updateState(lastState);},groundHeight:(a,p)=>a.platform&&Math.hypot(p.x-a.platform.x,p.z-a.platform.z)<a.platform.r?a.platform.height:(a.floorY||0),info:()=>[...list.values()].map(a=>({id:a.id,name:a.name,bounds:a.bounds,walkOutline:a.walkOutline,extraWalk:a.extraWalk,spawn:a.spawn,reuse:a.import?{meshes:a.import.pairs.filter(p=>p.source.isMesh).length,sharedGeometries:a.import.pairs.filter(p=>p.source.isMesh&&p.source.geometry===p.copy.geometry).length,cutawayHidden:a.import.hidden?.length||0}:null,reusedModels:a.import?.pairs.filter(p=>p.copy.userData.editorId).map(p=>p.copy.userData.editorId)||[],targets:a.targets.map(t=>({id:t.id,name:t.name,x:t.x,z:t.z,w:t.w,d:t.d,radius:t.radius,enabled:enabled(t),locked:!!t.locked,requiredLevel:t.requiredLevel,requiredHonor:t.requiredHonor}))}))};
   }};
 })(typeof globalThis!=='undefined'?globalThis:this);

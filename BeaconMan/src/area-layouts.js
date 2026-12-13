@@ -38,7 +38,7 @@
     const kitchen=target(home,'kitchen','厨房 · 冰箱与大箱子',5,-2.8,5.2,3.8,{height:3.1});
     box(kitchen.group,1.6,2.6,1.55,m.cream,-1.7,1.6,-.7);box(kitchen.group,1.63,.06,1.58,m.blue,-1.7,1.5,-.7);box(kitchen.group,.07,.5,.1,m.navy,-1.15,2,.1);
     box(kitchen.group,2.4,1.1,1.65,m.wall,.6,.85,-.6);box(kitchen.group,2.6,.1,1.8,m.stoneLight,.6,1.46,-.6);for(const x of[.05,1.1])cyl(kitchen.group,.27,.27,.03,m.navy,x,1.53,-.6);crate(kitchen.group,.5,1.1,1.55);
-    const tv=target(home,'tv','电视 · 两日航行预告',-.2,-4.8,2.6,1.4,{height:2.9});
+    const tv=target(home,'tv','电视',-.2,-4.8,2.6,1.4,{height:2.9});
     box(tv.group,2.5,.8,1.25,m.wood,0,.7,0);box(tv.group,2.4,1.5,.25,m.navy,0,2.1,0);box(tv.group,2.1,1.15,.08,m.blue,0,2.1,.17);for(let i=0;i<5;i++)box(tv.group,.24,.15+i*.12,.035,i%2?m.cream:m.yellow,-.7+i*.35,1.9+i*.06,.23);exit(home,0,6.7);
     const dock=area('dock','码头区',{shape:'polygon',rx:8,rz:12},{x:0,z:0});dock.focus.z=2;dock.viewHeight=24;water(dock);
     const dockCopy=region(dock,'dock',1.08);dock.extraWalk=[[-2.05,.45,2.5,11.1]];
