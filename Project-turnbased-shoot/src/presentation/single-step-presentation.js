@@ -230,7 +230,7 @@ const stepTilesOriginal=drawTiles;
 drawTiles=function(){stepTilesOriginal();stepDrawTimeField();};
 scrapCoveredMonster=function(m){return !!stepEnemyDefinition(m);};
 function stepMonsterArt(m,now,ready=!!singleStepAttackPreview(m)){
- const kind=m.cfgId.replace('step_',''),sheet={fixed:'turret',big:'slime',small:'slime',bomber:'bomber',charger:'charger',x:'x',cross:'cross'}[kind];if(!sheet)return null;
+ const kind=counterSourceId(m).replace('step_',''),sheet={fixed:'turret',big:'slime',small:'slime',bomber:'bomber',charger:'charger',x:'x',cross:'cross'}[kind];if(!sheet)return null;
  const action=m._stepAction,acting=action&&now>=action.at&&now-action.at<240;
  if(m._stepJump&&(kind==='x'||kind==='cross'))return 'unit-'+sheet+'-jump';
  if(acting&&['shot','fan'].includes(action.type))return 'unit-'+sheet+'-shoot';
@@ -284,9 +284,9 @@ drawMonsters=function(){
   if(!stepEnemyDefinition(m))continue;
   const p=project(m.px,m.py),key=stepMonsterArt(m,now,ready),action=m._stepAction;
   const poison=stepPoisonAlpha(m,now);
-  if(key){const size=CELL*(m.cfgId==='step_small'?.55:m.cfgId==='step_big'?1.05:.95),shake=m.cfgId==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
-  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;const scale=stepEnemyDefinition(m)?.visualScale||1;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30*scale,p.y-38*scale,60*scale,68*scale,poison,m);}
-  if(m.cfgId==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
+  if(key){const size=CELL*(counterSourceId(m)==='step_small'?.55:counterSourceId(m)==='step_big'?1.05:.95),shake=counterSourceId(m)==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
+  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||counterSourceId(m)==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;const scale=stepEnemyDefinition(m)?.visualScale||1;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30*scale,p.y-38*scale,60*scale,68*scale,poison,m);}
+  if(counterSourceId(m)==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
   if(m.weaponPoison?.appliedAt<=now){
    ctx.save();ctx.fillStyle='#9bea74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
    ctx.fillText('毒 '+m.weaponPoison.steps,p.x,p.y-20);ctx.restore();

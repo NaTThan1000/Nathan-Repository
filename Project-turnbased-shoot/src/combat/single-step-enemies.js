@@ -13,7 +13,7 @@ loadMonsterDB=async function(){
  for(const d of Object.values(STEP_ENEMIES))MONSTER_DB[d.id]={...d,loot:cloneHistoryValue(MONSTER_DB[d.mode==='shot'||d.mode==='fan'?'flying_eye_i':'crack_maw_i'].loot)};
  MONSTER_POOL_NORMAL=Object.values(STEP_ENEMIES).map(d=>d.id);
  MONSTER_POOL_ALL=[...MONSTER_POOL_NORMAL,...Object.keys(MONSTER_DB).filter(k=>MONSTER_DB[k]?.aiType?.startsWith('boss_'))];
- return true;
+ counterRegisterV5();return true;
 };
 const stepLoadSquadsOriginal=loadSquadTemplates;
 loadSquadTemplates=async function(){const ok=await stepLoadSquadsOriginal();SQUAD_TEMPLATES.squads={...Object.fromEntries(Object.entries(SQUAD_TEMPLATES.squads||{}).filter(([,s])=>s.roomTypes?.includes('boss'))),...window.stepSquads};return ok;};
@@ -74,7 +74,7 @@ function stepEnemyPlan(m,forceChase=false){
    const probe={...m,col,row};if(chase&&!stepEnemyCells(probe).some(p=>p.col===player.col&&p.row===player.row))continue;choices.push({col,row});
   }next=singleStepPick(choices);
   if(!next&&forceChase)next=stepEnemyChase(m);
- }else if(d.id!=='step_fixed')next=chase?stepEnemyChase(m):singleStepPick(STEP_CARDINAL.map(([x,y])=>({col:m.col+x,row:m.row+y})).filter(p=>singleStepLegal(m,p.col,p.row)&&!(p.col===player.col&&p.row===player.row)));
+ }else if(counterSourceId(m)!=='step_fixed')next=chase?stepEnemyChase(m):singleStepPick(STEP_CARDINAL.map(([x,y])=>({col:m.col+x,row:m.row+y})).filter(p=>singleStepLegal(m,p.col,p.row)&&!(p.col===player.col&&p.row===player.row)));
  return {type:chase?'chase':'wander',cells:[],path:next?[next]:[],jump:d.jump};
 }
 // 射线探针按id排除自身，兼容跳跃选点。
@@ -121,6 +121,10 @@ function singleStepRecovery(m,p){const d=stepEnemyDefinition(m);return d?d.recov
 function singleStepResolvePlan(m,p){
  const d=stepEnemyDefinition(m);
  if(!d)return singleStepResolveLegacyPlan(m,p);
+ if(p.counter){
+  const resolved=counterResolve(m,p);
+  if(resolved)return resolved;
+ }
  const displaced=p.origin&&(p.origin.col!==m.col||p.origin.row!==m.row);
  if(p.type==='blast')return displaced?{...p,cells:bombBlastCells(m.col,m.row)}:p;
  if(!['shot','fan','strike','charge'].includes(p.type))return p;
@@ -134,7 +138,9 @@ const stepApplyOriginal=singleStepApplyPlan;
 singleStepApplyPlan=function(m,p){
  const d=stepEnemyDefinition(m);if(!d)return stepApplyOriginal(m,p);
  const from={col:m.col,row:m.row};m._stepAction={type:p.type,at:performance.now(),from,cells:cloneHistoryValue(p.cells),dir:p.dir};
- if(p.type==='blast'){
+ if(p.counter==='projectile'){
+  counterFly({...from,id:m.id,v5:p.v5,dir:p.dir},p.cells,true);
+ }else if(p.type==='blast'){
   m._stepDetonated=true;
   stepDetonateBomb(m,p.cells,{source:m});
   if(m.hp>0)damageMonster(m,m.hp);
@@ -146,7 +152,7 @@ singleStepApplyPlan=function(m,p){
   if(d.hitsAllies===true)damageMonsterAllies(d,m,new Set(p.cells.map(c=>`${c.col},${c.row}`)),1);
   if(p.type==='shot'||p.type==='fan'){
    const rays=new Map();for(const cell of p.cells){const dx=Math.sign(cell.col-m.col),dy=Math.sign(cell.row-m.row),k=dx+','+dy,old=rays.get(k);if(!old||Math.hypot(cell.col-m.col,cell.row-m.row)>Math.hypot(old.col-m.col,old.row-m.row))rays.set(k,cell);}
-   for(const[k,to]of rays){const[dx,dy]=k.split(',').map(Number);singleStepVisualShot(m,to,false,{dx,dy});}
+   for(const[k,to]of rays){const[dx,dy]=k.split(',').map(Number);singleStepVisualShot(m,to,false,{dx,dy},{beam:p.counter==='laser'});}
   }
  }else if(p.type==='charge')stepApplyOriginal(m,p);
  else if(p.jump&&p.path?.length){
@@ -154,9 +160,10 @@ singleStepApplyPlan=function(m,p){
    m.col=to.col;m.row=to.row;m._visualPath=[];m._stepJump={from,to,at:performance.now(),duration:400};
   }
  }else if(!p.path?.some(c=>c.col===player.col&&c.row===player.row))stepApplyOriginal(m,p);
+ if(p.spawnSmall)counterV5SpawnSmall(m,p);
 };
 function stepSpawnChild(parent,col,row){
- const cfg=MONSTER_DB.step_small,p=gridToPixel(col,row);
+ const cfg=MONSTER_DB[counterIsV5(parent)?'step_v5_small':'step_small'],p=gridToPixel(col,row);
  const child={id:++monsterIdCounter,cfgId:cfg.id,name:cfg.name,col,row,px:parent.px,py:parent.py,hp:cfg.hp,maxHp:cfg.hp,displayHp:cfg.hp,damage:1,aiType:cfg.aiType,size:1,tint:cfg.tint,movementTags:['地面'],predictedPath:[],_visualPath:[],hitFlash:0,shakeX:0,shakeY:0,_spawnedThisTurn:true,_stepJump:{from:{col:parent.col,row:parent.row},to:{col,row},at:performance.now(),duration:300}};
  if(cfg.loot)child._killLoot=preRollLoot(cfg.loot);monsters.push(child);return child;
 }
@@ -165,7 +172,7 @@ updateRoomCombatState=function(){if(stepSplitting)return;return stepRoomUpdateOr
 const stepDamageOriginal=damageMonster;
 damageMonster=function(m,amount,...args){
  const d=stepEnemyDefinition(m),alive=m.hp>0;if(!d||!alive)return stepDamageOriginal(m,amount,...args);
- const splitting=m.cfgId==='step_big'&&amount>=m.hp,detonating=d.id==='step_bomber'&&amount>=m.hp,previous=stepSplitting;if(splitting||detonating)stepSplitting=true;
+ const splitting=counterSourceId(m)==='step_big'&&amount>=m.hp,detonating=d.id==='step_bomber'&&amount>=m.hp,previous=stepSplitting;if(splitting||detonating)stepSplitting=true;
  try{
   stepDamageOriginal(m,amount,...args);
   if(m.hp<=0){stepVisualEvents.push({type:'death',cfgId:m.cfgId,col:m.col,row:m.row,x:m.px,y:m.py,at:performance.now()});

@@ -119,7 +119,7 @@ function stepBossPlace(m,to,stomp=false) {
  }
  m.col=to.col;m.row=to.row;return true;
 }
-function stepBossSummonCount(){return monsters.filter(o=>o.hp>0&&o.cfgId==='step_mobile'&&o._bossSummoned).length;}
+function stepBossSummonCount(){return monsters.filter(o=>o.hp>0&&counterSourceId(o)==='step_mobile'&&o._bossSummoned).length;}
 function stepBossSummon(m) {
  if(stepBossSummonCount()>=(STEP_BOSSES.fly.summonLimit??6))return;
  const choices=[];
@@ -129,7 +129,7 @@ function stepBossSummon(m) {
   if(stepBossInRoom(c)&&!stepVariantCellMatches(c,player)&&!monsters.some(o=>o.hp>0&&isInMonsterFootprint(o,col,row)))choices.push(c);
  }
  const to=singleStepPick(choices);if(!to)return;
- const child=stepSpawnChild(m,to.col,to.row),cfg=MONSTER_DB.step_mobile;
+ const child=stepSpawnChild(m,to.col,to.row),cfg=MONSTER_DB[counterIsV5(m)?'step_v5_mobile':'step_mobile'];
  Object.assign(child,{cfgId:cfg.id,name:cfg.name,hp:cfg.hp,maxHp:cfg.hp,displayHp:cfg.hp,aiType:cfg.aiType,tint:cfg.tint,movementTags:['飞行'],_bossSummoned:true});
  if(cfg.loot)child._killLoot=preRollLoot(cfg.loot);
 }

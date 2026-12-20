@@ -6906,7 +6906,7 @@ function updateTextOverlay() {
     let el = existingNames[nameIdx];
     if (!el) { el = document.createElement('div'); el.className = 'txt-monster-name'; overlay.appendChild(el); }
     if (m.aiType === 'boss_chase' || m.aiType === 'boss_jumper' || m.aiType === 'boss_duke') { el.className = 'txt-monster-name boss'; } else { el.className = 'txt-monster-name'; }
-    el.textContent = m.name;
+    el.textContent = typeof counterMonsterName==='function' ? counterMonsterName(m) : m.name;
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
     el.style.display = '';
@@ -8603,7 +8603,7 @@ console.log(`  资源库: ${Object.keys(RESOURCE_DB).length} 种资源 (金币/�
 console.log(`  AP=${playerStats.fireRate}  MP=${playerStats.moveSpeed}  HP=${playerStats.hp}/${playerStats.maxHp}`);
 
 // SINGLE_STEP_FORMAL_START
-const RUN_BUILD_UPDATED_AT="2026-12-10T08:43:53.633Z";
+const RUN_BUILD_UPDATED_AT="2026-12-20T15:09:37.815Z";
 const STEP_DIFFICULTY_TEST=false;
 const STEP_FULL_RECOVERY_ENABLED=true;
 const STEP_ATTACK_REWARDS_ENABLED=!STEP_DIFFICULTY_TEST;
@@ -8879,7 +8879,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
     if (!ignoresTerrain && singleStepBlocksBullet(col,row)) {
       const direct=coveredTarget&&(lob||body==='energy'||shells.includes('arc')||shells.includes('blast'))?coveredTarget:null;
       if(direct){
-       hit.add(direct.id);weaponDamageMonster(direct,damage,at,lane);stepTestHooks.onDirectWeaponHit?.(direct,at);
+       hit.add(direct.id);weaponDamageMonster(direct,damage,at,lane);stepTestHooks.onDirectWeaponHit?.(direct,at,{dx,dy});
        if(ammunition.includes('poison')&&direct.hp>0)direct.weaponPoison={steps:3,firstStep:SINGLE_STEP.step+1,damage:Math.max(1,Math.round(damage*.25)),appliedAt:at};
        for(const effect of ammunition)stepTestHooks.onWeaponHit?.(direct,cell,{dx,dy,damage,at,lane,ammo:effect});
       }
@@ -8899,7 +8899,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
     }
     hit.add(m.id);
     weaponDamageMonster(m,damage,at,lane);
-    stepTestHooks.onDirectWeaponHit?.(m,at);
+    stepTestHooks.onDirectWeaponHit?.(m,at,{dx,dy});
     if (ammunition.includes('poison') && m.hp > 0 && monsters.includes(m)) {
       m.weaponPoison = {steps:3, firstStep:m.weaponPoison?.firstStep ?? SINGLE_STEP.step+1,
         damage:Math.max(1,Math.round(damage*.25)), appliedAt:at};
@@ -9198,7 +9198,10 @@ function singleStepAct(type,dir){
  const old={col:player.col,row:player.row},frozen=SINGLE_STEP.bonus>0,hadEnemies=hasMonstersAlive();SINGLE_STEP.damaged=false;const v=DIR_VEC[dir];
  stepTestHooks.beginAction?.();
  let extraAction=false,placedBomb;
- if(type==='move'){
+ const parried=COUNTER_STEP.enabled&&type==='move'&&!stepEnemiesPaused()&&counterParry(v);
+ if(parried){
+  player.shootTimer=.4;
+ }else if(type==='move'){
   if(tryWalkIntoDoor(player.col,player.row,dir)){
    if(!frozen)stepTestHooks.consumeExtra?.(type);
    return true;
@@ -9238,14 +9241,14 @@ function singleStepAct(type,dir){
  player.facing=dir||player.facing;
  SINGLE_STEP.busy=true;
  try{
-  if(type==='move')stepTestHooks.onMove?.(old,v);
+  if(type==='move'&&!parried)stepTestHooks.onMove?.(old,v);
   if(player.invincibleSteps>0)player.invincibleSteps--;
   const normalStep=!frozen&&!extraAction;
   const leftSpike=normalStep&&type==='move'&&!trialPassive('boots')&&
    singleStepSpikeAt(old.col,old.row)==='warning'&&(player.col!==old.col||player.row!==old.row);
   if(normalStep)SINGLE_STEP.spikeTurn=(SINGLE_STEP.spikeTurn+1)%STEP_SPIKE_CYCLE.length;
   if(normalStep||type==='move')checkSpikeUnderPlayer();
-  let dodged=leftSpike;
+  let dodged=leftSpike,perfect=0;
   const avoided=[],pendingEnemyPlans=[];
   if(normalStep){
    tickBombCountdown(placedBomb);
@@ -9253,9 +9256,14 @@ function singleStepAct(type,dir){
    stepTestHooks.beforeEnemies?.();
    singleStepEnsurePursuit(arenaEffects.turn);
    const movedTo={col:player.col,row:player.row};
+   const moved=type==='move'&&!stepVariantCellMatches(old,movedTo);
+   if(COUNTER_STEP.enabled){
+    perfect=counterAdvanceBullets(old,moved,avoided);
+    if(perfect)dodged=true;
+   }
    for(const m of [...monsters]){if(!monsters.includes(m))continue;const saved=SINGLE_STEP.plans.get(m.id);if(!saved)continue;const plan=singleStepResolvePlan(m,saved);
     // 已经锁定的攻击照常结算。移动中的普通怪先检查新落点，再决定是否转入预告。
-    let attack=type==='move'&&['chase','wander'].includes(plan.type)&&!plan.delayedMove
+    let attack=type==='move'&&!parried&&['chase','wander'].includes(plan.type)&&!plan.delayedMove
      ? stepEnemyAttackPlan(m,movedTo) : null;
     if(attack){
      const preview=singleStepResolvePlan(m,attack,{preview:true,turn:arenaEffects.turn});
@@ -9266,7 +9274,9 @@ function singleStepAct(type,dir){
      pendingEnemyPlans.push({m,reevaluate:true});
     }else{
      const wasHit=plan.cells.some(p=>p.col===old.col&&p.row===old.row),nowHit=plan.cells.some(p=>p.col===player.col&&p.row===player.row);
-     if(STEP_ATTACK_REWARDS_ENABLED&&type==='move'&&wasHit&&!nowHit&&plan.attackColor!=='yellow'&&singleStepIsAttackPlan(plan)){dodged=true;avoided.push(m);}
+     if(COUNTER_STEP.enabled){
+      if(moved&&!nowHit&&counterLaserFirst(m,plan,old)){perfect++;dodged=true;avoided.push(m);}
+     }else if(STEP_ATTACK_REWARDS_ENABLED&&type==='move'&&wasHit&&!nowHit&&plan.attackColor!=='yellow'&&singleStepIsAttackPlan(plan)){dodged=true;avoided.push(m);}
      singleStepApplyPlan(m,plan);SINGLE_STEP.plans.delete(m.id);
      pendingEnemyPlans.push({m,plan});
     }
@@ -9280,12 +9290,13 @@ function singleStepAct(type,dir){
   singleStepPickup();updateRoomCombatState();SINGLE_STEP.step++;turnState.turnNumber=SINGLE_STEP.step;
   if(frozen)SINGLE_STEP.bonus=SINGLE_STEP.damaged?0:Math.max(0,SINGLE_STEP.bonus-1);
   else if(dodged&&!SINGLE_STEP.damaged&&!gameOver&&(hasMonstersAlive()||leftSpike)){
-   SINGLE_STEP.bonus=singleStepAgility();
+   SINGLE_STEP.bonus=singleStepAgility()*Math.max(1,perfect);
    recordRunStat('bulletTime');
    if(trialPassive('echo'))SINGLE_STEP.echo=old;
    stepTestHooks.onDodge?.(old,avoided);
   }
   if(hadEnemies&&!hasMonstersAlive()){
+   COUNTER_STEP.bullets.length=0;
    SINGLE_STEP.bonus=0;
    arenaEffects.moveCredit=arenaEffects.shootCredit=0;
   }
@@ -9298,7 +9309,11 @@ function singleStepAct(type,dir){
    else if(singleStepRecovery(m,plan))SINGLE_STEP.plans.set(m.id,{type:'recover',cells:[]});
   }
   singleStepPlan();
-  if(currentRoomGrid[player.col]?.[player.row]===TILE.LADDER){const next=currentFloor.floorNum+1;if(next>Object.keys(FLOOR_CONFIG).length)triggerVictoryScreen();else enterFloor(next);}
+  if(COUNTER_STEP.enabled&&rtRunActive())counterAfterAction();
+  if(currentRoomGrid[player.col]?.[player.row]===TILE.LADDER){
+   if(COUNTER_STEP.enabled&&rtRunActive())rtRunAdvance();
+   else {const next=currentFloor.floorNum+1;if(next>Object.keys(FLOOR_CONFIG).length)triggerVictoryScreen();else enterFloor(next);}
+  }
   updateDoorsLocked();updateUI();updateActionBar();return true;
  }finally{SINGLE_STEP.busy=false;}
 }
@@ -9345,6 +9360,7 @@ document.addEventListener('keydown',e=>{
  if(!gameStarted||gameOver||document.getElementById('start-menu-modal').classList.contains('show')){handlePlayerKey(e);return;}
  if(e.code==='KeyM'){e.preventDefault();if(!e.repeat)toggleWorldMap();return;}
  if(worldMapOpen){if(e.code==='Escape')toggleWorldMap(false);return;}
+ if(COUNTER_STEP.enabled&&e.code==='KeyG'&&rtRunActive()){e.preventDefault();if(!e.repeat)rtRunAdvance();return;}
  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)stepOpenSettings();return;}
  const dirs={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
  if(dirs[e.code]||['Space','Escape','KeyE','KeyR'].includes(e.code))e.preventDefault();if(e.repeat)return;
@@ -9376,10 +9392,11 @@ drawDangerOverlay=function(){
  const seen=new Set(),yellow=[];
  const danger=monsters.flatMap(m=>{
   const plan=singleStepAttackPreview(m);
-  if(plan?.attackColor!=='yellow')return plan?.cells||[];
+  if(plan?.attackColor!=='yellow'||(COUNTER_STEP.enabled&&plan.counter!=='parry'))return plan?.cells||[];
   yellow.push(...plan.cells);
   return [];
  });
+ if(COUNTER_STEP.enabled)for(const b of COUNTER_STEP.bullets)danger.push(...counterPath(b,b.dir));
  if(singleStepSpikeAt(player.col,player.row)==='warning')danger.push(player);
  stepTestHooks.drawEnemyWindups?.([...danger,...yellow]);
  for(const cell of danger){
@@ -9390,9 +9407,11 @@ drawDangerOverlay=function(){
   scrapDraw('redGrid',q.xL,q.yT,q.w,q.h,.55);
  }
  stepTestHooks.drawInterruptThreats?.(yellow,seen);
+ if(COUNTER_STEP.enabled)counterDrawCues();
 };
 drawBullets=function(){
  const now=performance.now();
+ if(COUNTER_STEP.enabled)counterDrawBullets(now);
  SINGLE_STEP.shots=SINGLE_STEP.shots.filter(s=>now-s.start<s.travel+(s.beam||s.impact?250:0));
  for(const s of SINGLE_STEP.shots){
   const age=now-s.start;
@@ -9641,7 +9660,7 @@ loadMonsterDB=async function(){
  for(const d of Object.values(STEP_ENEMIES))MONSTER_DB[d.id]={...d,loot:cloneHistoryValue(MONSTER_DB[d.mode==='shot'||d.mode==='fan'?'flying_eye_i':'crack_maw_i'].loot)};
  MONSTER_POOL_NORMAL=Object.values(STEP_ENEMIES).map(d=>d.id);
  MONSTER_POOL_ALL=[...MONSTER_POOL_NORMAL,...Object.keys(MONSTER_DB).filter(k=>MONSTER_DB[k]?.aiType?.startsWith('boss_'))];
- return true;
+ counterRegisterV5();return true;
 };
 const stepLoadSquadsOriginal=loadSquadTemplates;
 loadSquadTemplates=async function(){const ok=await stepLoadSquadsOriginal();SQUAD_TEMPLATES.squads={...Object.fromEntries(Object.entries(SQUAD_TEMPLATES.squads||{}).filter(([,s])=>s.roomTypes?.includes('boss'))),...window.stepSquads};return ok;};
@@ -9702,7 +9721,7 @@ function stepEnemyPlan(m,forceChase=false){
    const probe={...m,col,row};if(chase&&!stepEnemyCells(probe).some(p=>p.col===player.col&&p.row===player.row))continue;choices.push({col,row});
   }next=singleStepPick(choices);
   if(!next&&forceChase)next=stepEnemyChase(m);
- }else if(d.id!=='step_fixed')next=chase?stepEnemyChase(m):singleStepPick(STEP_CARDINAL.map(([x,y])=>({col:m.col+x,row:m.row+y})).filter(p=>singleStepLegal(m,p.col,p.row)&&!(p.col===player.col&&p.row===player.row)));
+ }else if(counterSourceId(m)!=='step_fixed')next=chase?stepEnemyChase(m):singleStepPick(STEP_CARDINAL.map(([x,y])=>({col:m.col+x,row:m.row+y})).filter(p=>singleStepLegal(m,p.col,p.row)&&!(p.col===player.col&&p.row===player.row)));
  return {type:chase?'chase':'wander',cells:[],path:next?[next]:[],jump:d.jump};
 }
 // 射线探针按id排除自身，兼容跳跃选点。
@@ -9749,6 +9768,10 @@ function singleStepRecovery(m,p){const d=stepEnemyDefinition(m);return d?d.recov
 function singleStepResolvePlan(m,p){
  const d=stepEnemyDefinition(m);
  if(!d)return singleStepResolveLegacyPlan(m,p);
+ if(p.counter){
+  const resolved=counterResolve(m,p);
+  if(resolved)return resolved;
+ }
  const displaced=p.origin&&(p.origin.col!==m.col||p.origin.row!==m.row);
  if(p.type==='blast')return displaced?{...p,cells:bombBlastCells(m.col,m.row)}:p;
  if(!['shot','fan','strike','charge'].includes(p.type))return p;
@@ -9762,7 +9785,9 @@ const stepApplyOriginal=singleStepApplyPlan;
 singleStepApplyPlan=function(m,p){
  const d=stepEnemyDefinition(m);if(!d)return stepApplyOriginal(m,p);
  const from={col:m.col,row:m.row};m._stepAction={type:p.type,at:performance.now(),from,cells:cloneHistoryValue(p.cells),dir:p.dir};
- if(p.type==='blast'){
+ if(p.counter==='projectile'){
+  counterFly({...from,id:m.id,v5:p.v5,dir:p.dir},p.cells,true);
+ }else if(p.type==='blast'){
   m._stepDetonated=true;
   stepDetonateBomb(m,p.cells,{source:m});
   if(m.hp>0)damageMonster(m,m.hp);
@@ -9774,7 +9799,7 @@ singleStepApplyPlan=function(m,p){
   if(d.hitsAllies===true)damageMonsterAllies(d,m,new Set(p.cells.map(c=>`${c.col},${c.row}`)),1);
   if(p.type==='shot'||p.type==='fan'){
    const rays=new Map();for(const cell of p.cells){const dx=Math.sign(cell.col-m.col),dy=Math.sign(cell.row-m.row),k=dx+','+dy,old=rays.get(k);if(!old||Math.hypot(cell.col-m.col,cell.row-m.row)>Math.hypot(old.col-m.col,old.row-m.row))rays.set(k,cell);}
-   for(const[k,to]of rays){const[dx,dy]=k.split(',').map(Number);singleStepVisualShot(m,to,false,{dx,dy});}
+   for(const[k,to]of rays){const[dx,dy]=k.split(',').map(Number);singleStepVisualShot(m,to,false,{dx,dy},{beam:p.counter==='laser'});}
   }
  }else if(p.type==='charge')stepApplyOriginal(m,p);
  else if(p.jump&&p.path?.length){
@@ -9782,9 +9807,10 @@ singleStepApplyPlan=function(m,p){
    m.col=to.col;m.row=to.row;m._visualPath=[];m._stepJump={from,to,at:performance.now(),duration:400};
   }
  }else if(!p.path?.some(c=>c.col===player.col&&c.row===player.row))stepApplyOriginal(m,p);
+ if(p.spawnSmall)counterV5SpawnSmall(m,p);
 };
 function stepSpawnChild(parent,col,row){
- const cfg=MONSTER_DB.step_small,p=gridToPixel(col,row);
+ const cfg=MONSTER_DB[counterIsV5(parent)?'step_v5_small':'step_small'],p=gridToPixel(col,row);
  const child={id:++monsterIdCounter,cfgId:cfg.id,name:cfg.name,col,row,px:parent.px,py:parent.py,hp:cfg.hp,maxHp:cfg.hp,displayHp:cfg.hp,damage:1,aiType:cfg.aiType,size:1,tint:cfg.tint,movementTags:['地面'],predictedPath:[],_visualPath:[],hitFlash:0,shakeX:0,shakeY:0,_spawnedThisTurn:true,_stepJump:{from:{col:parent.col,row:parent.row},to:{col,row},at:performance.now(),duration:300}};
  if(cfg.loot)child._killLoot=preRollLoot(cfg.loot);monsters.push(child);return child;
 }
@@ -9793,7 +9819,7 @@ updateRoomCombatState=function(){if(stepSplitting)return;return stepRoomUpdateOr
 const stepDamageOriginal=damageMonster;
 damageMonster=function(m,amount,...args){
  const d=stepEnemyDefinition(m),alive=m.hp>0;if(!d||!alive)return stepDamageOriginal(m,amount,...args);
- const splitting=m.cfgId==='step_big'&&amount>=m.hp,detonating=d.id==='step_bomber'&&amount>=m.hp,previous=stepSplitting;if(splitting||detonating)stepSplitting=true;
+ const splitting=counterSourceId(m)==='step_big'&&amount>=m.hp,detonating=d.id==='step_bomber'&&amount>=m.hp,previous=stepSplitting;if(splitting||detonating)stepSplitting=true;
  try{
   stepDamageOriginal(m,amount,...args);
   if(m.hp<=0){stepVisualEvents.push({type:'death',cfgId:m.cfgId,col:m.col,row:m.row,x:m.px,y:m.py,at:performance.now()});
@@ -10038,7 +10064,7 @@ const stepTilesOriginal=drawTiles;
 drawTiles=function(){stepTilesOriginal();stepDrawTimeField();};
 scrapCoveredMonster=function(m){return !!stepEnemyDefinition(m);};
 function stepMonsterArt(m,now,ready=!!singleStepAttackPreview(m)){
- const kind=m.cfgId.replace('step_',''),sheet={fixed:'turret',big:'slime',small:'slime',bomber:'bomber',charger:'charger',x:'x',cross:'cross'}[kind];if(!sheet)return null;
+ const kind=counterSourceId(m).replace('step_',''),sheet={fixed:'turret',big:'slime',small:'slime',bomber:'bomber',charger:'charger',x:'x',cross:'cross'}[kind];if(!sheet)return null;
  const action=m._stepAction,acting=action&&now>=action.at&&now-action.at<240;
  if(m._stepJump&&(kind==='x'||kind==='cross'))return 'unit-'+sheet+'-jump';
  if(acting&&['shot','fan'].includes(action.type))return 'unit-'+sheet+'-shoot';
@@ -10092,9 +10118,9 @@ drawMonsters=function(){
   if(!stepEnemyDefinition(m))continue;
   const p=project(m.px,m.py),key=stepMonsterArt(m,now,ready),action=m._stepAction;
   const poison=stepPoisonAlpha(m,now);
-  if(key){const size=CELL*(m.cfgId==='step_small'?.55:m.cfgId==='step_big'?1.05:.95),shake=m.cfgId==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
-  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||m.cfgId==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;const scale=stepEnemyDefinition(m)?.visualScale||1;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30*scale,p.y-38*scale,60*scale,68*scale,poison,m);}
-  if(m.cfgId==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
+  if(key){const size=CELL*(counterSourceId(m)==='step_small'?.55:counterSourceId(m)==='step_big'?1.05:.95),shake=counterSourceId(m)==='step_charger'&&ready&&!SINGLE_STEP.bonus?Math.sin(now*.09)*CELL*.025:0;stepDrawMonsterSprite(key,p.x-size/2+shake,p.y-size*.66,size,size,poison,m);}
+  else{const kind=stepEnemyDefinition(m)?.sprite==='ranged'||counterSourceId(m)==='step_mobile'?'ranged':'melee';let frame=SINGLE_STEP.bonus?0:Math.floor(now/180)%3;if(action&&now>=action.at&&now-action.at<240&&['shot','strike'].includes(action.type))frame=3+Math.min(1,Math.floor((now-action.at)/120));if(!(m._stepHitAt>now)&&(m.hitFlash>0||now-m._stepHitAt<120))frame=5;const scale=stepEnemyDefinition(m)?.visualScale||1;if(!stepTestHooks.drawArenaMonster?.(m,p,now,kind,poison))stepDrawMonsterSprite(kind+frame,p.x-30*scale,p.y-38*scale,60*scale,68*scale,poison,m);}
+  if(counterSourceId(m)==='step_charger'&&action?.type==='charge'&&now>=action.at&&now-action.at<400){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(action.dir.dy,action.dir.dx));scrapDraw('unit-effects-charge',-CELL*1.375,-CELL*.375,CELL*1.5,CELL*.75);ctx.restore();}
   if(m.weaponPoison?.appliedAt<=now){
    ctx.save();ctx.fillStyle='#9bea74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
    ctx.fillText('毒 '+m.weaponPoison.steps,p.x,p.y-20);ctx.restore();
@@ -11047,7 +11073,7 @@ updateStepCombatHelp(true);
 const STEP_RED_ATTACK_CHANCE = .35;
 const stepVariantKind = m => {
   const definition = stepEnemyDefinition(m);
-  return definition?.arenaStages || definition?.id.replace(/^step_/,'');
+  return definition?.counterKind || definition?.arenaStages || definition?.id.replace(/^step_/,'');
 };
 const stepVariantCellMatches = (a,b) => a.col===b.col && a.row===b.row;
 
@@ -11081,6 +11107,7 @@ function stepVariantSpecial(m,dir,shape,nativeType,cells=stepVariantShape(m,dir,
 
 const stepVariantPreviousAttack = stepEnemyAttackPlan;
 stepEnemyAttackPlan = function(m,target) {
+  if (COUNTER_STEP.enabled) return counterAttack(m,target);
   if (!stepAttackVariantsEnabled) return stepVariantPreviousAttack(m,target);
   const kind=stepVariantKind(m);
   if (!kind || kind==='x' || kind==='cross') return null;
@@ -11109,6 +11136,7 @@ stepEnemyAttackPlan = function(m,target) {
 
 const stepVariantPreviousPlan = stepEnemyPlan;
 stepEnemyPlan = function(m,forceChase) {
+  if (COUNTER_STEP.enabled) return stepVariantPreviousPlan(m,forceChase);
   const kind=stepVariantKind(m);
   if (!stepAttackVariantsEnabled || (kind!=='x'&&kind!=='cross')) return stepVariantPreviousPlan(m,forceChase);
   const choices=[],fallback=[];
@@ -11126,6 +11154,7 @@ stepEnemyPlan = function(m,forceChase) {
 
 const stepVariantPreviousResolve = singleStepResolvePlan;
 singleStepResolvePlan = function(m,plan,options) {
+  if (plan.type==='counter-stun'||plan.type==='counter-parried') return plan;
   if (['interrupted','prepare','early-warning'].includes(plan.type)||['dash-strike','teleport'].includes(plan.shape)) return plan;
   const resolved=stepVariantPreviousResolve(m,plan,options);
   if (resolved.type!=='variant-attack') return resolved;
@@ -11170,6 +11199,7 @@ stepTestHooks.isArenaAttack = plan => plan?.type==='variant-attack'||stepVariant
 
 const stepVariantPreviousNext = stepTestHooks.nextEnemyPlan;
 stepTestHooks.nextEnemyPlan = function(m,plan) {
+  if (COUNTER_STEP.enabled && stepEnemyDefinition(m)) return counterNext(m,plan);
   if (stepAttackVariantsEnabled && m.hp>0) {
     if(plan.type==='early-warning')return plan.remaining>1 ? {...plan,remaining:plan.remaining-1} : plan.attack;
     if (plan.type==='interrupted') return {type:'recover',cells:[]};
@@ -11188,7 +11218,8 @@ stepTestHooks.nextEnemyPlan = function(m,plan) {
   return stepVariantPreviousNext?.(m,plan);
 };
 
-stepTestHooks.onDirectWeaponHit = function(m,at) {
+stepTestHooks.onDirectWeaponHit = function(m,at,dir) {
+  if (COUNTER_STEP.enabled) return counterSideHit(m,at,dir);
   if (!STEP_ATTACK_REWARDS_ENABLED || !stepAttackVariantsEnabled || SINGLE_STEP.bonus || arenaEffects.freeAction ||
       m.hp<=0) return;
   const plan=singleStepAttackPreview(m,{ignorePause:true});
@@ -11226,6 +11257,7 @@ function stepConfigureWarning(m,attack) {
 const stepWarningPreviousWindup=stepTestHooks.isEnemyWindup;
 stepTestHooks.isEnemyWindup=plan=>plan?.type==='early-warning'||stepWarningPreviousWindup?.(plan);
 function stepInterruptCells(m,plan) {
+  if (COUNTER_STEP.enabled) return [];
   const definition=stepEnemyDefinition(m);
   const rule=definition?.arenaBossRole ? undefined : definition?.attacks?.yellow?.interrupt;
   if(!plan||plan.attackColor!=='yellow'||rule==='none')return [];
@@ -11378,7 +11410,7 @@ function stepBossPlace(m,to,stomp=false) {
  }
  m.col=to.col;m.row=to.row;return true;
 }
-function stepBossSummonCount(){return monsters.filter(o=>o.hp>0&&o.cfgId==='step_mobile'&&o._bossSummoned).length;}
+function stepBossSummonCount(){return monsters.filter(o=>o.hp>0&&counterSourceId(o)==='step_mobile'&&o._bossSummoned).length;}
 function stepBossSummon(m) {
  if(stepBossSummonCount()>=(STEP_BOSSES.fly.summonLimit??6))return;
  const choices=[];
@@ -11388,7 +11420,7 @@ function stepBossSummon(m) {
   if(stepBossInRoom(c)&&!stepVariantCellMatches(c,player)&&!monsters.some(o=>o.hp>0&&isInMonsterFootprint(o,col,row)))choices.push(c);
  }
  const to=singleStepPick(choices);if(!to)return;
- const child=stepSpawnChild(m,to.col,to.row),cfg=MONSTER_DB.step_mobile;
+ const child=stepSpawnChild(m,to.col,to.row),cfg=MONSTER_DB[counterIsV5(m)?'step_v5_mobile':'step_mobile'];
  Object.assign(child,{cfgId:cfg.id,name:cfg.name,hp:cfg.hp,maxHp:cfg.hp,displayHp:cfg.hp,aiType:cfg.aiType,tint:cfg.tint,movementTags:['飞行'],_bossSummoned:true});
  if(cfg.loot)child._killLoot=preRollLoot(cfg.loot);
 }
@@ -11578,8 +11610,334 @@ const RT_CONFIG={
   }
 }
 ;
+const COUNTER_V5_CONFIG={
+  "version": 5,
+  "projectileSpeed": 3,
+  "chargeSpeed": 2,
+  "monsters": [
+    {"key":"small","source":"small","name":"V5-小史莱姆"},
+    {"key":"big","source":"big","name":"V5-大史莱姆"},
+    {"key":"fighter","source":"fighter","name":"V5-普通近战者"},
+    {"key":"elite_fighter","source":"fighter","name":"V5-高级近战者"},
+    {"key":"fixed","source":"fixed","name":"V5-固定射手"},
+    {"key":"small_mobile","source":"small_mobile","name":"V5-普通移动射手"},
+    {"key":"mobile","source":"mobile","name":"V5-高级移动射手"},
+    {"key":"charger","source":"charger","name":"V5-冲锋者"}
+  ]
+}
+;
+// V5 定义独立克隆。旧版怪物、图像和道具继续使用自己的配置。
+function counterSourceId(m){
+ return MONSTER_DB[m.cfgId]?.counterSource||m.cfgId;
+}
+function counterIsV5(m){return m.cfgId?.startsWith('step_v5_');}
+function counterV5Id(id){
+ if(id.startsWith('step_v5_'))return id;
+ return 'step_v5_'+id.replace(/^step_/,'');
+}
+function counterRegisterV5(){
+ for(const entry of COUNTER_V5_CONFIG.monsters){
+  const source='step_'+entry.source,id='step_v5_'+entry.key;
+  const d={...cloneHistoryValue(STEP_ENEMIES[entry.source]),id,name:entry.name,
+   counterVersion:5,counterSource:source,counterKind:entry.key};
+  STEP_ENEMIES['v5_'+entry.key]=d;
+  MONSTER_DB[id]={...cloneHistoryValue(MONSTER_DB[source]),...d};
+  MONSTER_POOL_ALL.push(id);
+ }
+ for(const [id,d]of Object.entries(MONSTER_DB)){
+  if(!id.startsWith('step_v5_')&&d.aiType?.startsWith('boss_')){
+   const copy=counterV5Id(id);
+   MONSTER_DB[copy]={...cloneHistoryValue(d),id:copy,name:'V5-'+d.name,counterVersion:5,counterSource:id};
+   MONSTER_POOL_ALL.push(copy);
+  }
+ }
+}
+function counterV5Help(m){
+ const kind=stepEnemyDefinition(m)?.counterKind;
+ return ({
+  small:'不可招架的一格近战。',
+  big:'一格普通近战与两格可招架攻击。两格攻击出手后生成小史莱姆，招架可阻止生成。死亡仍分裂。',
+  fighter:'同行／同列两格内预告直线斩，可招架，攻击后休息一回合。',
+  elite_fighter:'两格直线斩与 3+3 重击各 100 权重。重击不可招架，均在同行／同列两格内触发。',
+  fixed:'同排同列无遮挡时发射飞弹，每回合三格，遇角色、障碍或墙停止。',
+  small_mobile:'同行／同列三格内发动瞬发远程攻击。',
+  mobile:'同行／同列三格内，在瞬发远程与 1+2+3 扇形近战中各按 100 权重抽选。扇形不可招架。',
+  charger:'同行／同列无遮挡时冲锋，每回合两格，挤开玩家后继续。侧射当前本体可打断。'
+ })[kind]||'沿用来源 Boss 的行动序列。';
+}
+function counterV5Shape(m,dir,shape){
+ if(shape==='wide'||shape==='fan'){
+  const lanes=shape==='wide'?[[-1,0,1],[-1,0,1]]:[[0],[-1,0],[-1,0,1]];
+  return lanes.flatMap((list,i)=>list.map(lane=>stepVariantCell(m,dir,i+1,lane)))
+   .filter(c=>!singleStepBlocksBullet(c.col,c.row));
+ }
+ const range=shape==='melee'?1:shape==='laser'?3:2,cells=[];
+ for(let depth=1;depth<=range;depth++){
+  const c=stepVariantCell(m,dir,depth);
+  if(c.col<0||c.row<0||c.col>=COLS||c.row>=ROWS)break;
+  cells.push(c);
+  if(singleStepBlocksBullet(c.col,c.row)||monsters.some(o=>o.id!==m.id&&o.hp>0&&isInMonsterFootprint(o,c.col,c.row)))break;
+ }
+ return cells;
+}
+function counterV5Attack(m,target){
+ const d=stepEnemyDefinition(m),kind=d.counterKind;
+ const dc=target.col-m.col,dr=target.row-m.row;
+ if((dc&&dr)||(!dc&&!dr))return null;
+ const distance=Math.abs(dc)+Math.abs(dr),dir={dx:Math.sign(dc),dy:Math.sign(dr)};
+ const clear=singleStepRay(m,dir.dx,dir.dy,distance).some(c=>stepVariantCellMatches(c,target));
+ let choices;
+ if(kind==='fixed'||kind==='charger'){
+  if(!clear)return null;
+  const rush=kind==='charger';
+  return {type:rush?'charge':'shot',counter:rush?'rush':'projectile',v5:true,dir,
+   cells:counterPath(m,dir,rush),origin:{col:m.col,row:m.row},attackColor:'red',recover:true};
+ }
+ if(kind==='small')choices=distance===1?['melee']:[];
+ if(kind==='big')choices=distance===1?['melee','split']:distance===2?['split']:[];
+ if(kind==='fighter'||kind==='elite_fighter')choices=distance<=2?(kind==='fighter'?['parry']:['parry','wide']):[];
+ if(kind==='small_mobile'||kind==='mobile')choices=distance<=3&&clear?(kind==='small_mobile'?['laser']:['laser','fan']):[];
+ if(!choices?.length)return null;
+ const shape=choices.length===1?choices[0]:choices[monsterActionRandom()<.5?0:1];
+ const counter=shape==='split'||shape==='parry'?'parry':shape==='laser'?'laser':'melee';
+ return {type:shape==='laser'?'shot':'strike',counter,v5:true,shape,dir,
+  cells:counterV5Shape(m,dir,shape),origin:{col:m.col,row:m.row},spawnSmall:shape==='split',
+  recover:shape!=='melee'||kind!=='small'&&kind!=='big',attackColor:counter==='parry'?'yellow':'red'};
+}
+function counterV5SpawnSmall(m,p){
+ let hit;
+ for(const c of p.cells){
+  if(stepVariantCellMatches(c,player)||singleStepBlocksBullet(c.col,c.row)||
+     monsters.some(o=>o!==m&&o.hp>0&&isInMonsterFootprint(o,c.col,c.row))){hit=c;break;}
+ }
+ const choices=hit?STEP_CARDINAL.map(([dx,dy])=>({col:hit.col+dx,row:hit.row+dy})):[p.cells.at(-1)];
+ const legal=choices.filter(c=>c&&currentRoomGrid[c.col]?.[c.row]===TILE.FLOOR&&
+  !stepVariantCellMatches(c,player)&&!monsters.some(o=>o.hp>0&&isInMonsterFootprint(o,c.col,c.row)));
+ if(!legal.length)return;
+ const cell=singleStepPick(legal);
+ stepSpawnChild(m,cell.col,cell.row);
+}
+
+// 单步反制沿用原有计划、行动、武器、状态和绘制流程。这里只保存尚在飞行的敌弹。
+const COUNTER_STEP={
+ enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')==='counter',
+ bullets:[],speed:3,stun:2,
+};
+// 复用逐房推进的模板、总怪量和波次，在早期穿插各类反制对象。
+function counterRoster(stage,encounter,roster){
+ if(stage===0){
+  if(encounter===1)roster.splice(0,2,'small','fighter');
+  if(encounter===2)roster.fill('fixed');
+  if(encounter===3)roster.fill('mobile');
+  if(encounter===4)roster.fill('charger',0,2);
+ }else if(encounter%2===0){
+  roster[0]='charger';
+ }
+ for(let i=0;i<roster.length;i++)roster[i]='v5_'+roster[i];
+ if(stage>0&&encounter%2===1&&roster.includes('v5_fighter'))roster[roster.indexOf('v5_fighter')]='v5_elite_fighter';
+}
+// 即时版由时钟派发波次，单步版只在进房和玩家行动完成时派发。
+function counterAfterAction(){
+ const state=rtRunState();
+ if(!state||gameOver)return;
+ if(state.cleared){rtRunTick();return;}
+ if(hasMonstersAlive())return;
+ if(!state.pending.length&&state.nextWave<state.waves.length)rtRunQueueWave();
+ for(const entry of [...state.pending]){
+  if(!entry.cell)entry.cell=rtFindSpawnCell(6,1,{size:MONSTER_DB[entry.id].size||1,allowResources:true});
+  if(rtRunSpawn(entry))state.pending.splice(state.pending.indexOf(entry),1);
+ }
+ singleStepPlan();
+ updateFloorUI();
+}
+function counterHelp(){
+ const controls='WASD 走格 · 方向键射击 · 黄箭头逆向移动招架 · 青框起步闪避 · 侧射冲锋本体';
+ document.getElementById('start-menu-subtitle').textContent='单步反制 · 我动敌动 · 单房间逐层推进';
+ document.getElementById('start-menu-controls').textContent=controls+' · 清场后 G 前进';
+ document.getElementById('help-details').textContent=controls+'。V5 怪物使用独立副本。红格是本回合危险区，黄格逆向移动会留在原地反击。离开激光枪口或飞弹前方第一格且无伤可触发子弹时间。侧击正在冲锋的怪物使其眩晕两整回合。高级近战者的 3+3 重击没有额外预警回合。E 炸弹，Esc 设置。'+(RT_IS_ARENA?'R 重试。':'清完波次按 G 或走上梯子前进，M 查看地图，R 返回开始菜单。');
+}
+function counterMonsterHelp(id){
+ if(id.startsWith('step_v5_'))return counterV5Help({cfgId:id});
+ const kind=stepVariantKind({cfgId:id});
+ return ({fixed:'激光沿直线发射，贴枪口闪开可触发子弹时间。',mobile:'飞弹每回合前进 3 格。',small_mobile:'飞弹每回合前进 3 格。',
+  fighter:'直线斩 2 格，按来袭反方向的移动键原地招架。',charger:'每回合冲锋 3 格，侧射冲锋中的本体可打断。',
+  small:'贴身普通近战，只能躲避。',big:'贴身普通近战，死亡后分裂。',bomber:'保留自爆范围，需躲避。',
+  x:'斜向激光，紧邻枪口闪避。',cross:'十字激光，紧邻枪口闪避。'})[kind];
+}
+function counterPath(m,dir,charge=false){
+ const cells=[];
+ const v5=counterIsV5(m)||m.v5;
+ const speed=charge&&v5?COUNTER_V5_CONFIG.chargeSpeed:COUNTER_STEP.speed;
+ for(let i=1;i<=speed;i++){
+  const c=stepVariantCell(m,dir,i);
+  if(v5&&!charge){
+   if(c.col<0||c.row<0||c.col>=COLS||c.row>=ROWS)break;
+   cells.push(c);
+   if(singleStepBlocksBullet(c.col,c.row)||monsters.some(o=>o.id!==m.id&&o.hp>0&&isInMonsterFootprint(o,c.col,c.row)))break;
+   continue;
+  }
+  if(charge?!singleStepLegal(m,c.col,c.row):singleStepBlocksBullet(c.col,c.row))break;
+  cells.push(c);
+ }
+ return cells;
+}
+function counterAttack(m,target){
+ const d=stepEnemyDefinition(m);
+ if(!d)return null;
+ if(d.counterVersion===5)return counterV5Attack(m,target);
+ const kind=stepVariantKind(m);
+ const dc=target.col-m.col,dr=target.row-m.row;
+ const dir={dx:Math.sign(dc),dy:Math.sign(dr)};
+ let type=d.mode,cells,counter;
+ if(type==='blast'||type==='fan'){
+  cells=stepEnemyCells(m,target);
+  counter=type==='blast'?'blast':'laser';
+ }else{
+  if((dc&&dr)||(!dc&&!dr))return null;
+  const distance=Math.abs(dc)+Math.abs(dr);
+  if(kind==='charger'){
+   if(distance>d.range)return null;
+   cells=counterPath(m,dir,true);
+   if(cells.length<Math.min(distance,COUNTER_STEP.speed))return null;
+   counter='rush';
+  }else if(kind==='mobile'||kind==='small_mobile'){
+   if(distance>Math.max(d.chase,d.range+COUNTER_STEP.speed)||singleStepRay(m,dir.dx,dir.dy,distance).length<distance)return null;
+   cells=counterPath(m,dir);
+   counter='projectile';
+  }else{
+   counter=kind==='fighter'?'parry':kind==='fixed'?'laser':'melee';
+   type=counter==='laser'?'shot':'strike';
+   const range=counter==='laser'?Math.max(COLS,ROWS):counter==='parry'?2:1;
+   cells=singleStepRay(m,dir.dx,dir.dy,range);
+  }
+ }
+ if(!cells.length||(!['projectile','rush'].includes(counter)&&!cells.some(c=>stepVariantCellMatches(c,target))))return null;
+ return {type,counter,dir,cells,origin:{col:m.col,row:m.row},attackColor:counter==='parry'?'yellow':'red'};
+}
+function counterResolve(m,p){
+ if(p.v5&&p.shape)return {...p,cells:counterV5Shape(m,p.dir,p.shape)};
+ if(p.type==='fan'||p.type==='blast')return null;
+ const cells=p.counter==='rush'?counterPath(m,p.dir,true):p.counter==='projectile'?counterPath(m,p.dir):
+  singleStepRay(m,p.dir.dx,p.dir.dy,p.counter==='laser'?Math.max(COLS,ROWS):p.counter==='parry'?2:1);
+ return {...p,cells:cells.slice(0,p.cells.length)};
+}
+function counterNotice(m,text,at=performance.now()){
+ damageNumbers.push({x:m.px,y:m.py-12,text,life:.65,maxLife:.65,showAt:at,vx:0,vy:-14,color:'#ffe382'});
+ recordRunStat('interrupts');
+}
+function counterParry(dir){
+ for(const m of monsters){
+  const p=singleStepAttackPreview(m);
+  if(p?.counter!=='parry'||p.dir.dx!==-dir.dx||p.dir.dy!==-dir.dy||!p.cells.some(c=>stepVariantCellMatches(c,player)))continue;
+  SINGLE_STEP.plans.set(m.id,{type:'counter-parried',cells:[]});
+  counterNotice(m,'招架反击');
+  SFX.hit();
+  weaponDamageMonster(m,playerStats.attack*STEP_BASE_STATS.fireRate,performance.now(),0);
+  return true;
+ }
+ return false;
+}
+function counterSideHit(m,at,dir){
+ const p=SINGLE_STEP.plans.get(m.id);
+ if(!dir||m.hp<=0||!p?.charging||dir.dx*p.dir.dx+dir.dy*p.dir.dy!==0)return;
+ delete m.arenaDelayedMove;
+ // 普通射击的当回合还要结算一次敌方行动。时停或额外射击没有该次结算。
+ const skip=Number(!SINGLE_STEP.bonus&&!arenaEffects.freeAction);
+ SINGLE_STEP.plans.set(m.id,{type:'counter-stun',remaining:COUNTER_STEP.stun+skip,cells:[]});
+ counterNotice(m,'打断',at);
+}
+function counterNext(m,p){
+ if(p.type==='counter-newborn')return null;
+ if(p.type==='counter-stun')return p.remaining>1?{...p,remaining:p.remaining-1}:null;
+ const speed=p.v5?COUNTER_V5_CONFIG.chargeSpeed:COUNTER_STEP.speed;
+ if(p.counter==='rush'&&p.cells.length===speed&&stepVariantCellMatches(m,p.cells.at(-1))){
+  const cells=counterPath(m,p.dir,true);
+  if(cells.length)return {...p,charging:true,cells,origin:{col:m.col,row:m.row}};
+ }
+ if(p.type==='counter-parried'||p.counter&&(p.recover??stepEnemyDefinition(m).recover))return {type:'recover',cells:[]};
+ return null;
+}
+function counterLaserFirst(m,p,c){
+ if(p.counter!=='laser'&&!(p.type==='boss-phase'&&p.stage==='beam'))return false;
+ return p.cells.some(q=>stepVariantCellMatches(q,c))&&singleStepFootprint(m).some(q=>Math.max(Math.abs(q.col-c.col),Math.abs(q.row-c.row))===1);
+}
+function counterFly(b,cells,launch=false){
+ if(!cells.length&&!stepVariantCellMatches(player,b))return;
+ const hit=(!launch&&stepVariantCellMatches(player,b))?b:cells.find(c=>stepVariantCellMatches(c,player));
+ const to=hit||cells.at(-1);
+ if(!to)return;
+ const blocked=b.v5&&singleStepBlocksBullet(to.col,to.row);
+ const occupied=b.v5&&monsters.some(o=>o.id!==b.id&&o.hp>0&&isInMonsterFootprint(o,to.col,to.row));
+ const continues=!hit&&!blocked&&!occupied&&cells.length===COUNTER_STEP.speed&&counterPath({...to,v5:b.v5,id:b.id},b.dir).length>0;
+ singleStepVisualShot(b,to,false,b.dir,{impact:!continues});
+ if(blocked&&tileData[to.col+','+to.row])weaponDamageTerrain(to.col,to.row);
+ if(hit){
+  if(tileData[player.col+','+player.row])weaponDamageTerrain(player.col,player.row);
+  else damagePlayer(1,b.id);
+ }else if(continues){
+  const shot=SINGLE_STEP.shots.at(-1);
+  COUNTER_STEP.bullets.push({...to,id:b.id,v5:b.v5,dir:b.dir,showAt:shot.start+shot.travel});
+ }
+}
+function counterAdvanceBullets(old,moved,avoided){
+ let count=0;
+ for(const b of COUNTER_STEP.bullets.splice(0)){
+  const cells=counterPath(b,b.dir);
+  if(moved&&cells.length&&stepVariantCellMatches(old,cells[0])&&!cells.some(c=>stepVariantCellMatches(c,player))){
+   count++;
+   const shooter=monsters.find(m=>m.id===b.id);
+   if(shooter)avoided.push(shooter);
+  }
+  counterFly(b,cells);
+ }
+ return count;
+}
+function counterDrawBullets(now){
+ for(const b of COUNTER_STEP.bullets){
+  if(now<b.showAt)continue;
+  const p=gridToPixel(b.col,b.row);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(b.dir.dy,b.dir.dx));
+  scrapDraw('remote',-6.6,-7.5,13.2,15);ctx.restore();
+ }
+}
+function counterMonsterName(m){
+ if(!COUNTER_STEP.enabled)return m.name;
+ const plan=SINGLE_STEP.plans.get(m.id);
+ if(plan?.type==='counter-stun')return m.name+' · 晕 '+plan.remaining;
+ if(plan?.counter==='rush')return m.name+(plan.charging?' · 冲锋中':' · 蓄力');
+ if(plan?.counter==='parry'&&singleStepAttackPreview(m)?.cells.some(c=>stepVariantCellMatches(c,player))){
+  const {dx,dy}=plan.dir;
+  return m.name+' · '+(dx>0?'A':dx<0?'D':dy>0?'W':'S')+' 招架';
+ }
+ return m.name;
+}
+function counterDrawCues(){
+ ctx.save();
+ const outline=c=>{
+  const q=cellRect(c.col,c.row);
+  ctx.lineWidth=1;ctx.strokeStyle='#72ffed';ctx.strokeRect(q.xL+1.5,q.yT+1.5,q.w-3,q.h-3);
+ };
+ for(const b of COUNTER_STEP.bullets){
+  const first=counterPath(b,b.dir)[0];if(first)outline(first);
+ }
+ for(const m of monsters){
+  const p=singleStepAttackPreview(m);
+  if(!p)continue;
+  if(p.counter==='parry'){
+   const {dx,dy}=p.dir;
+   for(const c of p.cells){
+    const q=cellRect(c.col,c.row);
+    ctx.save();ctx.translate(q.cx-dx*CELL*.36,q.cy-dy*CELL*.36);ctx.rotate(Math.atan2(dy,dx));
+    ctx.strokeStyle='#ffdf77';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-1,-3);ctx.lineTo(2,0);ctx.lineTo(-1,3);ctx.stroke();ctx.restore();
+   }
+  }
+  else if(p.counter==='laser'||p.stage==='beam')for(const c of p.cells)if(counterLaserFirst(m,p,c))outline(c);
+ }
+ ctx.restore();
+}
+
 // 即时走格适配层。仅 realtime 模式运行；旧版调度、配置和测试入口继续保留。
-const RT={enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')!=='interrupt',
+const RT={enabled:!RT_IS_ARENA&&!COUNTER_STEP.enabled&&new URLSearchParams(location.search).get('rules')!=='interrupt',
  gun:'magazine',clock:0,world:0,nextBeat:RT_CONFIG.beatSeconds,freeze:0,moveReady:0,
  ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,pistolCharge:1,held:new Set(),motion:null,enemyMotions:[],traces:[],
  plans:new Map(),room:null,lastFrame:null,padHeld:new Set(),healthUntil:0};
@@ -11629,6 +11987,7 @@ updateUI=function(){const result=rtLegacy.ui();if(RT.enabled)rtRecoveryStat();re
 function rtClearHeld(){RT.held.clear();RT.padHeld.clear();}
 function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;stepTimeFx.precise=null;rtSyncPlans();}
 singleStepReset=function(){
+ COUNTER_STEP.bullets.length=0;
  const charge=RT.charge;rtLegacy.reset();if(!RT.enabled)return;
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
  RT.charge=charge;SINGLE_STEP.bonus=0;arenaEffects.moveCredit=arenaEffects.shootCredit=0;
@@ -11773,8 +12132,8 @@ function rtEnemyTick(){
  }
  rtSyncPlans();
 }
-stepTestHooks.onDirectWeaponHit=function(m,at){
- if(!RT.enabled)return rtLegacy.direct?.(m,at);
+stepTestHooks.onDirectWeaponHit=function(m,at,dir){
+ if(!RT.enabled)return rtLegacy.direct?.(m,at,dir);
  // 即时版统一由伤害入口扣打断条；普通黄招不再一击打断。
 };
 function rtBreakMonster(m,state){
@@ -11981,7 +12340,7 @@ const rtStyle=document.createElement('style');rtStyle.textContent=`
 .rt-skill{position:relative;width:48px;height:48px;border:2px solid #79c7d6;background:#20313d;overflow:hidden;flex:none}.rt-skill i{position:absolute;bottom:0;left:0;width:100%;background:#438d9f;transition:none}.rt-skill span{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:12px}.rt-skill.ready{border-color:#c0ffe8}.rt-skill.ready i{background:#277b63}
 #rt-state{min-width:130px}.realtime-grid #step-benefit{display:none}.rt-choice{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}.rt-choice select{background:#142c36;color:#e5f7ff;padding:7px;border:1px solid #558794}.rt-choice label{font-size:14px}
 `;document.head.append(rtStyle);
-const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>';
+const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="counter">单步反制版</option><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>';
 document.getElementById('start-menu-controls').before(rtChoices);document.getElementById('rt-mode').value=RT.enabled?'realtime':'interrupt';
 document.getElementById('rt-mode').onchange=event=>rtSetMode(event.target.value==='realtime');
 document.getElementById('rt-weapon').onchange=event=>{RT.gun=event.target.value;};
@@ -11995,11 +12354,11 @@ function rtUpdateHUD(){
  rtRecoveryStat();
 }
 startGameFromMenu=function(){
- if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value!=='interrupt');RT.gun=document.getElementById('rt-weapon').value;}
+ if(!RT_IS_ARENA){rtSetMode(!COUNTER_STEP.enabled&&document.getElementById('rt-mode').value!=='interrupt');RT.gun=document.getElementById('rt-weapon').value;}
  if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.pistolCharge=1;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
  rtLegacy.start();
 };
-updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)return;
+updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(COUNTER_STEP.enabled)return counterHelp();if(!RT.enabled)return;
  const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
  document.getElementById('start-menu-subtitle').textContent='即时走格 · 可选弹匣枪／回充枪／蓄力枪／无限弹药手枪';
  document.getElementById('start-menu-controls').textContent=text;
@@ -12578,7 +12937,7 @@ const RT_RUN_CONFIG={
 ;
 // 新版单线单局。旧版楼层对象保持原引用，切换规则时完整恢复。
 const RT_RUN={legacyFloors:null,linearFloors:null,initializing:false,flights:[],deferred:[],leaving:false,confirmRoom:null,oldCoinLimit:99,oldLocks:new Map()};
-function rtRunActive(){return RT.enabled&&!RT_IS_ARENA&&!RT_RUN.initializing;}
+function rtRunActive(){return (RT.enabled||COUNTER_STEP.enabled)&&!RT_IS_ARENA&&!RT_RUN.initializing;}
 function rtRunRoom(){return currentFloor?.rooms.find(r=>r.id===currentRoomId);}
 function rtRunState(){return rtRunRoom()?._rtRun;}
 function rtRunRandom(min,max){return min+Math.floor(Math.random()*(max-min+1));}
@@ -12591,13 +12950,14 @@ function rtRunBuild(){
   let encounter=0;
   for(const [within,type]of stage.order.entries()){
    const number=++index,roster=type==='normal'?stage.rosters[encounter++].slice():[];
+   if(COUNTER_STEP.enabled&&roster.length)counterRoster(stageIndex,encounter,roster);
    // 模板与遭遇一起选：教学和2×2 Boss使用宽场地，混编才启用掩体和不规则轮廓。
    const choices=type!=='normal'||encounter===1?[RT_RUN_CONFIG.templates[1]]:RT_RUN_CONFIG.templates;
    const template=choices[rtRunRandom(0,choices.length-1)],grid=rtRunGrid(template);
    // 整顿房保持空地，商品与固定价格格不能被战斗模板的木箱遮住。
    if(type==='shop'||type==='treasure')for(const column of grid)for(let r=0;r<column.length;r++)column[r]=TILE.FLOOR;
    const room={id:'rt_room_'+number,type,tplKey:'rt_'+template.id,grid,doors:{up:null,down:null,left:null,right:null},locked:false,
-    stage:stageIndex+1,within:within+1,roster,boss:stage.boss,_groundItems:[],_groundResources:[],
+    stage:stageIndex+1,within:within+1,roster,boss:COUNTER_STEP.enabled?counterV5Id(stage.boss):stage.boss,_groundItems:[],_groundResources:[],
     roomClearDrop:{resourceDropTable:type==='normal'?'resource_drop_room_clear_default':'resource_drop_room_clear_boss',itemDropTable:'item_drop_boss_room'}};
    floors[number]={floorNum:number,name:'第'+(stageIndex+1)+'大层',startRoomId:room.id,rooms:[room],shopRoomIds:type==='shop'?[room.id]:[],
     stage:stageIndex+1,shopModifier:{type:'multiply',value:stage.shopMultiplier},layout:{[room.id]:{gx:0,gy:0}}};
@@ -12639,8 +12999,8 @@ rtSetMode=function(enabled){
  scrapHudKey='';
  rtRunMode(enabled);rtRunCatalog();
  if(!RT_IS_ARENA&&RT_RUN.legacyFloors){
-  if(enabled&&!wasLinear){rtRunBuild();enterFloor(1);}
-  else if(!enabled&&wasLinear){allFloors=RT_RUN.legacyFloors;currentFloor=null;enterFloor(1);}
+  if(rtRunActive()&&(!wasLinear||!!rtRunState()?.counter!==COUNTER_STEP.enabled)){rtRunBuild();enterFloor(1);}
+  else if(!rtRunActive()&&wasLinear){allFloors=RT_RUN.legacyFloors;currentFloor=null;enterFloor(1);}
  }
 };
 const rtRunFloorLoad=loadOrGenerateFloors;
@@ -12676,10 +13036,14 @@ enterFloor=function(number){
  const entry={col:6,row:5},p=gridToPixel(entry.col,entry.row);Object.assign(player,entry,{px:p.x,py:p.y,targetPx:null,targetPy:null,invincibleSteps:0});
  const waves=room.type==='normal'?rtRunWaves(room.roster):room.type==='boss'?[[room.boss]]:[];
  room._rtRun={waves,nextWave:0,pending:[],gapUntil:0,cleared:false,stairsAt:null,ladder:null,coins:[],enteredAt:RT.clock};
- inCombat=waves.length>0;visitedRooms.add(room.id);initTileData();resetTurnAP();rtNewRoom();rtClearHeld();RT.motion=null;RT.healthUntil=0;resetItemRoomEffects();arenaEffects.roomHadEnemies=waves.length>0;
+ room._rtRun.counter=COUNTER_STEP.enabled;
+ inCombat=waves.length>0;visitedRooms.add(room.id);initTileData();resetTurnAP();
+ if(COUNTER_STEP.enabled)singleStepReset();else rtNewRoom();
+ rtClearHeld();RT.motion=null;RT.healthUntil=0;resetItemRoomEffects();arenaEffects.roomHadEnemies=waves.length>0;
  if(room.type==='treasure')spawnTreasureRoomItem();
  if(room.type==='shop'){rollShopSlots(room,number);spawnShopGoods(room);}
  if(waves.length)rtRunQueueWave();else rtRunClear();
+ if(COUNTER_STEP.enabled)counterAfterAction();
  updateFloorUI();updateResourceUI();updateUI();if(gameStarted){showFloorBanner('第'+room.stage+'大层 · '+number+'/25');SFX.floor();}
 };
 function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
@@ -12702,7 +13066,7 @@ function rtRunQueueWave(){
  });state.gapUntil=null;
 }
 function rtRunCoinAmount(kind,stage=1){const c=RT_RUN_CONFIG.coins[kind];return Math.random()<c.chance?rtRunRandom(c.min,c.max)+(kind==='boss'?(stage-1)*6:0):0;}
-function rtRunMonsterCoin(m){return rtRunCoinAmount(m.aiType?.startsWith('boss_')?'boss':m.cfgId==='step_small'?'small':['step_big','step_fighter'].includes(m.cfgId)?'heavy':'normal',currentFloor?.stage||1);}
+function rtRunMonsterCoin(m){const id=counterSourceId(m);return rtRunCoinAmount(m.aiType?.startsWith('boss_')?'boss':id==='step_small'?'small':['step_big','step_fighter'].includes(id)?'heavy':'normal',currentFloor?.stage||1);}
 function rtRunSpawn(entry){
  const cfg=MONSTER_DB[entry.id];
  // 安全距离只用于第一次选点。预告后玩家靠近不构成占格冲突，不能因此取消或延期。
@@ -12713,7 +13077,7 @@ function rtRunSpawn(entry){
  const created=stepSpawnOriginal(entry.id,tags,null,entry.cell,{roomSpawn:false});
  const m=created&&monsters.find(m=>!before.has(m.id)&&m.cfgId===entry.id&&m.col===entry.cell.col&&m.row===entry.cell.row);
  if(!m){entry.start=RT.world;entry.due=RT.world+RT_RUN_CONFIG.spawnWarningSeconds;return false;}
- entry.spawnedId=m.id;m._rtCoin=rtRunMonsterCoin(m);rtSyncPlans();return true;
+ entry.spawnedId=m.id;m._rtCoin=rtRunMonsterCoin(m);if(!COUNTER_STEP.enabled)rtSyncPlans();return true;
 }
 function rtRunTick(){
  if(!rtRunActive())return;const state=rtRunState();if(!state)return;rtFlushDeferred();
@@ -12725,7 +13089,7 @@ function rtRunTick(){
     else rtRunClear();
    }
   }
- }else if(!state.ladder&&RT.clock>=state.stairsAt){
+ }else if(!state.ladder&&(COUNTER_STEP.enabled||RT.clock>=state.stairsAt)){
   const candidates=rtRunFloorCells().filter(c=>!(c.col===player.col&&c.row===player.row)&&!itemsOnGround.some(i=>i.col===c.col&&i.row===c.row)&&!resourcesOnGround.some(i=>i.col===c.col&&i.row===c.row));
   candidates.sort((a,b)=>Math.abs(a.col-6)+Math.abs(a.row-1)-Math.abs(b.col-6)-Math.abs(b.row-1));
   if(candidates.length){state.ladder=candidates[0];currentRoomGrid[state.ladder.col][state.ladder.row]=TILE.LADDER;}
@@ -12771,7 +13135,7 @@ function rtRunAdvance(){
  if(unclaimed.length&&RT_RUN.confirmRoom!==room.id){RT_RUN.confirmRoom=room.id;damageNumbers.push({x:player.px,y:player.py-16,text:'有未领取道具，再按G确认离开',life:2,maxLife:2,vx:0,vy:0,color:'#ffe08a'});return false;}
  rtRunBankCoins();RT_RUN.leaving=true;
  const target=project(player.px,player.py),now=performance.now();
- RT_RUN.flights.push(...rtRunState().coins.map(c=>({...c,to:target,start:now,duration:220})));
+ if(!COUNTER_STEP.enabled)RT_RUN.flights.push(...rtRunState().coins.map(c=>({...c,to:target,start:now,duration:220})));
  const next=currentFloor.floorNum+1;RT_RUN.confirmRoom=null;
  if(next>25)triggerVictoryScreen();else enterFloor(next);
  RT_RUN.leaving=false;return true;
@@ -12899,7 +13263,12 @@ drawResourcesOnGround=function(){
  for(const coin of all.filter(r=>RESOURCE_DB[r.cfgId]?.type==='coin')){const p=gridToPixel(coin.col,coin.row);rtRunDrawCoin(coin,project(p.x,p.y));}
 };
 const rtRunScrapHUD=scrapUpdateHUD;
-scrapUpdateHUD=function(){rtRunScrapHUD();if(!RT.enabled)return;
+scrapUpdateHUD=function(){rtRunScrapHUD();
+ if(COUNTER_STEP.enabled&&rtRunActive()){
+  const el=document.getElementById('scrap-floor'),text='第'+(currentFloor?.stage||1)+'大层 · '+(currentFloor?.floorNum||1)+'/25'+(rtRunState()?.cleared?' · G 前进':' [M]');
+  if(el.textContent!==text)el.textContent=text;
+ }
+ if(!RT.enabled)return;
  const resources=document.getElementById('scrap-res');
  if(!resources.querySelector('[data-rt-coins]'))resources.innerHTML='<span class="scrap-panel" data-rt-coins>'+scrapIcon('coin',22,25)+' <span>'+playerResources.coins+'</span></span>';
  else {const value=resources.firstElementChild.lastElementChild;if(value.textContent!==String(playerResources.coins))value.textContent=playerResources.coins;}
@@ -13191,7 +13560,7 @@ const TO_CONFIG={
 }
 ;
 // 限时激战：独立玩法层；复用走格、弹道、敌人招式及物品，旧即时版不进入本模块的分支。
-const TO={enabled:!RT_IS_ARENA&&!['realtime','interrupt'].includes(new URLSearchParams(location.search).get('rules')),room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
+const TO={enabled:!RT_IS_ARENA&&!['realtime','interrupt','counter'].includes(new URLSearchParams(location.search).get('rules')),room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
 function toActive(){return TO.enabled&&RT.enabled;}
 // 每个玩法重新应用各自生命配置；不修改旧即时版与单步版的配置对象。
 const toBaseEncounterStats=rtEncounterStats;
@@ -13282,8 +13651,8 @@ function toCatalog(){
   document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒（仅普通场）；Boss场无倒计时，Boss死亡立即停止补怪并取消出生预告，清完现有小怪后结算。普通场累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。两种一枪怪交替补入，每4只穿插1只普通怪；Boss场也补入一枪怪。红招充能1秒，仅最后0.3秒闪避可触发子弹时间。Esc打开设置并暂停，再按Esc或选择返回游戏继续。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
  }
  document.body.classList.toggle('timed-onslaught',toActive());
- const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive();if(toActive())weapon.value='pistol';
- if(RT_IS_ARENA){arenaControl('gun').disabled=toActive();if(toActive())arenaControl('gun').value='pistol';}
+ const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive()||COUNTER_STEP.enabled;if(toActive())weapon.value='pistol';
+ if(RT_IS_ARENA){arenaControl('gun').disabled=toActive()||COUNTER_STEP.enabled;if(toActive())arenaControl('gun').value='pistol';}
  for(const select of [weapon,...(RT_IS_ARENA?[arenaControl('gun')]:[])]){const pistol=select.querySelector('option[value="pistol"]');if(pistol)pistol.textContent=toActive()?'手枪（6发自动回弹）':'手枪（无限弹药）';}
  if(typeof toHUD!=='undefined')toLayout();
 }
@@ -13293,7 +13662,8 @@ const toBaseSetMode=rtSetMode;
 rtSetMode=function(enabled){for(const [id,item]of TO.removed)if(!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(item);toBaseSetMode(enabled);toCatalog();};
 function toSetMode(mode){
  const changed=TO.enabled!==(mode==='onslaught'),wasRealtime=RT.enabled;TO.enabled=mode==='onslaught';if(changed)TO.room=null;toCloseEvent();
- rtSetMode(mode!=='interrupt'&&mode!=='classic');if(toActive())RT.gun='pistol';recalcAllStats();if(changed){RT.pistolCharge=1;if(toActive())toResetAmmo();}
+ COUNTER_STEP.enabled=mode==='counter';
+ rtSetMode(!COUNTER_STEP.enabled&&mode!=='interrupt'&&mode!=='classic');if(toActive())RT.gun='pistol';recalcAllStats();if(changed){RT.pistolCharge=1;if(toActive())toResetAmmo();}
  if(changed&&wasRealtime&&RT.enabled&&!RT_IS_ARENA&&RT_RUN.legacyFloors){rtRunBuild();enterFloor(1);}
 }
 
@@ -13561,7 +13931,7 @@ const toStyle=document.createElement('style');toStyle.textContent=`
 #onslaught-event{position:fixed;inset:0;margin:auto;padding:22px;box-sizing:border-box;width:min(540px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto}#onslaught-event h2{font-size:22px;margin:0 0 12px}#onslaught-event h3{margin:12px 0}#onslaught-event p{line-height:1.6;margin-bottom:12px}
 .custom-arena-page:not(.timed-onslaught) #onslaught-arena-options{display:none}#onslaught-total{width:65px}
 `;document.head.append(toStyle);
-const toMode=document.getElementById('rt-mode');toMode.prepend(new Option(TO_CONFIG.name,TO_CONFIG.id));toMode.value=TO.enabled?'onslaught':RT.enabled?'realtime':'interrupt';
+const toMode=document.getElementById('rt-mode');toMode.prepend(new Option(TO_CONFIG.name,TO_CONFIG.id));toMode.value=COUNTER_STEP.enabled?'counter':TO.enabled?'onslaught':RT.enabled?'realtime':'interrupt';
 toMode.onchange=e=>toSetMode(e.target.value);
 const toBaseStart=startGameFromMenu;
 startGameFromMenu=function(){if(!RT_IS_ARENA)toSetMode(toMode.value);const r=toBaseStart();if(toActive())toResetAmmo();toCatalog();return r;};

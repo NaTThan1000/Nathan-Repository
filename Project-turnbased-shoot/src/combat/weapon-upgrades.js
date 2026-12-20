@@ -270,7 +270,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
     if (!ignoresTerrain && singleStepBlocksBullet(col,row)) {
       const direct=coveredTarget&&(lob||body==='energy'||shells.includes('arc')||shells.includes('blast'))?coveredTarget:null;
       if(direct){
-       hit.add(direct.id);weaponDamageMonster(direct,damage,at,lane);stepTestHooks.onDirectWeaponHit?.(direct,at);
+       hit.add(direct.id);weaponDamageMonster(direct,damage,at,lane);stepTestHooks.onDirectWeaponHit?.(direct,at,{dx,dy});
        if(ammunition.includes('poison')&&direct.hp>0)direct.weaponPoison={steps:3,firstStep:SINGLE_STEP.step+1,damage:Math.max(1,Math.round(damage*.25)),appliedAt:at};
        for(const effect of ammunition)stepTestHooks.onWeaponHit?.(direct,cell,{dx,dy,damage,at,lane,ammo:effect});
       }
@@ -290,7 +290,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
     }
     hit.add(m.id);
     weaponDamageMonster(m,damage,at,lane);
-    stepTestHooks.onDirectWeaponHit?.(m,at);
+    stepTestHooks.onDirectWeaponHit?.(m,at,{dx,dy});
     if (ammunition.includes('poison') && m.hp > 0 && monsters.includes(m)) {
       m.weaponPoison = {steps:3, firstStep:m.weaponPoison?.firstStep ?? SINGLE_STEP.step+1,
         damage:Math.max(1,Math.round(damage*.25)), appliedAt:at};

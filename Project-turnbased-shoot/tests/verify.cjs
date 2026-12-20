@@ -32,6 +32,7 @@ async function verify(){
     run('tests/world-ui.browser.cjs');
     run('tests/bullet-time.browser.cjs',{BULLET_TIME_TEST_HTML:prototype});
     run('tests/custom-arena.browser.cjs');
+    run('tests/counter-step.browser.cjs');
     run('tests/realtime-grid.browser.cjs');
     run('tests/realtime-preview.browser.cjs');
     run('tests/realtime-run.browser.cjs');

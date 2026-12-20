@@ -224,7 +224,8 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   check(currentRoomGrid[6][1]===TILE.LADDER&&currentFloor===bossFloor&&!itemRoom.bossLadderPending,'实际移动离开后才开启梯口');
   itemRoom.roomClearDrop=originalClearDrop;itemRoom.itemDropped=false;
   m=stepFixture();const itemId=Object.keys(ITEMS_DB).find(k=>!playerInventory.includes(k)&&ITEMS_DB[k].effects?.attack);if(itemId){recalcAllStats();spawnItemOnGrid(2,2,itemId);const attack=playerStats.attack;singleStepAct('move','up');check(playerInventory.includes(itemId)&&playerStats.attack>attack,'正式版道具自动拾取与攻击加成');}
-  check(Object.keys(STEP_ENEMIES).length===10&&STEP_ENEMIES.small_mobile.hp===2,'原九种怪物与新增小移动射手配置');
+  check(Object.values(STEP_ENEMIES).filter(d=>d.counterVersion!==5).length===10&&STEP_ENEMIES.small_mobile.hp===2,'原九种怪物与新增小移动射手配置');
+  check(Object.values(STEP_ENEMIES).filter(d=>d.counterVersion===5).length===8,'八种V5普通怪副本');
   check(Object.values(SQUAD_TEMPLATES.squads).filter(s=>s.roomTypes.includes('normal')).every(s=>s.monsters.every(id=>id.startsWith('step_'))),'普通房间小队全部替换');
   m=stepFixture('step_mobile',3,4);check(SINGLE_STEP.plans.get(m.id).type==='chase','射手暂定四方向，不在对角攻击');
   m=stepFixture('step_mobile',5,5);check(JSON.stringify(stepEnemyChase(m))===JSON.stringify({col:4,row:5}),'横向距离较大先沿横轴靠近');

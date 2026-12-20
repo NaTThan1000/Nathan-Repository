@@ -4,7 +4,7 @@ updateStepCombatHelp(true);
 const STEP_RED_ATTACK_CHANCE = .35;
 const stepVariantKind = m => {
   const definition = stepEnemyDefinition(m);
-  return definition?.arenaStages || definition?.id.replace(/^step_/,'');
+  return definition?.counterKind || definition?.arenaStages || definition?.id.replace(/^step_/,'');
 };
 const stepVariantCellMatches = (a,b) => a.col===b.col && a.row===b.row;
 
@@ -38,6 +38,7 @@ function stepVariantSpecial(m,dir,shape,nativeType,cells=stepVariantShape(m,dir,
 
 const stepVariantPreviousAttack = stepEnemyAttackPlan;
 stepEnemyAttackPlan = function(m,target) {
+  if (COUNTER_STEP.enabled) return counterAttack(m,target);
   if (!stepAttackVariantsEnabled) return stepVariantPreviousAttack(m,target);
   const kind=stepVariantKind(m);
   if (!kind || kind==='x' || kind==='cross') return null;
@@ -66,6 +67,7 @@ stepEnemyAttackPlan = function(m,target) {
 
 const stepVariantPreviousPlan = stepEnemyPlan;
 stepEnemyPlan = function(m,forceChase) {
+  if (COUNTER_STEP.enabled) return stepVariantPreviousPlan(m,forceChase);
   const kind=stepVariantKind(m);
   if (!stepAttackVariantsEnabled || (kind!=='x'&&kind!=='cross')) return stepVariantPreviousPlan(m,forceChase);
   const choices=[],fallback=[];
@@ -83,6 +85,7 @@ stepEnemyPlan = function(m,forceChase) {
 
 const stepVariantPreviousResolve = singleStepResolvePlan;
 singleStepResolvePlan = function(m,plan,options) {
+  if (plan.type==='counter-stun'||plan.type==='counter-parried') return plan;
   if (['interrupted','prepare','early-warning'].includes(plan.type)||['dash-strike','teleport'].includes(plan.shape)) return plan;
   const resolved=stepVariantPreviousResolve(m,plan,options);
   if (resolved.type!=='variant-attack') return resolved;
@@ -127,6 +130,7 @@ stepTestHooks.isArenaAttack = plan => plan?.type==='variant-attack'||stepVariant
 
 const stepVariantPreviousNext = stepTestHooks.nextEnemyPlan;
 stepTestHooks.nextEnemyPlan = function(m,plan) {
+  if (COUNTER_STEP.enabled && stepEnemyDefinition(m)) return counterNext(m,plan);
   if (stepAttackVariantsEnabled && m.hp>0) {
     if(plan.type==='early-warning')return plan.remaining>1 ? {...plan,remaining:plan.remaining-1} : plan.attack;
     if (plan.type==='interrupted') return {type:'recover',cells:[]};
@@ -145,7 +149,8 @@ stepTestHooks.nextEnemyPlan = function(m,plan) {
   return stepVariantPreviousNext?.(m,plan);
 };
 
-stepTestHooks.onDirectWeaponHit = function(m,at) {
+stepTestHooks.onDirectWeaponHit = function(m,at,dir) {
+  if (COUNTER_STEP.enabled) return counterSideHit(m,at,dir);
   if (!STEP_ATTACK_REWARDS_ENABLED || !stepAttackVariantsEnabled || SINGLE_STEP.bonus || arenaEffects.freeAction ||
       m.hp<=0) return;
   const plan=singleStepAttackPreview(m,{ignorePause:true});
@@ -183,6 +188,7 @@ function stepConfigureWarning(m,attack) {
 const stepWarningPreviousWindup=stepTestHooks.isEnemyWindup;
 stepTestHooks.isEnemyWindup=plan=>plan?.type==='early-warning'||stepWarningPreviousWindup?.(plan);
 function stepInterruptCells(m,plan) {
+  if (COUNTER_STEP.enabled) return [];
   const definition=stepEnemyDefinition(m);
   const rule=definition?.arenaBossRole ? undefined : definition?.attacks?.yellow?.interrupt;
   if(!plan||plan.attackColor!=='yellow'||rule==='none')return [];

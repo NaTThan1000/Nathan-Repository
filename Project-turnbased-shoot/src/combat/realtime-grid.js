@@ -1,5 +1,5 @@
 // 即时走格适配层。仅 realtime 模式运行；旧版调度、配置和测试入口继续保留。
-const RT={enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')!=='interrupt',
+const RT={enabled:!RT_IS_ARENA&&!COUNTER_STEP.enabled&&new URLSearchParams(location.search).get('rules')!=='interrupt',
  gun:'magazine',clock:0,world:0,nextBeat:RT_CONFIG.beatSeconds,freeze:0,moveReady:0,
  ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,pistolCharge:1,held:new Set(),motion:null,enemyMotions:[],traces:[],
  plans:new Map(),room:null,lastFrame:null,padHeld:new Set(),healthUntil:0};
@@ -49,6 +49,7 @@ updateUI=function(){const result=rtLegacy.ui();if(RT.enabled)rtRecoveryStat();re
 function rtClearHeld(){RT.held.clear();RT.padHeld.clear();}
 function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;stepTimeFx.precise=null;rtSyncPlans();}
 singleStepReset=function(){
+ COUNTER_STEP.bullets.length=0;
  const charge=RT.charge;rtLegacy.reset();if(!RT.enabled)return;
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
  RT.charge=charge;SINGLE_STEP.bonus=0;arenaEffects.moveCredit=arenaEffects.shootCredit=0;
@@ -193,8 +194,8 @@ function rtEnemyTick(){
  }
  rtSyncPlans();
 }
-stepTestHooks.onDirectWeaponHit=function(m,at){
- if(!RT.enabled)return rtLegacy.direct?.(m,at);
+stepTestHooks.onDirectWeaponHit=function(m,at,dir){
+ if(!RT.enabled)return rtLegacy.direct?.(m,at,dir);
  // 即时版统一由伤害入口扣打断条；普通黄招不再一击打断。
 };
 function rtBreakMonster(m,state){
@@ -401,7 +402,7 @@ const rtStyle=document.createElement('style');rtStyle.textContent=`
 .rt-skill{position:relative;width:48px;height:48px;border:2px solid #79c7d6;background:#20313d;overflow:hidden;flex:none}.rt-skill i{position:absolute;bottom:0;left:0;width:100%;background:#438d9f;transition:none}.rt-skill span{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:12px}.rt-skill.ready{border-color:#c0ffe8}.rt-skill.ready i{background:#277b63}
 #rt-state{min-width:130px}.realtime-grid #step-benefit{display:none}.rt-choice{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}.rt-choice select{background:#142c36;color:#e5f7ff;padding:7px;border:1px solid #558794}.rt-choice label{font-size:14px}
 `;document.head.append(rtStyle);
-const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>';
+const rtChoices=document.createElement('div');rtChoices.className='rt-choice';rtChoices.innerHTML='<label>玩法 <select id="rt-mode"><option value="counter">单步反制版</option><option value="realtime">即时走格版</option><option value="interrupt">黄格打断红格闪避版</option></select></label><label>枪械 <select id="rt-weapon"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>';
 document.getElementById('start-menu-controls').before(rtChoices);document.getElementById('rt-mode').value=RT.enabled?'realtime':'interrupt';
 document.getElementById('rt-mode').onchange=event=>rtSetMode(event.target.value==='realtime');
 document.getElementById('rt-weapon').onchange=event=>{RT.gun=event.target.value;};
@@ -415,11 +416,11 @@ function rtUpdateHUD(){
  rtRecoveryStat();
 }
 startGameFromMenu=function(){
- if(!RT_IS_ARENA){rtSetMode(document.getElementById('rt-mode').value!=='interrupt');RT.gun=document.getElementById('rt-weapon').value;}
+ if(!RT_IS_ARENA){rtSetMode(!COUNTER_STEP.enabled&&document.getElementById('rt-mode').value!=='interrupt');RT.gun=document.getElementById('rt-weapon').value;}
  if(RT.enabled){RT.clock=0;RT.ammo=RT_CONFIG.magazine;RT.pistolCharge=1;RT.reload=RT.recharge=RT.charge=RT.moveReady=0;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
  rtLegacy.start();
 };
-updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(!RT.enabled)return;
+updateStepCombatHelp=function(variants){rtLegacy.help(variants);if(COUNTER_STEP.enabled)return counterHelp();if(!RT.enabled)return;
  const text='WASD 移动一格 · 方向键射击 · 蓄力枪按住方向、全部松开发射 · R换弹'+(RT_IS_ARENA?'':' · G前进')+' · M地图';
  document.getElementById('start-menu-subtitle').textContent='即时走格 · 可选弹匣枪／回充枪／蓄力枪／无限弹药手枪';
  document.getElementById('start-menu-controls').textContent=text;

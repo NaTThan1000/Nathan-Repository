@@ -4,7 +4,8 @@ function selectArenaAttackRules() {
   toSetMode(mode);
   RT.gun=mode==='onslaught'?'pistol':arenaControl('gun').value;
   arenaOptions();
-  stepAttackVariantsEnabled = realtime || arenaControl('rules').value === 'interrupt';
+  stepAttackVariantsEnabled = realtime || mode==='interrupt' || mode==='counter';
+  arenaControl('gun').disabled = mode==='counter'||mode==='onslaught';
   updateStepCombatHelp(stepAttackVariantsEnabled);
   arenaLoad(arena.editing);
 }

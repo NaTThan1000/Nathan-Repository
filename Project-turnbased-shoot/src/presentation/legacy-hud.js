@@ -162,7 +162,7 @@ function updateTextOverlay() {
     let el = existingNames[nameIdx];
     if (!el) { el = document.createElement('div'); el.className = 'txt-monster-name'; overlay.appendChild(el); }
     if (m.aiType === 'boss_chase' || m.aiType === 'boss_jumper' || m.aiType === 'boss_duke') { el.className = 'txt-monster-name boss'; } else { el.className = 'txt-monster-name'; }
-    el.textContent = m.name;
+    el.textContent = typeof counterMonsterName==='function' ? counterMonsterName(m) : m.name;
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
     el.style.display = '';

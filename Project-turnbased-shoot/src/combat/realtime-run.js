@@ -1,6 +1,6 @@
 // 新版单线单局。旧版楼层对象保持原引用，切换规则时完整恢复。
 const RT_RUN={legacyFloors:null,linearFloors:null,initializing:false,flights:[],deferred:[],leaving:false,confirmRoom:null,oldCoinLimit:99,oldLocks:new Map()};
-function rtRunActive(){return RT.enabled&&!RT_IS_ARENA&&!RT_RUN.initializing;}
+function rtRunActive(){return (RT.enabled||COUNTER_STEP.enabled)&&!RT_IS_ARENA&&!RT_RUN.initializing;}
 function rtRunRoom(){return currentFloor?.rooms.find(r=>r.id===currentRoomId);}
 function rtRunState(){return rtRunRoom()?._rtRun;}
 function rtRunRandom(min,max){return min+Math.floor(Math.random()*(max-min+1));}
@@ -13,13 +13,14 @@ function rtRunBuild(){
   let encounter=0;
   for(const [within,type]of stage.order.entries()){
    const number=++index,roster=type==='normal'?stage.rosters[encounter++].slice():[];
+   if(COUNTER_STEP.enabled&&roster.length)counterRoster(stageIndex,encounter,roster);
    // 模板与遭遇一起选：教学和2×2 Boss使用宽场地，混编才启用掩体和不规则轮廓。
    const choices=type!=='normal'||encounter===1?[RT_RUN_CONFIG.templates[1]]:RT_RUN_CONFIG.templates;
    const template=choices[rtRunRandom(0,choices.length-1)],grid=rtRunGrid(template);
    // 整顿房保持空地，商品与固定价格格不能被战斗模板的木箱遮住。
    if(type==='shop'||type==='treasure')for(const column of grid)for(let r=0;r<column.length;r++)column[r]=TILE.FLOOR;
    const room={id:'rt_room_'+number,type,tplKey:'rt_'+template.id,grid,doors:{up:null,down:null,left:null,right:null},locked:false,
-    stage:stageIndex+1,within:within+1,roster,boss:stage.boss,_groundItems:[],_groundResources:[],
+    stage:stageIndex+1,within:within+1,roster,boss:COUNTER_STEP.enabled?counterV5Id(stage.boss):stage.boss,_groundItems:[],_groundResources:[],
     roomClearDrop:{resourceDropTable:type==='normal'?'resource_drop_room_clear_default':'resource_drop_room_clear_boss',itemDropTable:'item_drop_boss_room'}};
    floors[number]={floorNum:number,name:'第'+(stageIndex+1)+'大层',startRoomId:room.id,rooms:[room],shopRoomIds:type==='shop'?[room.id]:[],
     stage:stageIndex+1,shopModifier:{type:'multiply',value:stage.shopMultiplier},layout:{[room.id]:{gx:0,gy:0}}};
@@ -61,8 +62,8 @@ rtSetMode=function(enabled){
  scrapHudKey='';
  rtRunMode(enabled);rtRunCatalog();
  if(!RT_IS_ARENA&&RT_RUN.legacyFloors){
-  if(enabled&&!wasLinear){rtRunBuild();enterFloor(1);}
-  else if(!enabled&&wasLinear){allFloors=RT_RUN.legacyFloors;currentFloor=null;enterFloor(1);}
+  if(rtRunActive()&&(!wasLinear||!!rtRunState()?.counter!==COUNTER_STEP.enabled)){rtRunBuild();enterFloor(1);}
+  else if(!rtRunActive()&&wasLinear){allFloors=RT_RUN.legacyFloors;currentFloor=null;enterFloor(1);}
  }
 };
 const rtRunFloorLoad=loadOrGenerateFloors;
@@ -98,10 +99,14 @@ enterFloor=function(number){
  const entry={col:6,row:5},p=gridToPixel(entry.col,entry.row);Object.assign(player,entry,{px:p.x,py:p.y,targetPx:null,targetPy:null,invincibleSteps:0});
  const waves=room.type==='normal'?rtRunWaves(room.roster):room.type==='boss'?[[room.boss]]:[];
  room._rtRun={waves,nextWave:0,pending:[],gapUntil:0,cleared:false,stairsAt:null,ladder:null,coins:[],enteredAt:RT.clock};
- inCombat=waves.length>0;visitedRooms.add(room.id);initTileData();resetTurnAP();rtNewRoom();rtClearHeld();RT.motion=null;RT.healthUntil=0;resetItemRoomEffects();arenaEffects.roomHadEnemies=waves.length>0;
+ room._rtRun.counter=COUNTER_STEP.enabled;
+ inCombat=waves.length>0;visitedRooms.add(room.id);initTileData();resetTurnAP();
+ if(COUNTER_STEP.enabled)singleStepReset();else rtNewRoom();
+ rtClearHeld();RT.motion=null;RT.healthUntil=0;resetItemRoomEffects();arenaEffects.roomHadEnemies=waves.length>0;
  if(room.type==='treasure')spawnTreasureRoomItem();
  if(room.type==='shop'){rollShopSlots(room,number);spawnShopGoods(room);}
  if(waves.length)rtRunQueueWave();else rtRunClear();
+ if(COUNTER_STEP.enabled)counterAfterAction();
  updateFloorUI();updateResourceUI();updateUI();if(gameStarted){showFloorBanner('第'+room.stage+'大层 · '+number+'/25');SFX.floor();}
 };
 function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
@@ -124,7 +129,7 @@ function rtRunQueueWave(){
  });state.gapUntil=null;
 }
 function rtRunCoinAmount(kind,stage=1){const c=RT_RUN_CONFIG.coins[kind];return Math.random()<c.chance?rtRunRandom(c.min,c.max)+(kind==='boss'?(stage-1)*6:0):0;}
-function rtRunMonsterCoin(m){return rtRunCoinAmount(m.aiType?.startsWith('boss_')?'boss':m.cfgId==='step_small'?'small':['step_big','step_fighter'].includes(m.cfgId)?'heavy':'normal',currentFloor?.stage||1);}
+function rtRunMonsterCoin(m){const id=counterSourceId(m);return rtRunCoinAmount(m.aiType?.startsWith('boss_')?'boss':id==='step_small'?'small':['step_big','step_fighter'].includes(id)?'heavy':'normal',currentFloor?.stage||1);}
 function rtRunSpawn(entry){
  const cfg=MONSTER_DB[entry.id];
  // 安全距离只用于第一次选点。预告后玩家靠近不构成占格冲突，不能因此取消或延期。
@@ -135,7 +140,7 @@ function rtRunSpawn(entry){
  const created=stepSpawnOriginal(entry.id,tags,null,entry.cell,{roomSpawn:false});
  const m=created&&monsters.find(m=>!before.has(m.id)&&m.cfgId===entry.id&&m.col===entry.cell.col&&m.row===entry.cell.row);
  if(!m){entry.start=RT.world;entry.due=RT.world+RT_RUN_CONFIG.spawnWarningSeconds;return false;}
- entry.spawnedId=m.id;m._rtCoin=rtRunMonsterCoin(m);rtSyncPlans();return true;
+ entry.spawnedId=m.id;m._rtCoin=rtRunMonsterCoin(m);if(!COUNTER_STEP.enabled)rtSyncPlans();return true;
 }
 function rtRunTick(){
  if(!rtRunActive())return;const state=rtRunState();if(!state)return;rtFlushDeferred();
@@ -147,7 +152,7 @@ function rtRunTick(){
     else rtRunClear();
    }
   }
- }else if(!state.ladder&&RT.clock>=state.stairsAt){
+ }else if(!state.ladder&&(COUNTER_STEP.enabled||RT.clock>=state.stairsAt)){
   const candidates=rtRunFloorCells().filter(c=>!(c.col===player.col&&c.row===player.row)&&!itemsOnGround.some(i=>i.col===c.col&&i.row===c.row)&&!resourcesOnGround.some(i=>i.col===c.col&&i.row===c.row));
   candidates.sort((a,b)=>Math.abs(a.col-6)+Math.abs(a.row-1)-Math.abs(b.col-6)-Math.abs(b.row-1));
   if(candidates.length){state.ladder=candidates[0];currentRoomGrid[state.ladder.col][state.ladder.row]=TILE.LADDER;}
@@ -193,7 +198,7 @@ function rtRunAdvance(){
  if(unclaimed.length&&RT_RUN.confirmRoom!==room.id){RT_RUN.confirmRoom=room.id;damageNumbers.push({x:player.px,y:player.py-16,text:'有未领取道具，再按G确认离开',life:2,maxLife:2,vx:0,vy:0,color:'#ffe08a'});return false;}
  rtRunBankCoins();RT_RUN.leaving=true;
  const target=project(player.px,player.py),now=performance.now();
- RT_RUN.flights.push(...rtRunState().coins.map(c=>({...c,to:target,start:now,duration:220})));
+ if(!COUNTER_STEP.enabled)RT_RUN.flights.push(...rtRunState().coins.map(c=>({...c,to:target,start:now,duration:220})));
  const next=currentFloor.floorNum+1;RT_RUN.confirmRoom=null;
  if(next>25)triggerVictoryScreen();else enterFloor(next);
  RT_RUN.leaving=false;return true;
@@ -321,7 +326,12 @@ drawResourcesOnGround=function(){
  for(const coin of all.filter(r=>RESOURCE_DB[r.cfgId]?.type==='coin')){const p=gridToPixel(coin.col,coin.row);rtRunDrawCoin(coin,project(p.x,p.y));}
 };
 const rtRunScrapHUD=scrapUpdateHUD;
-scrapUpdateHUD=function(){rtRunScrapHUD();if(!RT.enabled)return;
+scrapUpdateHUD=function(){rtRunScrapHUD();
+ if(COUNTER_STEP.enabled&&rtRunActive()){
+  const el=document.getElementById('scrap-floor'),text='第'+(currentFloor?.stage||1)+'大层 · '+(currentFloor?.floorNum||1)+'/25'+(rtRunState()?.cleared?' · G 前进':' [M]');
+  if(el.textContent!==text)el.textContent=text;
+ }
+ if(!RT.enabled)return;
  const resources=document.getElementById('scrap-res');
  if(!resources.querySelector('[data-rt-coins]'))resources.innerHTML='<span class="scrap-panel" data-rt-coins>'+scrapIcon('coin',22,25)+' <span>'+playerResources.coins+'</span></span>';
  else {const value=resources.firstElementChild.lastElementChild;if(value.textContent!==String(playerResources.coins))value.textContent=playerResources.coins;}

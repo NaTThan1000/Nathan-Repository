@@ -1,0 +1,15 @@
+{
+  "version": 5,
+  "projectileSpeed": 3,
+  "chargeSpeed": 2,
+  "monsters": [
+    {"key":"small","source":"small","name":"V5-小史莱姆"},
+    {"key":"big","source":"big","name":"V5-大史莱姆"},
+    {"key":"fighter","source":"fighter","name":"V5-普通近战者"},
+    {"key":"elite_fighter","source":"fighter","name":"V5-高级近战者"},
+    {"key":"fixed","source":"fixed","name":"V5-固定射手"},
+    {"key":"small_mobile","source":"small_mobile","name":"V5-普通移动射手"},
+    {"key":"mobile","source":"mobile","name":"V5-高级移动射手"},
+    {"key":"charger","source":"charger","name":"V5-冲锋者"}
+  ]
+}

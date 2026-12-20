@@ -13,6 +13,7 @@ arenaPanel.innerHTML = `
   <p>布置时左键点棋盘放置，右键删除。开始测试后，用 WASD 移动、方向键攻击、E 放炸弹。R 从原布置重试。</p>
   <div class="arena-controls">
     <label>玩法<select id="arena-rules" disabled>
+      <option value="counter">单步反制版</option>
       <option value="classic">红格闪避版</option>
       <option value="interrupt" selected>黄格打断红格闪避版</option>
       <option value="realtime">即时走格版</option>
@@ -102,7 +103,7 @@ function arenaChangeSetup(key, number) {
 function arenaOptions() {
   const kind = arenaControl('kind').value, entry = arenaControl('entry');
   const entries = kind === 'terrain' ? [...arenaTerrain] :
-    kind === 'monster' ? MONSTER_POOL_ALL.map(id => [id, MONSTER_DB[id].name]) :
+    kind === 'monster' ? MONSTER_POOL_ALL.filter(id=>COUNTER_STEP.enabled?MONSTER_DB[id].counterVersion===5:MONSTER_DB[id].counterVersion!==5).map(id => [id, MONSTER_DB[id].name]) :
     Object.entries({item: ITEMS_DB, resource: RESOURCE_DB}[kind] || {})
       .filter(([id, cfg]) => !id.startsWith('_') && cfg?.name).map(([id, cfg]) => [id, cfg.name]);
   entry.replaceChildren(...entries.map(([id, name]) => new Option(name, id)));
@@ -112,7 +113,7 @@ function arenaOptions() {
 function arenaDescribe() {
   const id = arenaControl('entry').value, kind = arenaControl('kind').value;
   arenaControl('details').textContent = kind === 'item' ? (ITEMS_DB[id]?.desc || '') :
-    kind === 'monster' ? (MONSTER_DB[id]?.size > 1 ? '多格单位以点击格为左上角。' : '') :
+    kind === 'monster' ? (COUNTER_STEP.enabled && counterMonsterHelp(id) || (MONSTER_DB[id]?.size > 1 ? '多格单位以点击格为左上角。' : '')) :
     kind === 'dummy' ? '木桩保持原地，记录每次收到的伤害。' : '';
 }
 function arenaDamageText() {

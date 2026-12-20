@@ -1,5 +1,5 @@
 // 限时激战：独立玩法层；复用走格、弹道、敌人招式及物品，旧即时版不进入本模块的分支。
-const TO={enabled:!RT_IS_ARENA&&!['realtime','interrupt'].includes(new URLSearchParams(location.search).get('rules')),room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
+const TO={enabled:!RT_IS_ARENA&&!['realtime','interrupt','counter'].includes(new URLSearchParams(location.search).get('rules')),room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
 function toActive(){return TO.enabled&&RT.enabled;}
 // 每个玩法重新应用各自生命配置；不修改旧即时版与单步版的配置对象。
 const toBaseEncounterStats=rtEncounterStats;
@@ -90,8 +90,8 @@ function toCatalog(){
   document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒（仅普通场）；Boss场无倒计时，Boss死亡立即停止补怪并取消出生预告，清完现有小怪后结算。普通场累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。两种一枪怪交替补入，每4只穿插1只普通怪；Boss场也补入一枪怪。红招充能1秒，仅最后0.3秒闪避可触发子弹时间。Esc打开设置并暂停，再按Esc或选择返回游戏继续。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
  }
  document.body.classList.toggle('timed-onslaught',toActive());
- const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive();if(toActive())weapon.value='pistol';
- if(RT_IS_ARENA){arenaControl('gun').disabled=toActive();if(toActive())arenaControl('gun').value='pistol';}
+ const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive()||COUNTER_STEP.enabled;if(toActive())weapon.value='pistol';
+ if(RT_IS_ARENA){arenaControl('gun').disabled=toActive()||COUNTER_STEP.enabled;if(toActive())arenaControl('gun').value='pistol';}
  for(const select of [weapon,...(RT_IS_ARENA?[arenaControl('gun')]:[])]){const pistol=select.querySelector('option[value="pistol"]');if(pistol)pistol.textContent=toActive()?'手枪（6发自动回弹）':'手枪（无限弹药）';}
  if(typeof toHUD!=='undefined')toLayout();
 }
@@ -101,7 +101,8 @@ const toBaseSetMode=rtSetMode;
 rtSetMode=function(enabled){for(const [id,item]of TO.removed)if(!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(item);toBaseSetMode(enabled);toCatalog();};
 function toSetMode(mode){
  const changed=TO.enabled!==(mode==='onslaught'),wasRealtime=RT.enabled;TO.enabled=mode==='onslaught';if(changed)TO.room=null;toCloseEvent();
- rtSetMode(mode!=='interrupt'&&mode!=='classic');if(toActive())RT.gun='pistol';recalcAllStats();if(changed){RT.pistolCharge=1;if(toActive())toResetAmmo();}
+ COUNTER_STEP.enabled=mode==='counter';
+ rtSetMode(!COUNTER_STEP.enabled&&mode!=='interrupt'&&mode!=='classic');if(toActive())RT.gun='pistol';recalcAllStats();if(changed){RT.pistolCharge=1;if(toActive())toResetAmmo();}
  if(changed&&wasRealtime&&RT.enabled&&!RT_IS_ARENA&&RT_RUN.legacyFloors){rtRunBuild();enterFloor(1);}
 }
 
@@ -369,7 +370,7 @@ const toStyle=document.createElement('style');toStyle.textContent=`
 #onslaught-event{position:fixed;inset:0;margin:auto;padding:22px;box-sizing:border-box;width:min(540px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto}#onslaught-event h2{font-size:22px;margin:0 0 12px}#onslaught-event h3{margin:12px 0}#onslaught-event p{line-height:1.6;margin-bottom:12px}
 .custom-arena-page:not(.timed-onslaught) #onslaught-arena-options{display:none}#onslaught-total{width:65px}
 `;document.head.append(toStyle);
-const toMode=document.getElementById('rt-mode');toMode.prepend(new Option(TO_CONFIG.name,TO_CONFIG.id));toMode.value=TO.enabled?'onslaught':RT.enabled?'realtime':'interrupt';
+const toMode=document.getElementById('rt-mode');toMode.prepend(new Option(TO_CONFIG.name,TO_CONFIG.id));toMode.value=COUNTER_STEP.enabled?'counter':TO.enabled?'onslaught':RT.enabled?'realtime':'interrupt';
 toMode.onchange=e=>toSetMode(e.target.value);
 const toBaseStart=startGameFromMenu;
 startGameFromMenu=function(){if(!RT_IS_ARENA)toSetMode(toMode.value);const r=toBaseStart();if(toActive())toResetAmmo();toCatalog();return r;};
