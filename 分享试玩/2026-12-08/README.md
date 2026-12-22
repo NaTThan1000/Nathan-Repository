@@ -1,40 +1,79 @@
-# 游戏分享与发布记录
+# 游戏分享与更新
 
-2026-12-08建立，2026-12-09完成原两款游戏收尾，2026-12-13新增《守塔人》。各游戏的单HTML可独立双击运行，发给其他人时不需要源工程。公开网址不会包含本地硬盘路径。
+## 对外分享
 
-当前《守塔人》交付方式：用户反馈Sites网址在国内需要代理，且没有其他云平台账号或自有域名，最后接受直接发送HTML。优先转发[守塔人-试玩版.html](../../BeaconMan/release/守塔人-试玩版.html)或[离线试玩包.zip](../../BeaconMan/release/守塔人-离线试玩包.zip)，对方下载到电脑后用Chrome／Edge打开即可断网试玩。未完成国内在线迁移，也未注册账号或开通付费服务。下表Sites网址保留为已发布记录，不作为国内免代理入口。
+直接发送 [作品集.html](作品集.html)。三款游戏和资源全部内置，约16.7MB；用较新版本Chrome／Edge双击打开，无需其他文件、解压、联网、代理或服务器。包含走格射击、塔罗对决和守塔人，顶部可返回游戏列表。
 
-| 游戏 | 单文件 | 公开试玩 |
-|---|---|---|
-| 守塔人 | [守塔人-试玩版.html](../../BeaconMan/release/守塔人-试玩版.html) | [守塔人试玩](https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/beaconman/) |
-| 走格射击 | [Turnbased-Shoot.html](Turnbased-Shoot.html) | [最新版](https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/shoot/?build=20261208-3) |
-| 塔罗对决 | [Tarot-Battle.html](Tarot-Battle.html) | [塔罗试玩](https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/tarot/) |
+在线网址：https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/ 。国内访问可能需要代理。在线内容是独立发布快照，不会自动读取本地项目。
 
-试玩站主页：https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/
+## 保留目录
 
-## 来源与校验
+- 作品集.html：对外发送的唯一离线文件。
+- tools/：单文件构建、断网检查及最近验证结果。
+- website/：在线站点独立源码仓库、网页资源、同步脚本和发布配置。
+- README.md、.gitignore：维护说明和生成文件管理。
 
-- 走格射击来自Project-turnbased-shoot/turnbased-shoot-demo-pack.html，当前默认限时激战版：6发储弹、每次按键发射1发、无发射间隔、未满每0.5秒回1发；子弹时间回弹翻倍，“回弹速度+”每件+0.5发/秒。
-- 塔罗来自tarot-battle-project/tarot-battle.html，本次未修改游戏代码。
-- 两份分享文件此前均完成本地离线启动检查。daily end复核以下SHA-256与各自源文件一致。
+旧部署压缩包、多文件ZIP及解压目录、固定版本线上检查、单游戏重复副本和多文件打包工具已按用户确认清理。后续不再维护这些交付方式。
 
-```text
-Turnbased-Shoot.html  baaed6439fc6e61c456a06da3db70aaeaa46e485f21697e0cf3f90cdf203a841
-Tarot-Battle.html     a44fe8cc19939a6e23f36a37a29987d2f1453832d14eac584d25d7f4d5a74c48
-```
+## 更新离线作品集
 
-## 网站发布与后续更新
+先完成相应原项目的构建和验证，再从仓库根目录运行：
 
-用户已明确授权独立Sites仓库的提交、推送及公开访问。该仓库位于本目录website，单独维护Git历史；父仓库只保存分享HTML及本记录，不把独立仓库作为子模块纳入。
+    node 分享试玩/2026-12-08/tools/build-single-html.cjs
+    node 分享试玩/2026-12-08/tools/check-single-html.cjs
 
+构建直接读取原项目试玩包，统一输出作品集.html。检查脚本把唯一HTML复制到空目录，以浏览器offline模式验证三款启动、Shoot反制键盘操作、塔罗牌堆操作、守塔人进入场景及返回切换，并校验内嵌游戏与源文件一致。最近结果保存在 tools/单文件离线验证.json。
+
+作品集.html与构建、检查工具随主仓库保存，保留本次已验证的独立交付快照；website单独维护Git历史。
+
+## 更新在线网站
+
+先完成原项目构建与验证，然后运行：
+
+    node 分享试玩/2026-12-08/website/sync-games.cjs
+    node 分享试玩/2026-12-08/website/check-games.cjs
+
+同步脚本直接读取原项目，不再生成或依赖分享目录里的Turnbased-Shoot.html与Tarot-Battle.html。接着按Sites流程提交网站独立仓库、打包、上传并部署；仅本地同步不等于线上更新。
+
+- 网站目录：website；发布目录：website/dist。
 - Site项目：appgprj_6b18226c467081919ee29faa394429e8。
-- 发布目录：website/dist；首页index.html，游戏分别在shoot/与tarot/。
-- 2026年12月13日新增守塔人入口beaconman/，原shoot/与tarot/文件保持不变。适配入口为../../BeaconMan/tools/prepare-website.cjs，输出至website/dist/beaconman；原始单HTML仍在BeaconMan/release/守塔人-试玩版.html。
-- 走格射击网站适配入口：website/prepare-shoot.cjs。读取本目录Turnbased-Shoot.html，将脚本与内嵌图片拆为外部资源、生成哈希文件名并增加加载保护。它保持游戏规则，单文件分享副本仍可离线使用。
-- 后续更新先构建并验证原项目，再更新分享副本；运行适配脚本、检查网站资源，按Sites流程提交、上传与部署，最后验证线上开始及实际输入。复制文件或源提交完成不等于部署完成。
-- 本目录site-deploy*.tar.gz、线上检查/及最初的“游戏试玩站-上传包.zip”保留为本地历史／排查材料；旧zip不代表修复版3，勿作为最新网站包交付。部署凭证不保存在本文或代码中。
+- 当前本地版本记录：website/dist/game-versions.json。
+- 公开访问及网站独立仓库提交、推送沿用此前授权；父仓库的Git操作按用户当次授权处理。
+- 本次清理未重新发布网站。
+
+## 原项目来源
+
+- Shoot：Project-turnbased-shoot/turnbased-shoot-demo-pack.html。
+- 塔罗：tarot-battle-project/tarot-battle.html。
+- 守塔人：BeaconMan/release/守塔人-试玩版.html。
+
+以下历史原文保留。记录中提到的旧部署包、分享副本及旧检查入口已清理，不再作为现行文件入口。
 
 ## 发布历史（由新到旧）
+
+### 2026-12-22：单HTML交付、目录清理与 daily end
+
+出处：本聊天中用户要求离线分享，纠正为“只有一个html”，随后确认“先清理吧”，最后限定“这些游戏试玩相关的文件调整，daily end”。
+
+- 最终交付为作品集.html（16721633字节），原单文件已改名；三款原项目代码与资源不在本次清理、提交范围。多文件ZIP方案被用户否决，不再维护。
+- 经明确确认删除14项旧部署包、多文件ZIP及目录、旧测试材料和单游戏重复副本，释放112034575字节。保留作品集、现行README、tools和网站独立仓库；历史发布记录原文保留。
+- tools/build-single-html.cjs与check-single-html.cjs固定输出和读取作品集.html；报告收进tools/单文件离线验证.json。网站同步脚本改为直接读取三个原项目，移除已删除副本依赖；网页快照及线上内容本次未重新发布。
+- 断网实测通过：仅一个HTML的空目录中，三款启动、Shoot反制键盘移动、塔罗牌堆操作、守塔人进入场景、返回及再次切换均正常；联网请求、其他本地文件请求和脚本错误均为0。内嵌Shoot源哈希d646807b3dcfba4e992182fac44d28367acf5eb34a4fc975597f2aa4dda62d9f，塔罗a44fe8cc19939a6e23f36a37a29987d2f1453832d14eac584d25d7f4d5a74c48，守塔人757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6。
+- 网站适配在临时目录直接读取当前Shoot原包成功，脚本语法与所引用资源存在性检查通过；原website/dist保持发布版本5快照，其Shoot源哈希仍为ae4d6b657a5887e89269aca1256edebad68806c09121ab583fe846483bf4f124。离线包包含后续本地版本，两者不是同一快照；下次需更新网站时重新同步、验证并发布。
+- 日常收尾仅覆盖分享相关维护文件与三款游戏的分享入口说明；Shoot另有4项工程改动保留，不纳入本次提交。无需新增全局AGENTS规则。
+- 作品集.html纳入主仓库待提交范围，用于保存已验证交付快照；原项目工程另行收尾时再处理其未提交改动。本轮网站仓库提交／推送流程被自动审批拒绝，理由为需用户比daily end更明确的Git授权；两个仓库的提交推送等待确认，不以其他途径绕过。
+- 用户随后明确回复“允许”，授权将上述分享调整分别提交并推送两个仓库的main，排除Shoot的4项工程改动；按该授权继续完整收尾，线上部署另行处理。
+
+### 2026-12-22：同步当前 Shoot 试玩包并统一更新入口
+
+发布时间以平台返回记录为准。本次将 Shoot 分享副本与网站同步到当前项目主试玩包，包含单步反制、即时走格、限时激战和旧单步玩法；默认玩法遵循项目包设置。塔罗与守塔人经核对与现有源包一致。新增 website/sync-games.cjs、check-games.cjs 及 game-versions.json，更新首页说明，版本标记由源包哈希生成。
+
+- 网站源提交：4615478a4a2bc73296c8d08c3f3337cc6270286c；版本5。
+- 版本ID：appgprj_6b18226c467081919ee29faa394429e8~appgver_d960f7780284819182faa0c46cf31582。
+- 部署ID：appgdep_6b2a2c61b5308191b6eb2e0d9fef9699；平台返回succeeded，保留public访问。
+- 本地三款页面无脚本错误与本站资源缺失；Shoot切换单步反制、开始与键盘移动通过。
+- 线上检查通过：公开Shoot页面的源哈希与项目包一致，单步反制启用、开始与键盘移动生效，脚本错误0。检查入口为线上检查/verify-shoot-ae4d6b657a58.cjs。
+- 本次没有重建或提交 Shoot 游戏工程，保留其既有暂存改动；网站独立仓库已提交推送。后台自动发布尚未配置。
 
 ### 2026-12-13：新增《守塔人》公开试玩
 

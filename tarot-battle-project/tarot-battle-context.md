@@ -358,6 +358,7 @@ tarot-battle-project/
 
 | 日期 | 分支/提交 | 修改内容 |
 |------|-----------|----------|
+| 2026-12-22 | `main`；整站单文件分享 | 对外统一发送[作品集.html](../分享试玩/2026-12-08/作品集.html)，内嵌塔罗、Shoot及守塔人；塔罗规则与主文件未修改。已在仅有一个HTML的空目录中断网验证初始化、牌堆操作及游戏切换，无联网请求或额外文件依赖。原分享目录的Tarot-Battle.html重复副本已按用户确认清理；后续直接读取本项目原文件打包，流程见[分享记录](../分享试玩/2026-12-08/README.md)。 |
 | 2026-12-09 | `main`；独立Sites仓库发布 | 将现有单文件原样打包为[Tarot-Battle.html](../分享试玩/2026-12-08/Tarot-Battle.html)，与源码SHA-256一致；本地离线启动检查已通过，未修改卡牌或规则。公开试玩入口为[塔罗对决](https://playroom-grid-cards-1208.ruddygala16.chatgpt.site/tarot/)，发布与验证边界见[分享记录](../分享试玩/2026-12-08/README.md)。 |
 | 2026-07-13 | `dev/tarot-update` | **大牌平衡性审查 v4→v5**：①新增 `tarot-battle-optimizing1.csv` 优化审查表，覆盖 18 条建议（🔴4条严重过强需削、🟡2条偏强可选微调、🔵8条严重过弱需加强、🟢4条设计优化）；②同步到上下文文档新增 3.3 节"大牌平衡性优化建议"，逐牌列出问题、建议与优先级；③更新项目文件清单 |
 | 2026-07-11 | `dev/tarot-update` | **卡牌飞行动效**：①新增 CSS `.card-fly` 飞行卡牌样式（固定定位、金色边框、阴影），大牌变体 `.major-fly`；②`processFlyAnimations()` 动效队列处理函数，双重 RAF 确保 DOM 就绪后执行，多动画 80ms 间隔依次播放；③`executeFlyAnimation()` 创建 overlay 元素从源位置 CSS transition 飞向目标位置（0.52s cubic-bezier 缓动），到达后 `highlightTargetZone()` 目标阵金色光晕闪烁 0.4s；④集成点：`startTurn()` 抽牌动效（牌堆→抽牌区）、`playMinorToElement()` 小牌打出动效（抽牌区→目标阵）、`majorDecision()` 大牌打出动效（抽牌区→目标阵）；⑤修复 `renderDrawArea()` 宫廷牌打出后 `drawnMinor=null` 时落空显示"等待抽牌"的渲染分支缺失 |

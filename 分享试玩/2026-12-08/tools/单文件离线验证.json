@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "isolatedFileCount": 1,
+  "offline": true,
+  "externalRequests": 0,
+  "otherLocalFiles": 0,
+  "scriptErrors": [],
+  "report": [
+    {
+      "game": "shoot",
+      "sourceSha256": "d646807b3dcfba4e992182fac44d28367acf5eb34a4fc975597f2aa4dda62d9f",
+      "detail": {
+        "col": 7,
+        "row": 5,
+        "counter": true
+      }
+    },
+    {
+      "game": "tarot",
+      "sourceSha256": "a44fe8cc19939a6e23f36a37a29987d2f1453832d14eac584d25d7f4d5a74c48",
+      "detail": {
+        "initialized": true,
+        "buttons": 7
+      }
+    },
+    {
+      "game": "beaconman",
+      "sourceSha256": "757d5315dbc1bb0abfbd6b8e1e6396ebbbea73c515bc0857c79ba100157b4ea6",
+      "detail": {
+        "width": 1440,
+        "height": 918
+      }
+    }
+  ]
+}
