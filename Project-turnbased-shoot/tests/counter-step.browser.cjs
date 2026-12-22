@@ -7,6 +7,15 @@ async function arenaTest(page){
  await page.waitForSelector('#arena-start:enabled');
  await page.selectOption('#arena-rules','counter');
  await page.selectOption('#arena-kind','monster');
+ await page.selectOption('#arena-entry','step_v5_charger');
+ assert.deepEqual(await page.locator('#arena-level option').allTextContents(),['Lv.1 · 6 血','Lv.2 · 8 血','Lv.3 · 10 血']);
+ await page.selectOption('#arena-level','3');
+ await page.evaluate(()=>arenaPlace(3,3,false));
+ await page.click('#arena-start');
+ await page.click('#arena-restart');
+ assert.deepEqual(await page.evaluate(()=>[monsters[0].counterLevel,monsters[0].hp]),[3,10]);
+ await page.click('#arena-edit');
+ await page.click('#arena-clear');
  await page.selectOption('#arena-entry','step_v5_fighter');
  // 从原布置面板摆怪和开测。不要使用单独的战斗界面。
  await page.evaluate(()=>{
@@ -17,7 +26,7 @@ async function arenaTest(page){
  assert.equal(await page.locator('#counter-launch, #counter-practice').count(),0);
  await page.keyboard.press('a');
  await page.waitForFunction(()=>SINGLE_STEP.step===1,null,{timeout:2500});
- assert.deepEqual(await page.evaluate(()=>[player.col,monsters[0].col,monsters[0].hp,playerStats.hp]),[5,3,7,10]);
+ assert.deepEqual(await page.evaluate(()=>[player.col,monsters[0].col,monsters[0].hp,playerStats.hp]),[5,3,9,10]);
  await page.keyboard.press('r');
  assert.equal(await page.evaluate(()=>monsters[0].hp),11);
  await page.evaluate(()=>{
@@ -33,11 +42,11 @@ async function arenaTest(page){
   for(const [x,y,d]of [[4,3,'left'],[3,3,'left'],[7,3,'right'],[5,1,'up'],[5,4,'down']]){
    const m=scene(['fighter',x,y]);
    move(d);
-   check(player.col===5&&player.row===3&&m.col===x&&m.row===y&&m.hp===7&&playerStats.hp===10,'招架优先于移动和挤怪');
+   check(player.col===5&&player.row===3&&m.col===x&&m.row===y&&m.hp===9&&playerStats.hp===10,'招架优先于移动和挤怪');
   }
   let m=scene(['fighter',4,2]);check(!plan(m).counter,'斜方不出斩击');
   m=scene(['fighter',3]);move('up');check(playerStats.hp===10&&m.hp===11&&!SINGLE_STEP.bonus,'可正常躲开');
-  m=scene(['fighter',3]);shoot('left');check(m.hp===7&&playerStats.hp===9,'黄格射击不触发旧打断');
+  m=scene(['fighter',3]);shoot('left');check(m.hp===9&&playerStats.hp===9,'黄格射击不触发旧打断');
   m=scene(['small',4]);move('left');check(m.hp===4&&m.col===3&&player.col===4&&playerStats.hp===9,'普通近程保留挤怪');
   m=scene(['fixed',3]);move('up');check(!SINGLE_STEP.bonus&&playerStats.hp===10,'远处激光无奖励');
   m=scene(['fixed',4]);move('up');check(SINGLE_STEP.bonus===2&&playerStats.hp===10,'枪口闪避');
@@ -45,24 +54,24 @@ async function arenaTest(page){
   check(COUNTER_STEP.bullets[0]?.col===4&&!SINGLE_STEP.bonus,'飞弹推进三格');
   move('up');check(SINGLE_STEP.bonus===2&&COUNTER_STEP.bullets[0]?.col===7,'第一格闪避');
   move('down');shoot('left');
-  check(!SINGLE_STEP.bonus&&COUNTER_STEP.bullets[0]?.col===7&&m.hp===3,'时停不推进飞弹');
+  check(!SINGLE_STEP.bonus&&COUNTER_STEP.bullets[0]?.col===7&&m.hp===5,'时停不推进飞弹');
   m=scene(['mobile',0]);shoot('up');move('up');check(!SINGLE_STEP.bonus&&playerStats.hp===10,'第二格闪避');
-  m=scene(['mobile',1]);shoot('up');shoot('left');check(playerStats.hp===9&&m.hp===3,'射击不消弹');
+  m=scene(['mobile',1]);shoot('up');shoot('left');check(playerStats.hp===9&&m.hp===5,'射击不消弹');
   m=scene(['fighter',3]);COUNTER_STEP.bullets.push({col:5,row:2,dir:{dx:0,dy:1},id:-1});move('left');
-  check(m.hp===7&&!SINGLE_STEP.bonus&&playerStats.hp===9,'原地招架不避弹');
+  check(m.hp===9&&!SINGLE_STEP.bonus&&playerStats.hp===9,'原地招架不避弹');
   m=scene(['fixed',4],['fixed',6]);move('up');check(SINGLE_STEP.bonus===4,'两次精准闪避叠加');
   m=scene(['charger',2]);move('up');
   check(m.col===5&&plan(m).charging&&!SINGLE_STEP.bonus,'冲锋推进');
-  shoot('down');check(m.hp===7&&plan(m).remaining===2&&m.col===5,'打断当回合');
-  shoot('down');check(m.hp===3&&plan(m).remaining===1,'追射一轮');
-  shoot('down');check(m.hp===0,'追射两轮');
+  shoot('down');check(m.hp===9&&plan(m).remaining===2&&m.col===5,'打断当回合');
+  shoot('down');check(m.hp===7&&plan(m).remaining===1,'追射一轮');
+  shoot('down');check(m.hp===5,'追射两轮');
   m=scene(['charger',2]);move('up');shoot('down');shoot('up');shoot('up');
   check(plan(m).type!=='counter-stun'&&m.col===5,'两整回合后恢复');
   m=scene(['charger',3]);move('up');shoot('down');check(m.hp===11&&m.col===9,'打过的轨迹无效');
-  m=scene(['charger',1]);shoot('left');shoot('left');check(m.hp===3&&plan(m).type!=='counter-stun','正面不得打断');
+  m=scene(['charger',1]);shoot('left');shoot('left');check(m.hp===7&&plan(m).type!=='counter-stun','正面不得打断');
   m=scene(['charger',2]);COUNTER_STEP.bullets.push({col:6,row:3,dir:{dx:-1,dy:0},id:-1});
   move('up');shoot('down');shoot('down');
-  check(m.hp===3&&plan(m).remaining===2&&COUNTER_STEP.bullets[0]?.col===3,'子弹时间侧击叠加');
+  check(m.hp===7&&plan(m).remaining===2&&COUNTER_STEP.bullets[0]?.col===3,'子弹时间侧击叠加');
  });
  await page.selectOption('#arena-rules','interrupt');
  assert.deepEqual(await page.evaluate(()=>[COUNTER_STEP.enabled,COUNTER_STEP.bullets.length,arena.placements.size,monsters.length]),[false,0,1,1]);
@@ -80,9 +89,38 @@ async function runTest(page){
  await page.click('#btn-start-game');
  await page.keyboard.press('g');
  assert.equal(await page.evaluate(()=>currentFloor.floorNum),1);
+ await page.evaluate(()=>{
+  const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+  const s=rtRunState();
+  const rooms=Object.values(allFloors).map(f=>f.rooms[0]).filter(r=>r.type==='normal');
+  check(rooms.length===15&&rooms.every(r=>r.counterWaves.length>=2&&r.counterWaves.every(w=>w.length>=2&&new Set(w).size===w.length)),'每场多波混编');
+  for(const r of rooms){
+   const sets=r.counterWaves.map(w=>w.slice().sort().join(','));
+   check(new Set(sets).size===sets.length,'同房阵容不能只是调换顺序');
+  }
+  check(monsters.length===2&&monsters.every(m=>m.counterLevel===1&&m.hp===2&&counterMonsterName(m).includes('Lv.1')),'首波直接进场，显示等级');
+  const target=monsters[0];
+  damageMonster(monsters[1],9999);
+  Object.assign(target,{col:6,row:3});
+  check(singleStepAct('shoot','up')&&!hasMonstersAlive(),'一发清掉最后一个目标');
+  check(s.pending.length===2&&s.pending.every(e=>e.warning===2)&&!s.cleared&&!s.ladder&&inCombat,'击杀后等待行动的虚线预告');
+  const cells=s.pending.map(e=>e.cell);
+  rtRunTick();counterAfterAction(false);
+  check(!singleStepAct('invalid')&&s.pending.every(e=>e.warning===2),'时钟、额外行动和无效输入不消耗预告');
+  check(singleStepAct('shoot','up')&&s.pending.every((e,i)=>e.warning===1&&e.cell===cells[i])&&!hasMonstersAlive(),'再动一次出现骷髅');
+  check(singleStepAct('shoot','down')&&!s.pending.length&&monsters.length===2,'再动一次落地');
+  check(monsters.every(m=>cells.some(c=>stepVariantCellMatches(m,c))&&SINGLE_STEP.plans.has(m.id)),'按预告位置落地，先显示计划');
+  check(stepVisualEvents.filter(e=>e.type==='counter-land').length===2&&!COUNTER_STEP.bullets.length,'入场有落地效果，无抢先攻击');
+ });
  const finish=()=>page.evaluate(()=>{
   const s=rtRunState();
   for(let i=0;i<16&&!s.cleared;i++){
+   if(rtRunRoom().type==='normal'){
+    for(const m of monsters){
+     const hp=COUNTER_V5_CONFIG.healthByLevel[MONSTER_DB[m.cfgId].counterKind]?.[m.counterLevel-1];
+     if(m.maxHp!==hp||m.counterLevel>currentFloor.stage)throw Error('等级和血量异常 '+m.name);
+    }
+   }
    for(const m of [...monsters])damageMonster(m,99999);
    updateRoomCombatState();counterAfterAction();
   }
@@ -90,10 +128,24 @@ async function runTest(page){
   return currentFloor.floorNum;
  });
  assert.equal(await finish(),1);
+ await page.evaluate(()=>{SINGLE_STEP.weaponCharge=4;});
  await page.keyboard.press('g');
  if(await page.evaluate(()=>currentFloor.floorNum===1))await page.keyboard.press('g');
- assert.equal(await finish(),2);
  await page.evaluate(()=>{
+  for(const m of [...monsters])damageMonster(m,9999);
+  updateRoomCombatState();counterAfterAction();counterAfterAction();
+  const s=rtRunState(),blocked=s.pending[0],origin={col:player.col,row:player.row};
+  Object.assign(player,blocked.cell);
+  counterAfterAction();
+  if(s.pending.length!==1||s.pending[0]!==blocked||monsters.length!==1||s.cleared)throw Error('被占落点单独延迟');
+  Object.assign(player,origin);
+  counterAfterAction();
+  if(s.pending.length||!monsters.some(m=>stepVariantCellMatches(m,blocked.cell)))throw Error('让出位置按原预告落地');
+ });
+ assert.equal(await finish(),2);
+ assert.equal(await page.evaluate(()=>SINGLE_STEP.weaponCharge),4,'主包换层保留未满蓄力');
+ await page.evaluate(()=>{
+  SINGLE_STEP.weaponCharge=7;
   const to=rtRunState().ladder;
   const from=STEP_CARDINAL.map(([dx,dy])=>({col:to.col-dx,row:to.row-dy,dx,dy})).find(c=>!isWall(c.col,c.row));
   player.col=from.col;player.row=from.row;
@@ -101,10 +153,13 @@ async function runTest(page){
   singleStepAct('move',Object.keys(DIR_VEC).find(k=>DIR_VEC[k].dx===from.dx&&DIR_VEC[k].dy===from.dy));
  });
  for(let i=3;i<=25;i++){
+  assert.equal(await page.evaluate(()=>SINGLE_STEP.weaponCharge),7,'梯子及连续换层保留蓄力余量');
   assert.equal(await finish(),i);
   assert.ok(await page.evaluate(()=>rtRunAdvance()||rtRunAdvance()));
  }
  assert.equal(await page.evaluate(()=>gameOver),true);
+ await page.evaluate(()=>resetGameToFloor1());
+ assert.equal(await page.evaluate(()=>SINGLE_STEP.weaponCharge),0,'新局清空蓄力');
 }
 
 (async()=>{
@@ -116,7 +171,10 @@ async function runTest(page){
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(pathToFileURL(path.resolve(__dirname,'../'+file+'.html')).href);
    await test(page);
-  if(file==='custom-arena')await v5Test(page);
+   if(file==='custom-arena'){
+    await v5Test(page);
+    await feedbackTest(page);
+   }
    await page.close();
   }
   assert.deepEqual(errors,[]);
@@ -155,7 +213,7 @@ async function v5Test(page){
    check(child?.cfgId==='step_v5_small'&&child.col===5&&child.row===3&&plan(m).type==='recover','落空最远格生成并休息');
    check(!child._stepAction,'新生不在当回合执行');
    m=scene('big');move('left');
-   check(monsters.length===1&&m.hp===7&&player.col===5,'招架不生成');
+   check(monsters.length===1&&m.hp===9&&player.col===5,'招架不生成');
    m=scene('big');shoot('up');
    child=monsters.find(o=>o!==m);
    check(child&&Math.abs(child.col-5)+Math.abs(child.row-3)===1&&playerStats.hp===9,'命中后生成相邻格');
@@ -171,13 +229,15 @@ async function v5Test(page){
    }
    m=scene('elite_fighter',4,3,.9);move('left');
    check(player.col===4&&playerStats.hp<10,'重击不能招架');
-   m=scene('fighter');move('left');check(m.hp===7&&plan(m).type==='recover','普通近战招架');
+   m=scene('fighter');move('left');check(m.hp===9&&plan(m).type==='recover','普通近战招架');
+   m=scene('fighter');playerStats.attack=3;playerStats.fireRate=9;move('left');
+   check(m.hp===8&&playerStats.hp===10,'招架按一发角色攻击力成长，不吃射速');
    m=scene('small_mobile',2);check(plan(m).counter==='laser'&&plan(m).cells.length===3&&m.hp===2,'普通移动射手三格激光');
    m=scene('small_mobile',1);check(!plan(m).counter,'三格外不射击');
    for(const roll of [.1,.9]){
-    m=scene('mobile',2,3,roll);
+    m=scene('mobile',3,3,roll);
     check(plan(m).shape===(roll<.5?'laser':'fan'),'高级射手权重');
-    check(plan(m).cells.length===(roll<.5?3:6),'三格激光与1+2+3');
+    check(plan(m).cells.length===(roll<.5?3:4),'三格激光与1+3');
    }
    m=scene('fixed',0);check(plan(m).counter==='projectile','固定射手不限距离发弹');
    shoot('up');check(COUNTER_STEP.bullets[0]?.col===3,'飞弹每回合三格');
@@ -185,10 +245,53 @@ async function v5Test(page){
    move('up');check(!COUNTER_STEP.bullets.length,'飞弹碰撞障碍即终止');
    m=scene('fixed',0);currentRoomGrid[2][3]=TILE.ROCK;initTileData();SINGLE_STEP.plans.clear();singleStepPlan();
    check(!plan(m).counter,'射线被阻挡时不发射');
+   for(const [kind,col,roll]of [['fixed',2,.1],['small_mobile',2,.1],['mobile',3,.1],['mobile',3,.9]]){
+    m=scene(kind,col,3,roll);
+    shoot('up');
+    check(plan(m).type==='recover',kind+' 出招后进入恢复');
+    const hp=playerStats.hp,pos={col:m.col,row:m.row},action=m._stepAction;
+    shoot('up');
+    check(playerStats.hp===hp&&m.col===pos.col&&m.row===pos.row&&m._stepAction.type==='recover',kind+' 恢复回合不攻击不移动');
+    check(plan(m).counter,kind+' 恢复后预告下一招');
+   }
+   m=scene('mobile',2,3,.9);
+   check(plan(m).shape==='laser','扇形两格外只选三格射击');
+   m=scene('fixed',4);move('up');
+   check(SINGLE_STEP.bonus===2&&playerStats.hp===10,'固定射手首发第一格闪避');
+   m=scene('fixed',3);move('up');
+   check(!SINGLE_STEP.bonus,'固定射手首发第二格无精准奖励');
+   m=scene('fixed',1);
+   stepSpawnOriginal('step_v5_fighter',['地面'],null,{col:3,row:3});
+   let target=monsters.at(-1);
+   playerStats.attack=3;
+   shoot('up');
+   check(target.hp===8&&!COUNTER_STEP.bullets.length,'飞弹命中其他怪物按当前攻击力伤害并停止 '+JSON.stringify([target.hp,COUNTER_STEP.bullets,playerStats.hp]));
+   m=scene('fixed',1);shoot('up');
+   player.row=2;
+   stepSpawnOriginal('step_v5_fighter',['地面'],null,{col:5,row:3});
+   target=monsters.at(-1);
+   shoot('up');
+   check(target.hp===9&&!COUNTER_STEP.bullets.length,'在途飞弹也能误伤');
+   m=scene('fighter',1);
+   playerStats.fireRate=9;shoot('left');
+   check(m.hp===9&&SINGLE_STEP.shots.filter(s=>s.player).length===1,'射速不增加普通射击发数');
+   check(!ITEMS_DB.single_step_fire_rate,'反制版暂停射速升级');
+   check(document.getElementById('step-fire-rate').parentElement.style.display!=='none','反制版恢复百分比射速');
+   playerInventory.push('trial_weapon_heavyCharge');SINGLE_STEP.weaponCharge=4;
+   shoot('up');check(SINGLE_STEP.weaponCharge===6,'蓄力速度固定，不受射速属性影响');
+   arenaLoad(false,'floor');
+   check(SINGLE_STEP.weaponCharge===6,'自定义场换层继承满蓄力');
+   arenaLoad(false);
+   check(!SINGLE_STEP.weaponCharge,'自定义重试清空蓄力');
    m=scene('charger',3);move('up');
    check(m.col===5&&plan(m).charging,'V5冲锋每回合两格');
-   shoot('down');check(plan(m).remaining===2&&m.hp===7,'侧击仍眩晕两回合');
-   shoot('down');shoot('down');check(m.hp===0,'侧击两次追射可击杀');
+   shoot('down');check(plan(m).remaining===2&&m.hp===4,'侧击仍眩晕两回合');
+   shoot('down');shoot('down');check(m.hp===0,'Lv.1 侧击加两轮追射刚好击杀');
+   for(const level of [2,3]){
+    m=scene('charger',3);counterSetLevel(m,level);
+    move('up');shoot('down');shoot('down');shoot('down');
+    check(m.hp===(level-1)*2&&plan(m).type!=='counter-stun','强化冲锋者恢复后存活 Lv.'+level);
+   }
    m=scene('charger',3);shoot('up');
    check(m.col===5&&playerStats.hp===9&&plan(m).charging&&(player.col!==5||player.row!==3),'挤开玩家后继续冲锋');
    m=scene('charger',0);check(plan(m).counter==='rush','远距离同排也起冲');
@@ -199,4 +302,82 @@ async function v5Test(page){
   }finally{monsterActionRandom=original;}
  });
  console.log('PASS: V5副本隔离、加权招式、生成与反击、三格飞弹碰撞、两格冲锋及眩晕');
+}
+
+async function feedbackTest(page){
+ await page.evaluate(()=>{
+  const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+  function scene(kind,col,row=3){
+   arena.start={col:5,row:3};
+   arena.placements=new Map([['m',{kind:'monster',id:'step_v5_'+kind,col,row}]]);
+   arenaLoad(false);
+   return monsters[0];
+  }
+  // 在真实画布上单独采样地面层，避免角色和弹体遮挡测试像素。
+  const clock=performance.now;
+  const frame=at=>{
+   performance.now=()=>at;
+   ctx.clearRect(0,0,GAME_W,GAME_H);
+   drawDangerOverlay();
+   return canvas.toDataURL();
+  };
+  const pixel=(col,row=3)=>{
+   const q=gridToPixel(col,row),t=ctx.getTransform();
+   return ctx.getImageData(q.x*t.a,q.y*t.d,1,1).data;
+  };
+  try{
+   scene('fighter',3);
+   check(frame(0)!==frame(150),'招架箭头应沿攻击方向流动');
+   singleStepAct('move','left');
+   check(!stepVisualEvents.some(e=>e.type==='counter-cell'),'被招架的攻击不能闪出命中反馈');
+   scene('small_mobile',4);
+   check(frame(0)!==frame(255)&&frame(0)===frame(850),'激光第一格循环缩放白框');
+   scene('fixed',1);
+   check(frame(0)!==frame(255),'飞弹首发第一格白框');
+   singleStepAct('shoot','up');
+   const shot=SINGLE_STEP.shots.find(s=>!s.player);
+   for(let i=1;i<=3;i++){
+    frame(shot.start+shot.travel*i/3);
+    const lit=[2,3,4].filter(col=>pixel(col)[0]>230&&pixel(col)[3]>220);
+    check(lit.length===1&&lit[0]===i+1,'飞弹中心与高亮不同步 '+i+' '+lit);
+    if(i===1)check(pixel(4)[3]>0&&!pixel(5)[3],'保留未经过的预览，隐藏下一段弹道');
+    if(i===3)check(pixel(2)[3]<10,'已经过的第一格应消失');
+   }
+   const ready=shot.start+shot.travel+300;
+   check(frame(ready)!==frame(ready+250),'停弹后出现下一步闪避框');
+   singleStepAct('shoot','up');
+   const hit=SINGLE_STEP.shots.findLast(s=>!s.player);
+   frame(hit.start+hit.travel);
+   check(pixel(5)[3]>220&&!pixel(6)[3]&&!pixel(7)[3],'命中后方不得继续闪格');
+   const m=scene('charger',3);
+   check(!counterCanInterrupt(m),'蓄力无侧击标记');
+   singleStepAct('move','up');
+   check(counterCanInterrupt(m),'侧面可命中');
+   SINGLE_STEP.bonus=2;
+   check(counterCanInterrupt(m),'时停中也能侧击');
+   player.col=4;
+   check(!counterCanInterrupt(m),'斜向无标记');
+   player.col=5;player.row=0;playerStats.range=2;
+   check(!counterCanInterrupt(m),'超出射程');
+   playerStats.range=4;
+   currentRoomGrid[5][1]=TILE.ROCK;initTileData();
+   check(!counterCanInterrupt(m),'岩石阻挡');
+   playerInventory.push('trial_weapon_ghost');
+   check(counterCanInterrupt(m)&&currentRoomGrid[5][1]===TILE.ROCK,'灵体弹预览穿墙且不破坏地形');
+   playerInventory.push('trial_weapon_heavyCharge');
+   check(!counterCanInterrupt(m)&&!SINGLE_STEP.weaponCharge,'蓄力未满且预览不增加蓄力');
+   SINGLE_STEP.weaponCharge=STEP_CHARGE_REQUIRED;
+   check(counterCanInterrupt(m),'蓄力满后可侧击');
+   const next=scene('charger',3);
+   singleStepAct('move','up');
+   stepSpawnOriginal('step_v5_fighter',['地面'],null,{col:5,row:1});
+   player.row=0;
+   check(!counterCanInterrupt(next),'怪物遮挡');
+   playerInventory.push('single_step_pierce');
+   check(counterCanInterrupt(next),'穿透弹可命中后排');
+   singleStepAct('shoot','down');
+   check(SINGLE_STEP.plans.get(next.id)?.type==='counter-stun'&&!counterCanInterrupt(next),'实际打断后标记消失');
+  }finally{performance.now=clock;}
+ });
+ console.log('PASS: 白框循环、流动箭头、飞弹逐格高亮与截断、武器侧击提示');
 }

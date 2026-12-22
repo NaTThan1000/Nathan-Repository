@@ -3,37 +3,10 @@ const COUNTER_STEP={
  enabled:!RT_IS_ARENA&&new URLSearchParams(location.search).get('rules')==='counter',
  bullets:[],speed:3,stun:2,
 };
-// 复用逐房推进的模板、总怪量和波次，在早期穿插各类反制对象。
-function counterRoster(stage,encounter,roster){
- if(stage===0){
-  if(encounter===1)roster.splice(0,2,'small','fighter');
-  if(encounter===2)roster.fill('fixed');
-  if(encounter===3)roster.fill('mobile');
-  if(encounter===4)roster.fill('charger',0,2);
- }else if(encounter%2===0){
-  roster[0]='charger';
- }
- for(let i=0;i<roster.length;i++)roster[i]='v5_'+roster[i];
- if(stage>0&&encounter%2===1&&roster.includes('v5_fighter'))roster[roster.indexOf('v5_fighter')]='v5_elite_fighter';
-}
-// 即时版由时钟派发波次，单步版只在进房和玩家行动完成时派发。
-function counterAfterAction(){
- const state=rtRunState();
- if(!state||gameOver)return;
- if(state.cleared){rtRunTick();return;}
- if(hasMonstersAlive())return;
- if(!state.pending.length&&state.nextWave<state.waves.length)rtRunQueueWave();
- for(const entry of [...state.pending]){
-  if(!entry.cell)entry.cell=rtFindSpawnCell(6,1,{size:MONSTER_DB[entry.id].size||1,allowResources:true});
-  if(rtRunSpawn(entry))state.pending.splice(state.pending.indexOf(entry),1);
- }
- singleStepPlan();
- updateFloorUI();
-}
 function counterHelp(){
- const controls='WASD 走格 · 方向键射击 · 黄箭头逆向移动招架 · 青框起步闪避 · 侧射冲锋本体';
- document.getElementById('start-menu-subtitle').textContent='单步反制 · 我动敌动 · 单房间逐层推进';
- document.getElementById('start-menu-controls').textContent=controls+' · 清场后 G 前进';
+ const controls='WASD 走格 · 方向键射击 · 逆黄箭头移动招架 · 从白框闪避 · 侧射流汗的冲锋者';
+ document.getElementById('start-menu-subtitle').textContent='单步反制 · 我动敌动 · '+(RT_IS_ARENA?'自由布置':'每层多波，虚线预告 → 骷髅 → 降临');
+ document.getElementById('start-menu-controls').textContent=controls+' · 头顶蓝靴／黄弹显示可选次数 · 清场后 G 前进';
  document.getElementById('help-details').textContent=controls+'。V5 怪物使用独立副本。红格是本回合危险区，黄格逆向移动会留在原地反击。离开激光枪口或飞弹前方第一格且无伤可触发子弹时间。侧击正在冲锋的怪物使其眩晕两整回合。高级近战者的 3+3 重击没有额外预警回合。E 炸弹，Esc 设置。'+(RT_IS_ARENA?'R 重试。':'清完波次按 G 或走上梯子前进，M 查看地图，R 返回开始菜单。');
 }
 function counterMonsterHelp(id){
@@ -112,18 +85,35 @@ function counterParry(dir){
   SINGLE_STEP.plans.set(m.id,{type:'counter-parried',cells:[]});
   counterNotice(m,'招架反击');
   SFX.hit();
-  weaponDamageMonster(m,playerStats.attack*STEP_BASE_STATS.fireRate,performance.now(),0);
+  counterParryEffects(m,dir);
   return true;
  }
  return false;
 }
+function counterSideAngle(p,dx,dy){
+ return p?.charging&&dx*p.dir.dx+dy*p.dir.dy===0;
+}
+function counterCanInterrupt(m){
+ const p=SINGLE_STEP.plans.get(m.id);
+ if(!p?.charging||m.hp<=0||gameOver)return false;
+ const dx=Math.sign(m.col-player.col),dy=Math.sign(m.row-player.row);
+ if(Math.abs(dx)+Math.abs(dy)!==1||!counterSideAngle(p,dx,dy))return false;
+ const body=equippedWeaponTrial('body'),trajectory=equippedWeaponTrial('trajectory');
+ if(equippedWeaponTrial('pattern')==='fork')return false;
+ if(SINGLE_STEP.weaponCharge<counterChargeNeed())return false;
+ const range=effectiveSingleStepRange(body,trajectory),shells=equippedBulletEffects('shell');
+ const options={body,trajectory,shells,start:0,previewHit:(target,x,y)=>target===m&&counterSideAngle(p,x,y)};
+ return !!weaponShootRay(player,dx,dy,0,range,options)||
+  (shells.includes('fold')&&!!weaponShootRay(player,-dx,-dy,0,range,options));
+}
 function counterSideHit(m,at,dir){
  const p=SINGLE_STEP.plans.get(m.id);
- if(!dir||m.hp<=0||!p?.charging||dir.dx*p.dir.dx+dir.dy*p.dir.dy!==0)return;
+ if(!dir||m.hp<=0||!counterSideAngle(p,dir.dx,dir.dy))return;
  delete m.arenaDelayedMove;
  // 普通射击的当回合还要结算一次敌方行动。时停或额外射击没有该次结算。
  const skip=Number(!SINGLE_STEP.bonus&&!arenaEffects.freeAction);
  SINGLE_STEP.plans.set(m.id,{type:'counter-stun',remaining:COUNTER_STEP.stun+skip,cells:[]});
+ if(trialPassive('tacticalMove'))arenaEffects.moveCredit=1;
  counterNotice(m,'打断',at);
 }
 function counterNext(m,p){
@@ -138,24 +128,37 @@ function counterNext(m,p){
  return null;
 }
 function counterLaserFirst(m,p,c){
+ if(p.counter==='projectile')return !!p.cells[0]&&stepVariantCellMatches(p.cells[0],c);
  if(p.counter!=='laser'&&!(p.type==='boss-phase'&&p.stage==='beam'))return false;
  return p.cells.some(q=>stepVariantCellMatches(q,c))&&singleStepFootprint(m).some(q=>Math.max(Math.abs(q.col-c.col),Math.abs(q.row-c.row))===1);
 }
 function counterFly(b,cells,launch=false){
+ const deflection=counterDeflection(b,cells);
+ if(deflection){
+  b=deflection.turn;cells=deflection.cells;
+  if(!cells.length)return;
+ }
  if(!cells.length&&!stepVariantCellMatches(player,b))return;
  const hit=(!launch&&stepVariantCellMatches(player,b))?b:cells.find(c=>stepVariantCellMatches(c,player));
  const to=hit||cells.at(-1);
  if(!to)return;
  const blocked=b.v5&&singleStepBlocksBullet(to.col,to.row);
  const occupied=b.v5&&monsters.some(o=>o.id!==b.id&&o.hp>0&&isInMonsterFootprint(o,to.col,to.row));
- const continues=!hit&&!blocked&&!occupied&&cells.length===COUNTER_STEP.speed&&counterPath({...to,v5:b.v5,id:b.id},b.dir).length>0;
- singleStepVisualShot(b,to,false,b.dir,{impact:!continues});
+ const continues=!hit&&!blocked&&!occupied&&cells.length===COUNTER_STEP.speed-Number(!!deflection)&&counterPath({...to,v5:b.v5,id:b.id},b.dir).length>0;
+ singleStepVisualShot(b,to,false,b.dir,{impact:!continues,start:deflection?.start});
+ const shot=SINGLE_STEP.shots.at(-1);
+ counterFlashRay(shot,cells);
  if(blocked&&tileData[to.col+','+to.row])weaponDamageTerrain(to.col,to.row);
  if(hit){
   if(tileData[player.col+','+player.row])weaponDamageTerrain(player.col,player.row);
   else damagePlayer(1,b.id);
+ }else if(occupied){
+  const target=monsters.find(o=>o.id!==b.id&&o.hp>0&&isInMonsterFootprint(o,to.col,to.row));
+  const acting=arenaEffects.enemyActing;
+  arenaEffects.enemyActing=true;
+  try{weaponDamageMonster(target,playerStats.attack+(trialPassive('friendlyFire')?2:0),shot.start+shot.travel,0);}
+  finally{arenaEffects.enemyActing=acting;}
  }else if(continues){
-  const shot=SINGLE_STEP.shots.at(-1);
   COUNTER_STEP.bullets.push({...to,id:b.id,v5:b.v5,dir:b.dir,showAt:shot.start+shot.travel});
  }
 }
@@ -182,36 +185,15 @@ function counterDrawBullets(now){
 }
 function counterMonsterName(m){
  if(!COUNTER_STEP.enabled)return m.name;
+ let name=m.counterLevel?'Lv.'+m.counterLevel+' '+m.name.replace(/^V5-/,'')+' '+m.hp+'血':m.name;
+ if(SINGLE_STEP.bonus&&arenaEffects.avoided.has(m.id)&&!arenaEffects.extended&&trialPassive('bulletBonus'))name+=' · 追猎';
+ if(m.counterSticky)name+=' · 粘1';
  const plan=SINGLE_STEP.plans.get(m.id);
- if(plan?.type==='counter-stun')return m.name+' · 晕 '+plan.remaining;
- if(plan?.counter==='rush')return m.name+(plan.charging?' · 冲锋中':' · 蓄力');
+ if(plan?.type==='counter-stun')return name+' · 晕 '+plan.remaining;
+ if(plan?.counter==='rush')return name+(plan.charging?' · 冲锋中':' · 蓄力');
  if(plan?.counter==='parry'&&singleStepAttackPreview(m)?.cells.some(c=>stepVariantCellMatches(c,player))){
   const {dx,dy}=plan.dir;
-  return m.name+' · '+(dx>0?'A':dx<0?'D':dy>0?'W':'S')+' 招架';
+  return name+' · '+(dx>0?'A':dx<0?'D':dy>0?'W':'S')+' 招架';
  }
- return m.name;
-}
-function counterDrawCues(){
- ctx.save();
- const outline=c=>{
-  const q=cellRect(c.col,c.row);
-  ctx.lineWidth=1;ctx.strokeStyle='#72ffed';ctx.strokeRect(q.xL+1.5,q.yT+1.5,q.w-3,q.h-3);
- };
- for(const b of COUNTER_STEP.bullets){
-  const first=counterPath(b,b.dir)[0];if(first)outline(first);
- }
- for(const m of monsters){
-  const p=singleStepAttackPreview(m);
-  if(!p)continue;
-  if(p.counter==='parry'){
-   const {dx,dy}=p.dir;
-   for(const c of p.cells){
-    const q=cellRect(c.col,c.row);
-    ctx.save();ctx.translate(q.cx-dx*CELL*.36,q.cy-dy*CELL*.36);ctx.rotate(Math.atan2(dy,dx));
-    ctx.strokeStyle='#ffdf77';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-1,-3);ctx.lineTo(2,0);ctx.lineTo(-1,3);ctx.stroke();ctx.restore();
-   }
-  }
-  else if(p.counter==='laser'||p.stage==='beam')for(const c of p.cells)if(counterLaserFirst(m,p,c))outline(c);
- }
- ctx.restore();
+ return name;
 }

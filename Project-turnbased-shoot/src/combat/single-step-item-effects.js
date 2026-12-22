@@ -1,6 +1,7 @@
 // 正式版和自定义场共用的道具效果。限时地格和怪物状态只随正常步推进。
 const ARENA_STATUS_CHANCE = .35;
 const ARENA_SHIELD_CHARGE = 20;
+function arenaShieldLimit(){return COUNTER_STEP.enabled?12:ARENA_SHIELD_CHARGE;}
 const arenaEffects = {};
 
 function arenaResetEffects() {
@@ -10,6 +11,8 @@ function arenaResetEffects() {
     armorReady:false, timedCharge:0, rageKills:0, rageReady:false,
     roomsCleared:0, roomClearRecorded:false, roomHadEnemies:false, floorAttack:0, unstableShots:0,
     notice:'',
+    hurtPill:0,killPill:0,shortCount:0,bombCount:0,braceUsed:false,returnCell:null,
+    normalShot:false,shortReady:false,blastUsed:false,dodgeFrom:null,
   });
 }
 arenaResetEffects();
@@ -22,6 +25,8 @@ function arenaEffectNotice(message) {
 }
 
 function resetItemRoomEffects() {
+  arenaEffects.braceUsed=false;
+  arenaEffects.returnCell=arenaEffects.dodgeFrom=null;
   arenaEffects.ground.clear();
   arenaEffects.avoided.clear();
   arenaEffects.roomClearRecorded = false;
@@ -73,7 +78,7 @@ applyItem = function(id) {
       if(gained){updateResourceUI();arenaEffectNotice('炸弹 +'+gained);}
     }
     if (effect === 'backArmor') arenaEffects.armorReady = true;
-    if (effect === 'timedShield') arenaEffects.timedCharge = ARENA_SHIELD_CHARGE;
+    if (effect === 'timedShield') arenaEffects.timedCharge = arenaShieldLimit();
     if (effect === 'supplyDrone') {
       arenaEffectNotice('补给无人机已启动。累计清空 3 间房后发放补给。');
     }
@@ -85,19 +90,19 @@ applyItem = function(id) {
 
 function arenaRecordKill(monster) {
   if (trialPassive('killPill')) {
-    arenaEffects.floorAttack += .2;
-    recalcAllStats();
+    if(COUNTER_STEP.enabled)counterPill('killPill',5);
+    else {arenaEffects.floorAttack += .2;recalcAllStats();}
   }
   if (trialPassive('rageShield') && !arenaEffects.rageReady && ++arenaEffects.rageKills === 10) {
     arenaEffects.rageKills = 0;
     arenaEffects.rageReady = true;
     arenaEffectNotice('狂暴护盾已充能');
   }
-  if (hasMonstersAlive() && !arenaEffects.freeAction && !arenaEffects.moveCredit && trialPassive('killMove')) {
+  if (hasMonstersAlive() && !arenaEffects.freeAction && (!COUNTER_STEP.enabled||!SINGLE_STEP.bonus) && !arenaEffects.moveCredit && trialPassive('killMove')) {
     arenaEffects.moveCredit = 1;
     arenaEffectNotice('额外移动 1 次');
   }
-  if (hasMonstersAlive() && trialPassive('killShot') && !arenaEffects.shotRewarded) {
+  if (hasMonstersAlive() && trialPassive('killShot') && !arenaEffects.shotRewarded && (!COUNTER_STEP.enabled||arenaEffects.normalShot)) {
     arenaEffects.shootCredit++;
     arenaEffects.shotRewarded = true;
   }
@@ -136,7 +141,7 @@ damagePlayer = function(amount,attackerId) {
       arenaEffectNotice('充能背甲挡住了背后攻击');
       return;
     }
-    if (trialPassive('timedShield') && arenaEffects.timedCharge === ARENA_SHIELD_CHARGE) {
+    if (trialPassive('timedShield') && arenaEffects.timedCharge === arenaShieldLimit()) {
       arenaEffects.timedCharge = 0;
       arenaEffectNotice('充能护盾挡住了伤害');
       return;
@@ -150,8 +155,8 @@ damagePlayer = function(amount,attackerId) {
   const hp = playerStats.hp + playerResources.blueHearts;
   const result = arenaTrialDamagePlayer(amount,attackerId);
   if (trialPassive('hurtPill') && playerStats.hp+playerResources.blueHearts < hp) {
-    arenaEffects.floorAttack += .5;
-    recalcAllStats();
+    if(COUNTER_STEP.enabled)counterPill('hurtPill',2);
+    else {arenaEffects.floorAttack += .5;recalcAllStats();}
   }
   return result;
 };
@@ -166,6 +171,7 @@ function arenaRoomCleared() {
     return;
   }
   arenaEffects.roomsCleared = 0;
+  if(COUNTER_STEP.enabled){if(gainBombs(1)){arenaEffectNotice('补给无人机送来炸弹');updateResourceUI();}return;}
   const supplies = [['coins','coin_gold','金币'],['keys','key_single','钥匙'],['bombs','bomb_single','炸弹']];
   const least = Math.min(...supplies.map(([key])=>playerResources[key]));
   const candidates = supplies.filter(([key])=>playerResources[key]===least);
@@ -211,13 +217,21 @@ function arenaParasiteBlast(m,at,lane) {
   const charge = m.arenaParasite;
   if (!charge) return;
   delete m.arenaParasite;
-  const damage = Math.round(playerStats.attack * charge.stacks * 50) / 100;
+  const damage = COUNTER_STEP.enabled?charge.stacks:Math.round(playerStats.attack * charge.stacks * 50) / 100;
   weaponBlast(m.col,m.row,damage,at,lane);
 }
 
 stepTestHooks.onWeaponHit = function(m,cell,{dx,dy,at,lane,ammo}) {
-  if (ammo === 'acid') arenaGroundEffect(cell,'acid',6);
+  if (ammo === 'acid') arenaGroundEffect(cell,'acid',COUNTER_STEP.enabled?2:6);
   if (m.hp <= 0 || !monsters.includes(m)) return;
+  if(COUNTER_STEP.enabled){
+    if(ammo==='sticky'){
+      m.counterSticky=!m.counterSticky;
+      if(!m.counterSticky)m.arenaSkipMove=true;
+      return;
+    }
+    if(ammo==='short'||ammo==='parasite')return;
+  }
   if (ammo === 'knockback') {
     arenaKnockback(m,dx,dy);
   } else if (ammo === 'parasite') {
@@ -329,7 +343,7 @@ singleStepResolvePlan = function(m,plan,{preview=false,turn=arenaEffects.turn+Nu
       }
     }
   }
-  const moves = plan.path?.length || plan.type === 'charge';
+  const moves = COUNTER_STEP.enabled?(['chase','wander'].includes(plan.type)&&plan.path?.length):plan.path?.length || plan.type === 'charge';
   if (moves && m.arenaSlimeSlow) {
     if (!preview) {
       m.arenaSlimeSlow = false;
@@ -360,17 +374,24 @@ singleStepApplyPlan = function(m,plan) {
   return result;
 };
 
-stepTestHooks.blockPush = function(m) {
+stepTestHooks.blockPush = function(m,charge=false) {
   if (!trialPassive('brace')) return false;
+  if(COUNTER_STEP.enabled){
+    if(!charge||arenaEffects.braceUsed)return false;
+    arenaEffects.braceUsed=true;
+  }
   const wasEnemy = arenaEffects.enemyActing;
   arenaEffects.enemyActing = false;
-  try { damageMonster(m,playerStats.attack); }
+  try { damageMonster(m,COUNTER_STEP.enabled?1:playerStats.attack); }
   finally { arenaEffects.enemyActing = wasEnemy; }
   arenaEffectNotice('防冲姿态挡住挤出并反伤');
   return true;
 };
 
-stepTestHooks.beginAction = () => { arenaEffects.freeAction = false; arenaEffects.shotRewarded = false; };
+stepTestHooks.beginAction = () => {
+  arenaEffects.freeAction=arenaEffects.shotRewarded=arenaEffects.blastUsed=false;
+  arenaEffects.dodgeFrom=null;
+};
 stepTestHooks.consumeExtra = function(type) {
   const required=stepRequiredExtraAction();
   if(required&&required!==type)arenaEffects[required==='move'?'moveCredit':'shootCredit']=0;
@@ -410,12 +431,12 @@ function arenaAutoTarget(origin,dx,dy,range,lob) {
 }
 
 stepTestHooks.onMove = function(old,{dx,dy}) {
-  if (trialPassive('timedShield')) {
+  if (trialPassive('timedShield')&&(!COUNTER_STEP.enabled||hasMonstersAlive())) {
     const distance = Math.abs(player.col-old.col)+Math.abs(player.row-old.row);
-    arenaEffects.timedCharge = Math.min(ARENA_SHIELD_CHARGE,arenaEffects.timedCharge+distance);
+    arenaEffects.timedCharge = Math.min(arenaShieldLimit(),arenaEffects.timedCharge+distance);
   }
-  if (trialPassive('toxicTrail')) arenaGroundEffect(old,'toxic',6);
-  if (trialPassive('slimeTrail')) arenaGroundEffect(old,'slime',6);
+  if (trialPassive('toxicTrail')) arenaGroundEffect(old,'toxic',COUNTER_STEP.enabled?3:6);
+  if (trialPassive('slimeTrail')) arenaGroundEffect(old,'slime',COUNTER_STEP.enabled?3:6);
   for (const bomb of bombs) {
     if (bomb.roomId===currentRoomId&&bomb.claymore&&bomb.awaitDeparture&&bomb.col===old.col&&bomb.row===old.row) {
       bomb.claymore = {dx:-dx,dy:-dy};
@@ -423,6 +444,7 @@ stepTestHooks.onMove = function(old,{dx,dy}) {
     }
   }
   if (!trialPassive('runGun')) return;
+  if(COUNTER_STEP.enabled)return counterRunGun(dx,dy);
   const body=equippedWeaponTrial('body'), trajectory=equippedWeaponTrial('trajectory');
   const lob = trajectory === 'lob';
   const range = effectiveSingleStepRange(body, trajectory);
@@ -446,7 +468,8 @@ stepTestHooks.onShot = function(origin,dir,charge) {
 stepTestHooks.onDodge = function(old,avoided) {
   arenaEffects.avoided = new Set(avoided.map(m=>m.id));
   arenaEffects.extended = false;
-  if (trialPassive('slipStep') && !isWall(old.col,old.row) && !isMonsterAt(old.col,old.row)) {
+  if(COUNTER_STEP.enabled&&trialPassive('slipStep'))arenaEffects.returnCell={...old};
+  else if (trialPassive('slipStep') && !isWall(old.col,old.row) && !isMonsterAt(old.col,old.row)) {
     const pos = gridToPixel(old.col,old.row);
     Object.assign(player,{...old,targetPx:pos.x,targetPy:pos.y});
     if (!trialPassive('boots')) checkSpikeUnderPlayer();
@@ -500,7 +523,7 @@ detonateBomb = function(bomb) {
     return forward>0 && forward>=Math.abs(dx*fy-dy*fx);
   });
   arenaTrialDetonate(bomb,affected);
-  if (trialPassive('bombBaby') && Math.random()<.25) {
+  if (!COUNTER_STEP.enabled && trialPassive('bombBaby') && Math.random()<.25) {
     spawnResourceOnGrid(bomb.col,bomb.row,'bomb_single');
     arenaEffectNotice('炸弹宝宝掉落了一个炸弹');
   }
@@ -668,11 +691,11 @@ scrapUpdateHUD = function() {
   const charge = arenaEffects.timedCharge;
   if (shield.dataset.charge === String(charge)) return;
   shield.dataset.charge = charge;
-  shield.classList.toggle('ready',charge===ARENA_SHIELD_CHARGE);
+  shield.classList.toggle('ready',charge===arenaShieldLimit());
   const fill = shield.querySelector('.arena-shield-energy');
-  const height = 19*charge/ARENA_SHIELD_CHARGE;
+  const height = 19*charge/arenaShieldLimit();
   fill.setAttribute('y',21-height);
   fill.setAttribute('height',height);
-  shield.title = '充能护盾 '+charge+'/'+ARENA_SHIELD_CHARGE;
+  shield.title = '充能护盾 '+charge+'/'+arenaShieldLimit();
   shield.setAttribute('aria-label',shield.title);
 };

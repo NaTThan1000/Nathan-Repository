@@ -173,7 +173,21 @@ function singleStepApplyPlan(m,p){
 
  }
  if(p.type==='charge'){
-  for(const dest of p.cells){if(!singleStepLegal(m,dest.col,dest.row))break;if(dest.col===player.col&&dest.row===player.row){if(stepTestHooks.blockPush?.(m))break;if(!hit){damagePlayer(m.damage||1,m.id);hit=true;}if(!singleStepPush(m,dest.col,dest.row,p.dir))break;}m.col=dest.col;m.row=dest.row;(m._visualPath||(m._visualPath=[])).push({...dest});}
+  for(const dest of p.cells){
+   if(!singleStepLegal(m,dest.col,dest.row))break;
+   if(dest.col===player.col&&dest.row===player.row){
+    if(stepTestHooks.blockPush?.(m,true))break;
+    if(!hit){damagePlayer(m.damage||1,m.id);hit=true;}
+    if(!singleStepPush(m,dest.col,dest.row,p.dir)){
+     if(COUNTER_STEP.enabled){
+      const stop=gridToPixel(m.col,m.row);
+      counterFlashCell(dest,performance.now()+Math.hypot(m.px-stop.x,m.py-stop.y)/MONSTER_ANIM_SPEED*1000);
+     }
+     break;
+    }
+   }
+   m.col=dest.col;m.row=dest.row;(m._visualPath||(m._visualPath=[])).push({...dest});
+  }
  }
   if(p.complete){
   const state=SINGLE_STEP.legacy.get(m.id);if(state)state.landing=p.landing;
@@ -211,6 +225,7 @@ function singleStepPlayerPushTarget(m,col,row,old,dir){
 function singleStepAct(type,dir){
  if(!gameStarted||gameOver||worldMapOpen||transition?.active||floorFadeBusy||SINGLE_STEP.busy)return false;
  if(SINGLE_STEP.room!==currentRoomId)singleStepReset();
+ if(COUNTER_STEP.enabled)counterSpeedSync();
  const old={col:player.col,row:player.row},frozen=SINGLE_STEP.bonus>0,hadEnemies=hasMonstersAlive();SINGLE_STEP.damaged=false;const v=DIR_VEC[dir];
  stepTestHooks.beginAction?.();
  let extraAction=false,placedBomb;
@@ -242,15 +257,28 @@ function singleStepAct(type,dir){
   const shot=weaponPrepareShot();
   if(shot){
    SINGLE_STEP.error=null;
-   SFX.shoot();totalShots++;fireSingleStepWeapon(old,v,shot);
-   stepTestHooks.onShot?.(old,v,shot);
-   if(echo)fireSingleStepWeapon(echo,v,shot);
+   SFX.shoot();totalShots++;
+   if(COUNTER_STEP.enabled){
+    arenaEffects.normalShot=!frozen&&!extraAction;
+    if(trialPassive('short')){
+     arenaEffects.shortCount=(arenaEffects.shortCount+1)%3;
+     arenaEffects.shortReady=arenaEffects.shortCount===0;
+    }
+   }
+   try{
+    fireSingleStepWeapon(old,v,shot);
+    stepTestHooks.onShot?.(old,v,shot);
+    if(echo)fireSingleStepWeapon(echo,v,shot);
+   }finally{arenaEffects.normalShot=false;arenaEffects.shortReady=false;}
    player.shootTimer=.4;
   }
  }else if(type==='bomb'){
   const handled=stepTestHooks.bombAction?.(dir);
   if(handled===false)return false;
   if(handled===undefined){if(playerResources.bombs<=0)return false;placedBomb=placeBomb(player.col,player.row);}
+  if(COUNTER_STEP.enabled&&placedBomb&&trialPassive('bombBaby')&&++arenaEffects.bombCount===4){
+   arenaEffects.bombCount=0;gainBombs(1);updateResourceUI();arenaEffectNotice('炸弹宝宝返还 1 颗');
+  }
   if(!frozen)stepTestHooks.consumeExtra?.(type);
  }
  else return false;
@@ -274,6 +302,7 @@ function singleStepAct(type,dir){
    const movedTo={col:player.col,row:player.row};
    const moved=type==='move'&&!stepVariantCellMatches(old,movedTo);
    if(COUNTER_STEP.enabled){
+    arenaEffects.dodgeFrom=moved?old:null;
     perfect=counterAdvanceBullets(old,moved,avoided);
     if(perfect)dodged=true;
    }
@@ -293,7 +322,10 @@ function singleStepAct(type,dir){
      if(COUNTER_STEP.enabled){
       if(moved&&!nowHit&&counterLaserFirst(m,plan,old)){perfect++;dodged=true;avoided.push(m);}
      }else if(STEP_ATTACK_REWARDS_ENABLED&&type==='move'&&wasHit&&!nowHit&&plan.attackColor!=='yellow'&&singleStepIsAttackPlan(plan)){dodged=true;avoided.push(m);}
-     singleStepApplyPlan(m,plan);SINGLE_STEP.plans.delete(m.id);
+     const firstShot=SINGLE_STEP.shots.length,firstMove=m._visualPath?.length||0;
+     singleStepApplyPlan(m,plan);
+     if(COUNTER_STEP.enabled&&singleStepIsAttackPlan(plan))counterRecordAttack(m,plan,firstShot,firstMove);
+     SINGLE_STEP.plans.delete(m.id);
      pendingEnemyPlans.push({m,plan});
     }
     if(m.hp>0&&monsters.includes(m)&&!m.jumperVanished&&!m.movementTags?.includes('飞行')&&
@@ -304,9 +336,13 @@ function singleStepAct(type,dir){
    }
   }
   singleStepPickup();updateRoomCombatState();SINGLE_STEP.step++;turnState.turnNumber=SINGLE_STEP.step;
-  if(frozen)SINGLE_STEP.bonus=SINGLE_STEP.damaged?0:Math.max(0,SINGLE_STEP.bonus-1);
+  if(frozen){
+   const refund=COUNTER_STEP.enabled&&arenaEffects.returnCell&&type==='move'&&stepVariantCellMatches(player,arenaEffects.returnCell);
+   arenaEffects.returnCell=null;
+   SINGLE_STEP.bonus=SINGLE_STEP.damaged?0:Math.max(0,SINGLE_STEP.bonus-(refund?0:1));
+  }
   else if(dodged&&!SINGLE_STEP.damaged&&!gameOver&&(hasMonstersAlive()||leftSpike)){
-   SINGLE_STEP.bonus=singleStepAgility()*Math.max(1,perfect);
+   SINGLE_STEP.bonus=COUNTER_STEP.enabled?singleStepAgility()+STEP_STARTING_AGILITY*Math.max(0,perfect-1):singleStepAgility()*Math.max(1,perfect);
    recordRunStat('bulletTime');
    if(trialPassive('echo'))SINGLE_STEP.echo=old;
    stepTestHooks.onDodge?.(old,avoided);
@@ -316,7 +352,7 @@ function singleStepAct(type,dir){
    SINGLE_STEP.bonus=0;
    arenaEffects.moveCredit=arenaEffects.shootCredit=0;
   }
-  if(!SINGLE_STEP.bonus){SINGLE_STEP.echo=null;arenaEffects.avoided.clear();}
+  if(!SINGLE_STEP.bonus){SINGLE_STEP.echo=null;arenaEffects.avoided.clear();arenaEffects.returnCell=null;}
   for(const {m,plan,reevaluate} of pendingEnemyPlans){
    if(m.hp<=0||!monsters.includes(m))continue;
    if(reevaluate){SINGLE_STEP.plans.set(m.id,stepEnemyPlan(m));continue;}
@@ -325,7 +361,8 @@ function singleStepAct(type,dir){
    else if(singleStepRecovery(m,plan))SINGLE_STEP.plans.set(m.id,{type:'recover',cells:[]});
   }
   singleStepPlan();
-  if(COUNTER_STEP.enabled&&rtRunActive())counterAfterAction();
+  if(COUNTER_STEP.enabled)counterSpeedCommit(type,normalStep,parried,hadEnemies&&hasMonstersAlive());
+  if(COUNTER_STEP.enabled&&rtRunActive())counterAfterAction(normalStep);
   if(currentRoomGrid[player.col]?.[player.row]===TILE.LADDER){
    if(COUNTER_STEP.enabled&&rtRunActive())rtRunAdvance();
    else {const next=currentFloor.floorNum+1;if(next>Object.keys(FLOOR_CONFIG).length)triggerVictoryScreen();else enterFloor(next);}
@@ -404,15 +441,19 @@ function singleStepIsAttackPlan(plan){
   || (plan?.type==='legacy-jump'&&plan.cells.length>0);
 }
 drawDangerOverlay=function(){
- if(!gameStarted||worldMapOpen||stepEnemiesPaused())return;
+ if(!gameStarted||worldMapOpen)return;
+ const now=performance.now();
+ if(COUNTER_STEP.enabled){counterDrawImpacts(now);counterDrawWave(now);}
+ if(stepEnemiesPaused())return;
  const seen=new Set(),yellow=[];
  const danger=monsters.flatMap(m=>{
+  if(COUNTER_STEP.enabled&&m._visualPath?.length)return [];
   const plan=singleStepAttackPreview(m);
   if(plan?.attackColor!=='yellow'||(COUNTER_STEP.enabled&&plan.counter!=='parry'))return plan?.cells||[];
   yellow.push(...plan.cells);
   return [];
  });
- if(COUNTER_STEP.enabled)for(const b of COUNTER_STEP.bullets)danger.push(...counterPath(b,b.dir));
+ if(COUNTER_STEP.enabled)for(const b of COUNTER_STEP.bullets)if(!(now<b.showAt))danger.push(...counterPath(b,b.dir));
  if(singleStepSpikeAt(player.col,player.row)==='warning')danger.push(player);
  stepTestHooks.drawEnemyWindups?.([...danger,...yellow]);
  for(const cell of danger){
@@ -423,7 +464,7 @@ drawDangerOverlay=function(){
   scrapDraw('redGrid',q.xL,q.yT,q.w,q.h,.55);
  }
  stepTestHooks.drawInterruptThreats?.(yellow,seen);
- if(COUNTER_STEP.enabled)counterDrawCues();
+ if(COUNTER_STEP.enabled)counterDrawCues(now);
 };
 drawBullets=function(){
  const now=performance.now();
@@ -462,7 +503,7 @@ drawBullets=function(){
 const stepOldHUD=scrapUpdateHUD;
 scrapUpdateHUD=function(){
  stepOldHUD();
- for(const [id,value] of [['fire-rate',playerStats.fireRate],['agility',singleStepAgility()],['luck',playerStats.luck]]){
+ for(const [id,value] of [['fire-rate',COUNTER_STEP.enabled?counterRate('shoot')+'%':playerStats.fireRate],['agility',singleStepAgility()],['luck',playerStats.luck]]){
   const stat=document.getElementById('step-'+id),text=String(value);
   if(stat.textContent!==text)stat.textContent=text;
  }
@@ -476,6 +517,7 @@ scrapUpdateHUD=function(){
   if(count)number.animate([{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
  }
  stepBenefit.classList.toggle('active',benefits.some(([,count])=>count>0));
+ counterProgressHUD();
  const phase=document.getElementById('scrap-phase');
  if(phase)phase.textContent=SINGLE_STEP.bonus?'子弹时间':'自由思考';
  const range=document.getElementById('scrap-range');

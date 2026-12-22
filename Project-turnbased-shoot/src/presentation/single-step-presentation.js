@@ -163,7 +163,7 @@ singleStepAct=function(type,dir){
  for(const e of events)if(e.type==='death'&&!e.weaponHit)e.at+=delay;
  for(const e of events)if(e.type==='hurt'){
   const shot=newShots.find(s=>!s.player&&s.owner===e.attackerId),target=gridToPixel(e.col,e.row);
-  if(shot)e.at=shot.start+Math.hypot(target.x-shot.from.x,target.y-shot.from.y)/(CFG.BULLET_SPEED*.6)*1000;
+  if(shot)e.at=shot.start+(COUNTER_STEP.enabled&&shot.beam?0:Math.hypot(target.x-shot.from.x,target.y-shot.from.y)/(CFG.BULLET_SPEED*.6)*1000);
   else{const m=monsters.find(m=>m.id===e.attackerId),a=m?._stepAction;
    if(m?._stepJump?.burrow)e.at=m._stepJump.at+m._stepJump.duration*.65;
    else if(a?.type==='charge')e.at=a.at+Math.hypot(e.col-a.from.col,e.row-a.from.row)*CELL/MONSTER_ANIM_SPEED*1000;
@@ -316,6 +316,11 @@ drawMonsters=function(){
   }
  }
  for(const m of threats){const p=project(m.px,m.py);scrapDraw('alert',p.x+3.2,p.y-10.4,5.6,8.8);}
+ if(COUNTER_STEP.enabled)counterDrawActions(now);
+ if(COUNTER_STEP.enabled)for(const e of stepVisualEvents)if(e.type==='counter-land')counterDrawLanding(e.cell,now-e.at);
+ if(COUNTER_STEP.enabled)for(const m of monsters){
+  if(!m._visualPath?.length&&player.targetPx===null&&counterCanInterrupt(m))counterDrawSweat(m,now);
+ }
  for(const e of stepVisualEvents){const age=now-e.at;if(e.type==='death'&&age<360){const p=project(e.x,e.y),kind=stepEnemyDefinition(e)?.sprite||(e.cfgId==='step_mobile'?'ranged':e.cfgId==='step_fighter'?'melee':null);
    if(age<0){const m={cfgId:e.cfgId},key=stepMonsterArt(m,now);if(key){const size=CELL*(e.cfgId==='step_small'?.55:e.cfgId==='step_big'?1.05:.95);scrapDraw(key,p.x-size/2,p.y-size*.66,size,size);}else scrapDraw(kind+'0',p.x-30,p.y-38,60,68);}
    else if(kind)scrapDraw(kind+(age<180?6:7),p.x-30,p.y-38,60,68);
@@ -391,7 +396,7 @@ function stepDrawChargeRing() {
  ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();
  if (SINGLE_STEP.weaponCharge > 0) {
   ctx.strokeStyle = '#78efff';
-  ctx.beginPath();ctx.arc(cx,cy,radius,top,top+Math.PI*2*Math.min(1,SINGLE_STEP.weaponCharge/STEP_CHARGE_REQUIRED));ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,radius,top,top+Math.PI*2*Math.min(1,SINGLE_STEP.weaponCharge/(COUNTER_STEP.enabled?Math.max(2,counterChargeNeed()):STEP_CHARGE_REQUIRED)));ctx.stroke();
  }
  ctx.restore();
 }

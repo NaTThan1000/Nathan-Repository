@@ -11,7 +11,7 @@
 
 ## 试玩入口
 
-当前接续（2026-12-20）：已实现单步反制版及 V5 独立怪物副本。两个试玩入口在玩法菜单选择「单步反制版」，沿用旧表现、自由布置和单房间逐层推进。下次先试玩 V5 怪物，特别观察高级近战者 3+3 重击的贴身应对、大史莱姆生成与招架、两格冲锋及反制衔接。用户暂不处理 3+3 的一步无伤退路，不增加预警回合。继续时先读[最新项目记忆](turnbased-shoot-memory.md#2026-12-20)，阶段仍为 C，体验未验收。本轮只更新项目根目录双包，分享副本与公开站未同步。
+当前接续（2026-12-21）：已实现单步反制版的百分比射速／移速、头顶预抽次数、单发与2伤招架、等级怪、多波组合和三阶段生成预告。两种蓄力枪管减射速75个百分点，允许成长消除蓄力。主包60件道具，自定义场62件，保留[道具前后对照](单步反制版-道具改动对照.md)。下次先试玩速度、反制、构筑与多怪之间的取舍，特别观察高射速重炮、冲锋者6／8／10血、生成压力及提示可读性。用户暂不处理高级近战3+3的一步无伤退路，不增加预警。普通近战者4血起步仍为AI建议，未改。继续读[最新项目记忆](turnbased-shoot-memory.md#2026-12-21)，阶段仍为C，体验未验收。后续暂定小型连通地牢，具体机制届时再定。项目根目录双包已更新，分享副本与公开站未同步。
 
 历史正式版的冻结试玩与工程恢复见[可恢复版本](version-backups.md)。新版本制作前的“黄格打断红格闪避版”已于 2026-11-22 完整备份。自定义场持续维护最新版本，旧版和新版均从其版本菜单直接试玩，不调用备份；后续新增版本须保留“黄格打断红格闪避版”的规则与配置，正式版回切不回退自定义场。
 
@@ -20,7 +20,7 @@
 | [主试玩包](../turnbased-shoot-demo-pack.html) | 默认限时激战版，可切换单步反制版、原即时版与旧单步版 |
 | [自定义战斗场](../custom-arena.html) | 摆放怪物、道具、地形、补给、起点和无限生命木桩，R 恢复原布置 |
 
-两个入口均在「玩法」下拉菜单选择「单步反制版」（counter）。主包清场后按 G 或走上梯子进入下一房间，自定义场沿用自由布置。规则见 [GDD 单步反制版](turnbased-shoot-gdd.md#单步反制版counter2026-12-20)，反制规则集中在 `src/combat/counter-step.js`，V5 副本与招式在 `src/combat/counter-v5.js`，命名及速度配置在 `Configs/counter-v5.json`，专项测试为 `tests/counter-step.browser.cjs`。
+两个入口均在「玩法」下拉菜单选择「单步反制版」（counter）。主包清场后按 G 或走上梯子进入下一房间，自定义场沿用自由布置并可逐只选怪物等级。规则见 [GDD 单步反制版](turnbased-shoot-gdd.md#单步反制版counter2026-12-20)。反制为 counter-step.js，怪物为 counter-v5.js，波次为 counter-waves.js，道具为 counter-items.js，百分比速度与头顶次数为 counter-speed.js，格子反馈为 presentation/counter-effects.js。配置为 Configs/counter-v5.json 与 counter-items.json，专项为 tests/counter-step、counter-items、counter-speed.browser.cjs，均纳入完整回归。
 
 当前主包默认“限时激战版”（onslaught），默认6发自动回弹手枪、按次移动与发射无间隔限制，未满弹时基础每0.5秒恢复1发。射击不扣时、击杀续时，20Combo双倍伤害。配置在 `Configs/timed-onslaught.json`，独立模块为 `src/combat/timed-onslaught.js`。自定义场玩法菜单可选择此版，并开关连续补怪、设置总量1～200；关闭补怪可专测摆放敌人和木桩。原“即时走格版”（realtime）和旧“黄格打断红格闪避版”（interrupt）都保留；原即时版仍可选择四种枪，R换弹，重试用侧栏按钮；旧单步R仍重试。共享怪物招式参数在 `Configs/realtime-grid.json` 的enemyBehaviors，血量在 `Configs/realtime-encounters.json`，原25房配置在 `Configs/realtime-run.json`。现行规则见GDD的“限时激战版规则”，原即时／单步章节仅用于对应对照玩法。
 
@@ -56,7 +56,7 @@
 - [地图编辑器](../turnbased-shoot-map-viewer.html)用于编辑房间模板和预览楼层生成，纳入项目回归检查。
 - 修改 [源码模板](../src/game.html)、[模块清单](../src/modules.cjs)、对应源码、配置或素材。构建入口为 [assemble-game.cjs](../tools/assemble-game.cjs) 与 [inline-resources.cjs](../tools/inline-resources.cjs)。日常验证不生成 PNG 预览。源素材保存在 `Assets/`。
 - `src/runtime/` 管启动、主循环和刷怪组装，`src/world/` 管地形、房间与楼层，`src/combat/` 管行动、伤害、怪物与武器，`src/items/` 和 `src/data/` 管道具、资源和配置接入，`src/state/` 管快照与恢复，`src/presentation/` 管绘制与表现，`src/input/` 管输入，`src/playtest/` 管开发测试入口。
-- 主包与自定义场共用单步调度、武器和表现。普通敌人与小队见 [单步敌人配置](../Configs/single-step-enemies.json)。主包和自定义场使用 `item-db.json` 的 `singleStepItems`，旧回溯包使用 `items`。规则与数值从对应源码和配置核对。
+- 主包与自定义场共用单步调度、武器和表现。普通敌人与小队见 [单步敌人配置](../Configs/single-step-enemies.json)。主包和自定义场使用 `item-db.json` 的 `singleStepItems`，反制版另由 `counter-items.json` 覆盖并独立还原目录，旧回溯包使用 `items`。规则与数值从对应源码和配置核对。
 - 新增源码要登记在模块清单中。改玩家属性或资源字段时核对 [状态覆盖说明](../tests/STATE-COVERAGE.md) 及保存和恢复路径。旧预测的函数名必须唯一，子弹源码适配必须恰好匹配一次。
 - 正式单步专用模块在 [assemble-game.cjs](../tools/assemble-game.cjs) 中登记。构建为两个试玩包写入同一更新时间。结算历史保存在各试玩入口的浏览器存储，按这个时间分组。
 - 表现资源采用现有审核入口。只展示实际选用素材，已确认部分按用户指出的范围修改。源图、加工工具和动态表现入口见 [怪物素材说明](../Assets/single-step-enemies/README.md) 与 [显示层入口](../src/presentation/README.md)。浏览器验证与规则回归分别记录，整局体验由实际试玩判断。

@@ -165,6 +165,7 @@ singleStepApplyPlan=function(m,p){
 function stepSpawnChild(parent,col,row){
  const cfg=MONSTER_DB[counterIsV5(parent)?'step_v5_small':'step_small'],p=gridToPixel(col,row);
  const child={id:++monsterIdCounter,cfgId:cfg.id,name:cfg.name,col,row,px:parent.px,py:parent.py,hp:cfg.hp,maxHp:cfg.hp,displayHp:cfg.hp,damage:1,aiType:cfg.aiType,size:1,tint:cfg.tint,movementTags:['地面'],predictedPath:[],_visualPath:[],hitFlash:0,shakeX:0,shakeY:0,_spawnedThisTurn:true,_stepJump:{from:{col:parent.col,row:parent.row},to:{col,row},at:performance.now(),duration:300}};
+ if(parent.counterLevel)counterSetLevel(child,1);
  if(cfg.loot)child._killLoot=preRollLoot(cfg.loot);monsters.push(child);return child;
 }
 const stepRoomUpdateOriginal=updateRoomCombatState;

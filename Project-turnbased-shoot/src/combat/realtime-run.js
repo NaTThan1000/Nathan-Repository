@@ -12,15 +12,17 @@ function rtRunBuild(){
  for(const [stageIndex,stage]of RT_RUN_CONFIG.stages.entries()){
   let encounter=0;
   for(const [within,type]of stage.order.entries()){
-   const number=++index,roster=type==='normal'?stage.rosters[encounter++].slice():[];
-   if(COUNTER_STEP.enabled&&roster.length)counterRoster(stageIndex,encounter,roster);
+   const number=++index;
+   if(type==='normal')encounter++;
+   const counterWaves=COUNTER_STEP.enabled&&type==='normal'?counterBuildWaves(stageIndex,encounter):null;
+   const roster=counterWaves?counterWaves.flat().map(id=>id.slice('step_'.length)):type==='normal'?stage.rosters[encounter-1].slice():[];
    // 模板与遭遇一起选：教学和2×2 Boss使用宽场地，混编才启用掩体和不规则轮廓。
    const choices=type!=='normal'||encounter===1?[RT_RUN_CONFIG.templates[1]]:RT_RUN_CONFIG.templates;
    const template=choices[rtRunRandom(0,choices.length-1)],grid=rtRunGrid(template);
    // 整顿房保持空地，商品与固定价格格不能被战斗模板的木箱遮住。
    if(type==='shop'||type==='treasure')for(const column of grid)for(let r=0;r<column.length;r++)column[r]=TILE.FLOOR;
    const room={id:'rt_room_'+number,type,tplKey:'rt_'+template.id,grid,doors:{up:null,down:null,left:null,right:null},locked:false,
-    stage:stageIndex+1,within:within+1,roster,boss:COUNTER_STEP.enabled?counterV5Id(stage.boss):stage.boss,_groundItems:[],_groundResources:[],
+    stage:stageIndex+1,within:within+1,roster,counterWaves,boss:COUNTER_STEP.enabled?counterV5Id(stage.boss):stage.boss,_groundItems:[],_groundResources:[],
     roomClearDrop:{resourceDropTable:type==='normal'?'resource_drop_room_clear_default':'resource_drop_room_clear_boss',itemDropTable:'item_drop_boss_room'}};
    floors[number]={floorNum:number,name:'第'+(stageIndex+1)+'大层',startRoomId:room.id,rooms:[room],shopRoomIds:type==='shop'?[room.id]:[],
     stage:stageIndex+1,shopModifier:{type:'multiply',value:stage.shopMultiplier},layout:{[room.id]:{gx:0,gy:0}}};
@@ -91,13 +93,14 @@ function rtRunWaves(roster){
 const rtRunEnter=enterFloor;
 enterFloor=function(number){
  if(!rtRunActive()||!allFloors[number]?.rooms[0]?.roster)return rtRunEnter(number);
+ const counterCharge=COUNTER_STEP.enabled?SINGLE_STEP.weaponCharge:0;
  const floor=allFloors[number],room=floor.rooms[0],oldStage=currentFloor?.stage;
- if(oldStage&&oldStage!==floor.stage&&arenaEffects.floorAttack){arenaEffects.floorAttack=0;recalcAllStats();}
+ if(oldStage&&oldStage!==floor.stage){counterResetPills();recalcAllStats();}
  currentFloor=floor;currentRoomId=room.id;currentRoomGrid=room.grid;
  monsters=[];bombs=[];bullets=[];RT_RUN.deferred=[];transition=null;SINGLE_STEP.shots=[];SINGLE_STEP.plans.clear();SINGLE_STEP.legacy.clear();SINGLE_STEP.room=null;
  resourcesOnGround=room._groundResources;itemsOnGround=room._groundItems;
  const entry={col:6,row:5},p=gridToPixel(entry.col,entry.row);Object.assign(player,entry,{px:p.x,py:p.y,targetPx:null,targetPy:null,invincibleSteps:0});
- const waves=room.type==='normal'?rtRunWaves(room.roster):room.type==='boss'?[[room.boss]]:[];
+ const waves=room.type==='normal'?(room.counterWaves??rtRunWaves(room.roster)):room.type==='boss'?[[room.boss]]:[];
  room._rtRun={waves,nextWave:0,pending:[],gapUntil:0,cleared:false,stairsAt:null,ladder:null,coins:[],enteredAt:RT.clock};
  room._rtRun.counter=COUNTER_STEP.enabled;
  inCombat=waves.length>0;visitedRooms.add(room.id);initTileData();resetTurnAP();
@@ -107,6 +110,7 @@ enterFloor=function(number){
  if(room.type==='shop'){rollShopSlots(room,number);spawnShopGoods(room);}
  if(waves.length)rtRunQueueWave();else rtRunClear();
  if(COUNTER_STEP.enabled)counterAfterAction();
+ if(COUNTER_STEP.enabled)SINGLE_STEP.weaponCharge=counterCharge;
  updateFloorUI();updateResourceUI();updateUI();if(gameStarted){showFloorBanner('第'+room.stage+'大层 · '+number+'/25');SFX.floor();}
 };
 function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
@@ -123,6 +127,11 @@ function rtRunSpawnCells(id,reserved=[],ignoreEntry=null){
 function rtRunChooseSpawn(id,reserved=[],ignoreEntry=null){const cells=rtRunSpawnCells(id,reserved,ignoreEntry);return cells.length?cells[rtRunRandom(0,cells.length-1)]:null;}
 function rtRunQueueWave(){
  const state=rtRunState(),wave=state.waves[state.nextWave++],reserved=[];
+ if(state.counter&&rtRunRoom().type==='normal'){
+  state.pending=counterQueueGroup(wave,state.nextWave);
+  state.gapUntil=null;
+  return;
+ }
  state.pending=wave.map((id,index)=>{
   const cell=rtRunChooseSpawn(id,reserved);if(cell)reserved.push(...singleStepFootprint({size:MONSTER_DB[id].size||1},cell.col,cell.row));
   return {id,cell,start:RT.world+index*RT_RUN_CONFIG.spawnStaggerSeconds,due:RT.world+index*RT_RUN_CONFIG.spawnStaggerSeconds+RT_RUN_CONFIG.spawnWarningSeconds};
@@ -145,6 +154,7 @@ function rtRunSpawn(entry){
 function rtRunTick(){
  if(!rtRunActive())return;const state=rtRunState();if(!state)return;rtFlushDeferred();
  if(!state.cleared){
+  if(state.counter)return;
   if(RT.freeze<=0){
    for(const entry of [...state.pending])if(entry.due<=RT.world&&rtRunSpawn(entry))state.pending.splice(state.pending.indexOf(entry),1);
    if(!state.pending.length&&!hasMonstersAlive()&&!RT_RUN.deferred.some(d=>d.kind==='monster')){

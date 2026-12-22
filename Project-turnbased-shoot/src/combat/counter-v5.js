@@ -31,15 +31,15 @@ function counterV5Help(m){
   big:'一格普通近战与两格可招架攻击。两格攻击出手后生成小史莱姆，招架可阻止生成。死亡仍分裂。',
   fighter:'同行／同列两格内预告直线斩，可招架，攻击后休息一回合。',
   elite_fighter:'两格直线斩与 3+3 重击各 100 权重。重击不可招架，均在同行／同列两格内触发。',
-  fixed:'同排同列无遮挡时发射飞弹，每回合三格，遇角色、障碍或墙停止。',
-  small_mobile:'同行／同列三格内发动瞬发远程攻击。',
-  mobile:'同行／同列三格内，在瞬发远程与 1+2+3 扇形近战中各按 100 权重抽选。扇形不可招架。',
+  fixed:'同排同列无遮挡时发射飞弹，每回合三格。首发第一格也能精准闪避。飞弹命中其他怪物造成当前角色攻击力的伤害。发射后休息一回合。',
+  small_mobile:'同行／同列三格内发动瞬发远程攻击，攻击后休息一回合。',
+  mobile:'同行／同列三格内，在瞬发远程与 1+3 扇形近战中各按 100 权重抽选。扇形不可招架，攻击后休息一回合。',
   charger:'同行／同列无遮挡时冲锋，每回合两格，挤开玩家后继续。侧射当前本体可打断。'
  })[kind]||'沿用来源 Boss 的行动序列。';
 }
 function counterV5Shape(m,dir,shape){
  if(shape==='wide'||shape==='fan'){
-  const lanes=shape==='wide'?[[-1,0,1],[-1,0,1]]:[[0],[-1,0],[-1,0,1]];
+  const lanes=shape==='wide'?[[-1,0,1],[-1,0,1]]:[[0],[-1,0,1]];
   return lanes.flatMap((list,i)=>list.map(lane=>stepVariantCell(m,dir,i+1,lane)))
    .filter(c=>!singleStepBlocksBullet(c.col,c.row));
  }
@@ -68,7 +68,7 @@ function counterV5Attack(m,target){
  if(kind==='small')choices=distance===1?['melee']:[];
  if(kind==='big')choices=distance===1?['melee','split']:distance===2?['split']:[];
  if(kind==='fighter'||kind==='elite_fighter')choices=distance<=2?(kind==='fighter'?['parry']:['parry','wide']):[];
- if(kind==='small_mobile'||kind==='mobile')choices=distance<=3&&clear?(kind==='small_mobile'?['laser']:['laser','fan']):[];
+ if(kind==='small_mobile'||kind==='mobile')choices=distance<=3&&clear?(kind==='small_mobile'||distance>2?['laser']:['laser','fan']):[];
  if(!choices?.length)return null;
  const shape=choices.length===1?choices[0]:choices[monsterActionRandom()<.5?0:1];
  const counter=shape==='split'||shape==='parry'?'parry':shape==='laser'?'laser':'melee';

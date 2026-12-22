@@ -162,6 +162,7 @@ singleStepAttackPreview=function(m,options={}) {
 };
 const stepBossInterruptBase=stepInterruptCells;
 stepInterruptCells=function(m,p) {
+ if(COUNTER_STEP.enabled)return [];
  if(p?.type!=='boss-phase')return stepBossInterruptBase(m,p);
  if(p.attackColor!=='yellow'||p.interrupt!=='nearest')return [];
  return p.cells.filter(c=>c.col===m.col-1||c.col===m.col+2||c.row===m.row-1||c.row===m.row+2);
@@ -218,6 +219,7 @@ singleStepApplyPlan=function(m,p){
 // 临时移动落点提示；只读解析，不重新抽选行动。
 function stepDrawMoveDestinations(){ctx.save();ctx.strokeStyle='#7ac5ff';ctx.fillStyle='rgba(55,135,255,.32)';ctx.lineWidth=2;
  for(const m of monsters){
+  if(COUNTER_STEP.enabled&&m._visualPath?.length)continue;
   const saved=SINGLE_STEP.plans.get(m.id);if(m.hp<=0||m.jumperVanished||!saved)continue;
   const p=singleStepResolvePlan(m,saved,{preview:true});
   let to=p.path?.at(-1);

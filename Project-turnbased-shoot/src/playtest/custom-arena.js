@@ -25,6 +25,7 @@ arenaPanel.innerHTML = `
       <option value="erase">删除</option>
     </select></label>
     <label id="arena-entry-label" hidden>对象<select id="arena-entry"></select></label>
+    <label id="arena-level-label" hidden>怪物等级<select id="arena-level"></select></label>
     <button id="arena-start" disabled>开始测试</button><button id="arena-edit" disabled>返回布置</button>
     <button id="arena-restart" disabled>重试本场</button><button id="arena-clear" disabled>清空布置</button>
     <button id="arena-zero" disabled>清零伤害</button>
@@ -112,6 +113,13 @@ function arenaOptions() {
 }
 function arenaDescribe() {
   const id = arenaControl('entry').value, kind = arenaControl('kind').value;
+  const levels = COUNTER_STEP.enabled && kind==='monster' && COUNTER_V5_CONFIG.healthByLevel[MONSTER_DB[id]?.counterKind];
+  arenaControl('level-label').hidden = !levels;
+  if (levels) {
+    const options = levels.map((hp,i)=>new Option('Lv.'+(i+1)+' · '+hp+' 血',i+1));
+    if (id!=='step_v5_charger') options.unshift(new Option('对照 · '+MONSTER_DB[id].hp+' 血',0));
+    arenaControl('level').replaceChildren(...options);
+  }
   arenaControl('details').textContent = kind === 'item' ? (ITEMS_DB[id]?.desc || '') :
     kind === 'monster' ? (COUNTER_STEP.enabled && counterMonsterHelp(id) || (MONSTER_DB[id]?.size > 1 ? '多格单位以点击格为左上角。' : '')) :
     kind === 'dummy' ? '木桩保持原地，记录每次收到的伤害。' : '';
@@ -127,13 +135,16 @@ function arenaResetDamage() {
 function arenaEffectReadout() {
   const effects = [];
   if (trialPassive('backArmor')) effects.push('背甲 '+Number(arenaEffects.armorReady)+'/1');
-  if (trialPassive('timedShield')) effects.push('充能护盾 '+arenaEffects.timedCharge+'/'+ARENA_SHIELD_CHARGE);
+  if (trialPassive('timedShield')) effects.push('充能护盾 '+arenaEffects.timedCharge+'/'+arenaShieldLimit());
   if (trialPassive('rageShield')) effects.push('狂暴护盾 '+(arenaEffects.rageReady?'就绪':arenaEffects.rageKills+'/10'));
   if (trialPassive('killMove')) effects.push('额外移动 '+arenaEffects.moveCredit);
   if (trialPassive('killShot')) effects.push('额外射击 '+arenaEffects.shootCredit);
   if (trialPassive('supplyDrone')) effects.push('补给无人机 '+arenaEffects.roomsCleared+'/3');
-  if (trialPassive('hurtPill') || trialPassive('killPill')) effects.push('本层攻击 +'+arenaEffects.floorAttack.toFixed(1));
-  if (equippedWeaponTrial('body')==='unstable') effects.push('不稳定的枪 '+arenaEffects.unstableShots+'/4');
+  if (COUNTER_STEP.enabled) effects.push(counterItemProgress());
+  else {
+    if (trialPassive('hurtPill') || trialPassive('killPill')) effects.push('本层攻击 +'+arenaEffects.floorAttack.toFixed(1));
+    if (equippedWeaponTrial('body')==='unstable') effects.push('不稳定的枪 '+arenaEffects.unstableShots+'/4');
+  }
   if (trialPassive('luck')) effects.push('幸运 0');
   if (arenaEffects.notice) effects.push(arenaEffects.notice);
   const element = arenaControl('effects'), text = effects.join(' · ');
@@ -161,7 +172,8 @@ function arenaPlace(col, row, remove = false) {
         return arenaStatus('位置越界或已被占用。请选空格，或先删除原对象。');
       }
     }
-    arena.placements.set(arenaKey(col, row), {kind, id, col, row, size});
+    const level = kind==='monster' && !arenaControl('level-label').hidden ? Number(arenaControl('level').value) : 0;
+    arena.placements.set(arenaKey(col, row), {kind, id, col, row, size, level});
   }
   arenaLoad(true);
 }
@@ -170,6 +182,7 @@ function arenaLoad(editing, advance) {
   const placements = preset ? arenaBossPlacements(preset) : [...arena.placements.values()];
   arenaBossFlash = [];
   const carry = advance && {
+    weaponCharge:SINGLE_STEP.weaponCharge,
     inventory:[...playerInventory], resources:{...playerResources}, hp:playerStats.hp,
     kills:monstersKilled, collected:[...itemsCollected], stats:{...runStats},
   };
@@ -177,7 +190,7 @@ function arenaLoad(editing, advance) {
     if (advance==='floor') {
       arena.floor++;
       arena.room = 1;
-      arenaEffects.floorAttack = 0;
+      counterResetPills();
     } else arena.room++;
   } else {
     arena.floor = arena.room = 1;
@@ -212,7 +225,13 @@ function arenaLoad(editing, advance) {
   for (const p of placements) {
     if (p.kind === 'item' && !carry) spawnItemOnGrid(p.col, p.row, p.id);
     if (p.kind === 'resource') spawnResourceOnGrid(p.col, p.row, p.id);
-    if (p.kind === 'monster') stepSpawnOriginal(p.id, MONSTER_DB[p.id].aiType==='boss_duke'?['飞行']:MONSTER_DB[p.id].movementTags, null, p);
+    if (p.kind === 'monster') {
+      const spawned = stepSpawnOriginal(p.id, MONSTER_DB[p.id].aiType==='boss_duke'?['飞行']:MONSTER_DB[p.id].movementTags, null, p);
+      if (spawned && COUNTER_STEP.enabled && counterIsV5(monsters.at(-1))) {
+        const level = p.level || (p.id==='step_v5_charger' ? 1 : 0);
+        if (level) counterSetLevel(monsters.at(-1),level);
+      }
+    }
     if (p.kind === 'dummy') {
       const pos = gridToPixel(p.col, p.row);
       monsters.push({id: ++monsterIdCounter, cfgId: 'arena-dummy', arenaDummy: true, name: '训练木桩',
@@ -225,11 +244,12 @@ function arenaLoad(editing, advance) {
   inCombat = monsters.some(m => !m.arenaDummy);
   resetItemRoomEffects();
   singleStepReset();
+  if(carry&&COUNTER_STEP.enabled)SINGLE_STEP.weaponCharge=carry.weaponCharge;
   if(RT.enabled){RT.clock=0;RT.moveReady=RT.reload=RT.recharge=RT.charge=0;RT.pistolCharge=1;RT.ammo=RT_CONFIG.magazine;RT.healthUntil=0;rtClearHeld();rtNewRoom();}
   updateUI();
   updateActionBar();
   arenaResetDamage();
-  for (const id of ['kind', 'entry', 'clear', 'start']) arenaControl(id).disabled = !editing;
+  for (const id of ['kind', 'entry', 'level', 'clear', 'start']) arenaControl(id).disabled = !editing;
   for (const id of ['edit', 'restart', 'zero','next-room','next-floor']) arenaControl(id).disabled = editing;
   for (const id of ['next-room','next-floor']) arenaControl(id).disabled = editing || Boolean(preset);
   arenaControl('rules').disabled = Boolean(preset);

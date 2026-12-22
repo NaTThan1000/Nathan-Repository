@@ -289,7 +289,7 @@ singleStepInputAction=function(type,dir){if(!RT.enabled)return rtLegacy.input(ty
  return false;
 };
 // 移动附带射击等旧道具也使用每次指令一批弹体，不再把射速当作出弹数量。
-fireSingleStepWeapon=function(origin,dir,shot){return rtLegacy.fire(origin,dir,RT.enabled?{...shot,shotsPerFire:1}:shot);};
+fireSingleStepWeapon=function(origin,dir,shot){return rtLegacy.fire(origin,dir,RT.enabled||COUNTER_STEP.enabled?{...shot,shotsPerFire:1}:shot);};
 stepTestHooks.consumeExtra=function(type){return RT.enabled?false:rtLegacy.extra?.(type);};
 stepEnemiesPaused=function(){return RT.enabled?RT.freeze>0:rtLegacy.paused();};
 singleStepAttackPreview=function(m,options={}){if(!RT.enabled)return rtLegacy.preview(m,options);const s=RT.plans.get(m.id);if(!s||s.until||s.early||RT.freeze>0&&!options.ignorePause)return null;return rtLegacy.preview(m,options);};

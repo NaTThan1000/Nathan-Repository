@@ -1,0 +1,270 @@
+{
+  "disabled": [
+    "trial_weapon_luck",
+    "realtime_magazine",
+    "trial_weapon_random",
+    "trial_weapon_energy",
+    "trial_weapon_fear",
+    "trial_weapon_petrify",
+    "trial_weapon_ink",
+    "trial_weapon_jet",
+    "trial_weapon_boots"
+  ],
+  "arenaOnly": [
+    "trial_weapon_jet",
+    "trial_weapon_boots"
+  ],
+  "updated": {
+    "single_step_agility": {
+      "desc": "精准闪避结算时额外获得 1 步，同时闪开多道攻击也只加 1 步。限一件。",
+      "stackable": false
+    },
+    "single_step_attack": {
+      "desc": "攻击力 +1。提高普通射击、招架和飞弹误伤。限一件。",
+      "effects": {
+        "attack": 1
+      },
+      "stackable": false
+    },
+    "trial_weapon_hurtPill": {
+      "desc": "每累计实际受伤 2 次，本大层攻击力 +1，最多 +2。"
+    },
+    "trial_weapon_killPill": {
+      "desc": "每击杀 5 只怪物，本大层攻击力 +1，最多 +2。"
+    },
+    "trial_weapon_brace": {
+      "desc": "每波首次遭遇冲锋挤压时免位移，反伤 1 点，不附加眩晕。"
+    },
+    "trial_weapon_runGun": {
+      "desc": "普通移动后向最近的正交目标补射 1 点。等距优先移动方向，不触发枪管和弹药。额外移动时不触发。"
+    },
+    "trial_weapon_bulletBonus": {
+      "desc": "子弹时间内首次击杀本次闪避的标记目标，延长 1 步。每次子弹时间最多一次。",
+      "name": "延时追猎"
+    },
+    "trial_weapon_slipStep": {
+      "desc": "子弹时间第一步若主动走回闪避原格，该步免费。每次闪避结算最多一次。"
+    },
+    "trial_weapon_killMove": {
+      "desc": "击杀获得一次额外移动，最多存一次。额外行动无法续返。",
+      "name": "击杀突进"
+    },
+    "trial_weapon_killShot": {
+      "desc": "普通主动射击击杀可额外射击一次。赠送射击、时停、自动攻击和招架不续返。"
+    },
+    "trial_weapon_dual": {
+      "desc": "沿同一方向连射，第一发按攻击力，第二发固定 1 点。"
+    },
+    "trial_weapon_triple": {
+      "desc": "沿同一方向发射三发，每发固定 1 点，分别触发命中效果。有叠层弹药时才进入随机池。"
+    },
+    "trial_weapon_trident": {
+      "desc": "正前方按攻击力，左右斜向各 1 点。"
+    },
+    "trial_weapon_burstCharge": {
+      "desc": "射速 −75 个百分点，最低 25%。发射三发，每发攻击力 +1。每提高 25 个百分点少蓄力一回合，100% 起无需蓄力。"
+    },
+    "trial_weapon_heavyCharge": {
+      "desc": "射速 −75 个百分点，最低 25%。发射一发攻击力 ×5 的重弹。每提高 25 个百分点少蓄力一回合，100% 起无需蓄力。"
+    },
+    "trial_weapon_decay": {
+      "desc": "距离 1～2 格伤害 +1，3 格不变，4 格及以上 −1，最低 1 点。"
+    },
+    "trial_weapon_gain": {
+      "desc": "距离 1～2 格伤害 −1，3 格不变，4 格及以上 +1，最低 1 点。"
+    },
+    "trial_weapon_shotgun": {
+      "desc": "射程 2 格。贴身集中造成攻击力 +2，否则第二排中央按攻击力、两侧各 1 点。数量枪管优先。"
+    },
+    "trial_weapon_unstable": {
+      "desc": "每第 4 次主动开火附加一次两格霰弹。"
+    },
+    "trial_weapon_ghost": {
+      "desc": "穿越木箱和岩石，在首只怪物处停止。配合穿透子弹可同时穿怪。"
+    },
+    "trial_weapon_blast": {
+      "desc": "首次命中或射程耗尽时爆炸，3×3 范围额外伤害 1，破岩，自伤 1。每次开火至多一次。"
+    },
+    "trial_weapon_splash": {
+      "desc": "首次命中时向弹道左右各溅射一格，各 1 点伤害。"
+    },
+    "trial_weapon_arc": {
+      "desc": "首次命中后最多传导 4 跳，每跳最远 2 格，每个额外目标受 1 点伤害。可借岩石和木箱接力。"
+    },
+    "trial_weapon_tracking": {
+      "desc": "原直线不能命中时，可向途经格周围的目标转向一次。"
+    },
+    "trial_weapon_poison": {
+      "desc": "直击施毒，随后两个正常回合各造成 1 点。重复命中刷新。"
+    },
+    "trial_weapon_sticky": {
+      "desc": "每次直击叠 1 层，满 2 层消耗标记并阻止下一次普通移动。仍可攻击和冲锋。"
+    },
+    "trial_weapon_short": {
+      "desc": "每第 3 次主动开火的第一发可取消首个目标本回合的一次攻击。不能阻止在途飞弹和已开始的冲锋。"
+    },
+    "trial_weapon_parasite": {
+      "desc": "直击叠层，满 3 层或宿主死亡时引爆。宿主和周围八格敌人每层受 1 点伤害。"
+    },
+    "trial_weapon_acid": {
+      "desc": "直击格留下酸液 2 个正常回合。经过或停留的地面敌人每回合受 1 点伤害。"
+    },
+    "trial_weapon_timedShield": {
+      "desc": "占一个心位，拾取时充满。挡伤一次后，有活敌时每主动移动一格充 1 点，12 点充满。"
+    },
+    "trial_weapon_toxicTrail": {
+      "desc": "走过的地格留下毒血 3 个正常回合，经过或停留的地面敌人每回合受 1 点伤害。"
+    },
+    "trial_weapon_slimeTrail": {
+      "desc": "走过的地格留下粘液 3 个正常回合，延迟地面敌人下一次普通移动一回合，不阻止攻击与冲锋。"
+    },
+    "trial_weapon_bombBaby": {
+      "desc": "拾取时补充 3 颗炸弹。每手动放置 4 颗炸弹，返还 1 颗。"
+    },
+    "trial_weapon_supplyDrone": {
+      "desc": "每清空 3 个战斗房，补充 1 颗炸弹。"
+    }
+  },
+  "added": [
+    {
+      "id": "trial_weapon_parryPower",
+      "name": "反击强化",
+      "desc": "招架伤害 +1。",
+      "icon": "✦",
+      "quality": "common",
+      "price": 15,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "parryPower",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_parryPush",
+      "name": "反震装置",
+      "desc": "招架成功，将幸存的攻击者击退一格。",
+      "icon": "↠",
+      "quality": "rare",
+      "price": 20,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "parryPush",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_parryPierce",
+      "name": "反击贯穿",
+      "desc": "招架伤害从攻击者原格沿反击方向继续延伸两格，可穿怪，受地形阻挡。",
+      "icon": "⇉",
+      "quality": "rare",
+      "price": 20,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "parryPierce",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_parryShot",
+      "name": "以守为攻",
+      "desc": "招架成功后额外射击一次，每回合限一次。",
+      "icon": "✸",
+      "quality": "legendary",
+      "price": 30,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "parryShot",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_weakPoint",
+      "name": "弱点暴露",
+      "desc": "被打断的冲锋者眩晕期间，每发直击伤害 +1。",
+      "icon": "◎",
+      "quality": "rare",
+      "price": 20,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "weakPoint",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_tacticalMove",
+      "name": "战术转移",
+      "desc": "打断成功后获得一次额外移动，最多存一次。",
+      "icon": "➜",
+      "quality": "rare",
+      "price": 20,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "tacticalMove",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_friendlyFire",
+      "name": "友军误伤",
+      "desc": "怪物飞弹命中其他怪物时，伤害 +2。",
+      "icon": "✣",
+      "quality": "common",
+      "price": 15,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "friendlyFire",
+        "slot": null
+      }
+    },
+    {
+      "id": "trial_weapon_deflect",
+      "name": "弹道偏转",
+      "desc": "从飞弹第一格横向闪开，飞弹从原格向移动反方向转弯，继续走完本回合剩余射程。",
+      "icon": "↱",
+      "quality": "rare",
+      "price": 20,
+      "effects": {},
+      "specials": [],
+      "weaponTrial": {
+        "effect": "deflect",
+        "slot": null
+      }
+    },
+    {
+      "id": "counter_shoot_speed",
+      "name": "射速+",
+      "icon": "➤",
+      "quality": "common",
+      "stackable": true,
+      "effects": {},
+      "specials": [],
+      "price": 15,
+      "counterSpeed": {
+        "shoot": 25
+      },
+      "desc": "射速 +25 个百分点。高于 100% 的额外次数提前判定，显示在头顶。额外行动不续返。"
+    },
+    {
+      "id": "counter_move_speed",
+      "name": "移速+",
+      "icon": "➜",
+      "quality": "common",
+      "stackable": true,
+      "effects": {},
+      "specials": [],
+      "price": 15,
+      "counterSpeed": {
+        "move": 25
+      },
+      "desc": "移速 +25 个百分点。高于 100% 的额外次数提前判定，显示在头顶。额外行动不续返。"
+    }
+  ]
+}

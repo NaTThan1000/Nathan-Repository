@@ -76,12 +76,15 @@ rtNext=function(m,p,at=RT.world){
  return toBaseNext(m,p,at);
 };
 function toCatalog(){
+ counterRestoreCatalog();
  for(const id of ['single_step_fire_rate','realtime_magazine']){
-  if(toActive()&&ITEMS_DB[id]){TO.removed.set(id,cloneHistoryValue(ITEMS_DB[id]));delete ITEMS_DB[id];}
-  else if(!toActive()&&TO.removed.has(id)&&!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(TO.removed.get(id));
+  const disabled=toActive()||COUNTER_STEP.enabled&&id==='single_step_fire_rate';
+  if(disabled&&ITEMS_DB[id]){TO.removed.set(id,cloneHistoryValue(ITEMS_DB[id]));delete ITEMS_DB[id];}
+  else if(!disabled&&TO.removed.has(id)&&!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(TO.removed.get(id));
  }
  const speedItem=TO_CONFIG.recoveryItem;
  if(toActive())ITEMS_DB[speedItem.id]=cloneHistoryValue(speedItem);else delete ITEMS_DB[speedItem.id];
+ if(COUNTER_STEP.enabled)counterApplyCatalog();
  _rebuildItemPools();
  if(toActive()){
   const text='限时激战 · WASD按次走格 · 方向键按次射击 · 射击不扣时 · 击杀续时 · 20 Combo双倍伤害 · G前进';
@@ -90,6 +93,7 @@ function toCatalog(){
   document.getElementById('help-details').textContent=text+'。弹药上限'+TO_CONFIG.ammoCapacity+'发，射击无间隔，每次发射消耗1发；弹药未满时基础每0.5秒恢复1发，无需换弹。连续射击不重置恢复进度，满弹时不预存进度；空弹按键不射击、不影响Combo。回弹速度+道具每件增加0.5发/秒，可叠加；子弹时间内恢复速度翻倍。初始'+TO_CONFIG.initialSeconds+'秒（仅普通场）；Boss场无倒计时，Boss死亡立即停止补怪并取消出生预告，清完现有小怪后结算。普通场累计战斗'+TO_CONFIG.pressureStartsAt+'秒后，击杀与首次打断返时在'+TO_CONFIG.returnFadeSeconds+'秒内降至零。两种一枪怪交替补入，每4只穿插1只普通怪；Boss场也补入一枪怪。红招充能1秒，仅最后0.3秒闪避可触发子弹时间。Esc打开设置并暂停，再按Esc或选择返回游戏继续。少于3只怪物时每0.75秒生成1只，3只及以上时每1.5秒1只。子弹时间冻结怪物、自然倒计时及压力时钟。每次射击命中怪物或木箱累计1 Combo，空枪或超过1秒未续上则清零；结算后仍按当前弹药试射。';
  }
  document.body.classList.toggle('timed-onslaught',toActive());
+ document.getElementById('step-fire-rate').parentElement.style.display='';
  const weapon=document.getElementById('rt-weapon');weapon.disabled=toActive()||COUNTER_STEP.enabled;if(toActive())weapon.value='pistol';
  if(RT_IS_ARENA){arenaControl('gun').disabled=toActive()||COUNTER_STEP.enabled;if(toActive())arenaControl('gun').value='pistol';}
  for(const select of [weapon,...(RT_IS_ARENA?[arenaControl('gun')]:[])]){const pistol=select.querySelector('option[value="pistol"]');if(pistol)pistol.textContent=toActive()?'手枪（6发自动回弹）':'手枪（无限弹药）';}
@@ -98,7 +102,7 @@ function toCatalog(){
 const toLoadItems=loadItemDB;
 loadItemDB=async function(...args){const r=await toLoadItems(...args);toCatalog();return r;};
 const toBaseSetMode=rtSetMode;
-rtSetMode=function(enabled){for(const [id,item]of TO.removed)if(!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(item);toBaseSetMode(enabled);toCatalog();};
+rtSetMode=function(enabled){counterRestoreCatalog();for(const [id,item]of TO.removed)if(!ITEMS_DB[id])ITEMS_DB[id]=cloneHistoryValue(item);toBaseSetMode(enabled);toCatalog();};
 function toSetMode(mode){
  const changed=TO.enabled!==(mode==='onslaught'),wasRealtime=RT.enabled;TO.enabled=mode==='onslaught';if(changed)TO.room=null;toCloseEvent();
  COUNTER_STEP.enabled=mode==='counter';

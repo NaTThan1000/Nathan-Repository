@@ -2,6 +2,30 @@
   "version": 5,
   "projectileSpeed": 3,
   "chargeSpeed": 2,
+  "healthByLevel": {
+    "small": [2,4,6],
+    "fighter": [2,4,6],
+    "fixed": [2,4,6],
+    "small_mobile": [2,4,6],
+    "big": [4,6,8],
+    "elite_fighter": [4,6,8],
+    "mobile": [4,6,8],
+    "charger": [6,8,10]
+  },
+  "waveSizes": [
+    [[2,2],[2,2],[2,3],[2,3],[3,3]],
+    [[2,3],[3,3],[2,2,3],[2,3,3],[2,3,3]],
+    [[2,2,3],[2,3,3],[2,3,3],[3,3,3],[3,3,3]]
+  ],
+  "pairs": [
+    ["fixed","fighter"], ["small_mobile","small"],
+    ["fixed","small"], ["small_mobile","fighter"],
+    ["small_mobile","big"], ["fixed","big"],
+    ["charger","fighter"], ["fixed","charger"],
+    ["mobile","fighter"], ["mobile","small"],
+    ["fixed","elite_fighter"], ["mobile","charger"],
+    ["small_mobile","elite_fighter"], ["charger","big"]
+  ],
   "monsters": [
     {"key":"small","source":"small","name":"V5-小史莱姆"},
     {"key":"big","source":"big","name":"V5-大史莱姆"},

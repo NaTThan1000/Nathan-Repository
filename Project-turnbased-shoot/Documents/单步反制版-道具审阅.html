@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单步反制版 · 道具审阅</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#182d33;font:15px/1.65 "Microsoft YaHei UI",sans-serif}
+main{max-width:1330px;margin:auto;padding:24px 28px 70px}header{background:#16373d;color:#f0f7f5;border-radius:16px;padding:24px 32px}
+h1{font-size:28px;line-height:1.25;margin:10px 0 14px}p{margin:5px 0}.meta{color:#99ddd2;font-size:13px;letter-spacing:1.3px}header p{color:#d8ebe6;max-width:1080px}
+#totals{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #c6d1cd;border-radius:7px;padding:7px 11px;background:white;min-width:0}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#008775}
+button.active,#export{background:#9ae4cf;border-color:#9ae4cf;color:#12323a;font-weight:bold}#export{background:#166857;color:white;margin-left:auto}
+#totals button:not(.active){color:#d5efec;border-color:#4d6a6c;background:#26484e}
+nav{position:sticky;top:0;background:#f5f5f0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 0;flex-wrap:wrap}
+#query{width:220px}#progress,small{color:#5c7374;font-size:13px}#progress{font-variant-numeric:tabular-nums}
+h2{font-size:19px;margin:25px 0 8px}h2 small{margin-left:12px}
+section{border:1px solid #d7dfdc;border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:1.1fr 1.7fr 2.4fr 1.4fr;gap:22px;padding:17px 19px;border-bottom:1px solid #e1e6e2;background:white;align-items:start}
+.row:last-child{border-bottom:0}.head{background:#e4ece9;color:#496362;font-size:13px;padding:9px 19px}
+strong{display:block;font-size:16px;margin-bottom:3px}.tag{display:inline-block;padding:1px 7px;border-radius:4px;background:#def2e9;color:#136350;margin-right:7px;font-weight:bold;font-size:13px}
+.调整{background:#fff0ce;color:#885000}.暂停{background:#fce4e1;color:#9c3a37}.now{color:#486063}
+.row select,.row textarea{width:100%;font-size:14px;padding:5px 9px}.row textarea{display:block;margin-top:6px;resize:vertical;min-height:39px}.done{box-shadow:inset 4px 0 #399d87}
+@media(max-width:900px){main{padding:10px}header{padding:18px}nav{position:static;gap:6px}.row{grid-template-columns:1fr;gap:10px}.head{display:none}.now:before{content:"当前　";font-weight:bold}#query{width:100%}#export{margin-left:0}}
+@media print{nav,#totals{display:none}.row{break-inside:avoid}body{font-size:12px}header,header p,.meta{color:#162b30;background:white}main{padding:0}}
+</style></head>
+<body><main><header><div class="meta">TURNBASED SHOOT　 /　单步反制版　 ·　 2026.12.21　 /　讨论稿</div>
+<h1>道具池逐件审阅</h1>
+<p>主包直接进入反制版有 58 件。从默认玩法切换会多出「容量+」，一并列入。射速+ 已停用。这里只记录建议，不改游戏配置。</p>
+<p>按攻击力 2、射程 4、招架 2、精准闪避奖励 2 步评估。先看能否改变站位和目标选择，再看是否容易替代主动反制。建议数值待试玩。</p>
+<div id="totals"></div></header>
+<nav><input id="query" type="search" placeholder="搜索名称、效果或理由" aria-label="搜索"><select id="group" aria-label="类别"><option value="">全部类别</option></select>
+<select id="status" aria-label="筛选意见"><option value="">全部意见</option><option>未审</option><option>同意</option><option>另议</option><option>维持现状</option></select>
+<span id="progress"></span><button id="export">导出意见 .txt</button></nav>
+<small id="hint">每行可选意见或留备注。筛选不影响导出，关闭前请导出留存。</small><div id="list"></div></main>
+<script>
+const items=[
+ {
+  "group": "基础成长",
+  "id": "single_step_agility",
+  "name": "敏捷+",
+  "desc": "敏捷 +1，每次有效闪避获得的子弹时间额外行动增加一次。",
+  "quality": "legendary",
+  "action": "调整",
+  "note": "每次精准闪避结算后总计多给 1 步，最多持有 1 件。双闪从 4 步变 5 步，避免直接变成 6 步。"
+ },
+ {
+  "group": "基础成长",
+  "id": "single_step_attack",
+  "name": "攻击力+",
+  "desc": "攻击力 +0.5",
+  "quality": "common",
+  "action": "调整",
+  "note": "改为攻击力 +1，首测只允许拿 1 件。2 升 3 已能让 6 血怪少吃一枪，招架和飞弹误伤也同步增强。"
+ },
+ {
+  "group": "基础成长",
+  "id": "single_step_range",
+  "name": "射程+",
+  "desc": "射程 +1 格",
+  "quality": "common",
+  "action": "保留",
+  "note": "射程 +1 能多出一格侧击冲锋者的位置。保留与射线和掩体的配合。"
+ },
+ {
+  "group": "基础成长",
+  "id": "single_step_health",
+  "name": "生命+",
+  "desc": "最大生命 +1，当前生命随上限提升",
+  "quality": "common",
+  "action": "保留",
+  "note": "沿用上限与当前血量同增的规则。满心时是否值得牺牲护盾，仍由玩家判断。"
+ },
+ {
+  "group": "基础成长",
+  "id": "trial_weapon_luck",
+  "name": "幸运+",
+  "desc": "幸运框架测试项。本轮实际幸运值为0。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "当前有效幸运为 0，拾取没有实际收益。等幸运确实影响多个可用道具再放回。"
+ },
+ {
+  "group": "基础成长",
+  "id": "trial_weapon_hurtPill",
+  "name": "浴血药丸",
+  "desc": "每次实际受伤本大层攻击力 +0.5，跨大层清空。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "每累计实际受伤 2 次，本大层攻击 +1，最多 +2。显示受伤进度，护盾完全挡伤时不累计。"
+ },
+ {
+  "group": "基础成长",
+  "id": "trial_weapon_killPill",
+  "name": "狂暴药丸",
+  "desc": "每次击杀本大层攻击力 +0.2，跨大层清空。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "每击杀 5 只，本大层攻击 +1，最多 +2。显示进度。每大层有数十只怪，取消上限会很快跨过大部分击杀门槛。"
+ },
+ {
+  "group": "基础成长",
+  "id": "realtime_magazine",
+  "name": "容量+",
+  "desc": "弹匣或回充容量 +1。",
+  "quality": "common",
+  "action": "暂停",
+  "note": "从反制版的模式切换还原逻辑中排除。直接进入时没有它，从默认限时激战切入会多出这一件，反制版没有弹匣可扩。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_echo",
+  "name": "残影",
+  "desc": "成功闪避时在原格留下残影。子弹时间内射击，残影从原格同向补射。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "让玩家为下一枪预留两条射线。留意与闪身步同时获得时，回到原格会把两道攻击叠在一起。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_brace",
+  "name": "防冲姿态",
+  "desc": "阻止怪物挤开玩家，并按当前攻击力反伤该怪物。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "每波限一次，被冲锋挤到时免位移并反伤 1 点。可提前消耗这次保护，但主动侧击才能稳定获得两回合眩晕。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_runGun",
+  "name": "边跑边射",
+  "desc": "每次主动移动后，从落点上下左右射程内可命中的怪物中随机选取一个，自动攻击一次。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "只在普通移动后补射 1 发，造成 1 点，优先打最近的正交目标，同距优先移动方向。额外移动不触发，不继承枪管和弹药。避免走路就能完整代替射击。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_bulletBonus",
+  "name": "子弹子弹时间",
+  "desc": "子弹时间内首次击杀本次闪避的怪物，额外延长一步。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "建议改名「延时追猎」。保留每次子弹时间最多延长 1 步，在原攻击者头顶加标记，避免玩家找不到奖励目标。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_slipStep",
+  "name": "闪身步",
+  "desc": "成功触发子弹时间后自动返回原格。原格无法站立时保留落点。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "取消强制回位。子弹时间内第一步若走回原格，该步不消耗额外行动，每次闪避只返一次。原格被占时按普通移动规则处理。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_counterTime",
+  "name": "反杀时间",
+  "desc": "成功触发子弹时间时，无视遮挡对其中一个被闪避的怪物反击一次。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "保留按攻击力反击一次。射手死亡后飞弹仍可能在途，此时没有存活目标就不给额外补射。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_killMove",
+  "name": "喷气背包充能",
+  "desc": "击杀获得一次额外移动，最多储存一次。使用额外行动时无法再次返还。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "改名「击杀突进」，避免与跨坑背包混淆。保留击杀返一次移动、最多存一次、额外行动不能续返。"
+ },
+ {
+  "group": "精准闪避与行动",
+  "id": "trial_weapon_killShot",
+  "name": "弹药回收",
+  "desc": "一次攻击击杀至少一只怪物时，获得一次额外射击。额外射击击杀也可再次获得。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "普通主动射击击杀才返 1 次射击。赠送射击、时停射击、自动攻击和招架均不续返，防止连续清空一枪怪。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_dual",
+  "name": "双管",
+  "desc": "同向两发，每发 65%。基础攻击 2，实测同一目标合计 3 伤害。",
+  "quality": "common",
+  "action": "调整",
+  "note": "第一发按攻击力，第二发固定 1 点，沿原方向继续射击。基础共 3 点，强化后仍能直接心算，前排死亡可打到后排。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_triple",
+  "name": "三管",
+  "desc": "同向三发，每发 50%。基础攻击 2，实测同一目标合计 3 伤害。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "每发固定 1 点，三发均可叠命中效果。已有叠层弹药时才加入候选。与双管形成叠层和攻击成长两种选择。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_trident",
+  "name": "三叉管",
+  "desc": "向正前方及两侧各45°各射击一次。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "正面按攻击力，两侧斜向各 1 点。保留覆盖面，让专注斜向输出的分叉管仍有优势。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_fork",
+  "name": "分叉管",
+  "desc": "向正前方两侧各45°各射击一次。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "两条斜线均按攻击力，正前方留空。改变可命中位置，值得与三叉管并存。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_twin",
+  "name": "双头管",
+  "desc": "向正前和正后各射击一次。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "前后各一发，奖励玩家走到两只怪物之间。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_random",
+  "name": "随机枪管",
+  "desc": "向前射击，并从其余方向中随机选不同方向追加发射。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "幸运未生效时，额外方向随机，很难据此安排走位。先验证能预判的多方向枪管。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_burstCharge",
+  "name": "蓄力枪管（连击）",
+  "desc": "每次充能 +2，满 6 后再按一次，释放三发 2 倍伤害子弹，可跨层蓄力。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "保留 3 次充能、再按释放和跨层继承。改为连续 3 发，每发攻击力 +1，基础共 9 点，可依次打到后排。改掉按射速蓄力的旧文案。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_heavyCharge",
+  "name": "蓄力枪管（合体）",
+  "desc": "每次充能 +2，满 6 后再按一次，释放一发 6 倍伤害重弹，可跨层蓄力。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "保留同样蓄力周期，一发造成攻击力 ×5，基础 10 点，刚好击杀满血三级冲锋者。只结算一次直击，突出单体用途。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_decay",
+  "name": "能量衰减枪管",
+  "desc": "近距离伤害更高，远距离衰减。",
+  "quality": "common",
+  "action": "调整",
+  "note": "距离 1～2 格伤害 +1，3 格不变，4 格及以上 −1，最低 1 点。让贴近射手与精准闪避相互配合。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_gain",
+  "name": "能量增幅枪管",
+  "desc": "近距离伤害较低，远距离伤害增加。",
+  "quality": "common",
+  "action": "调整",
+  "note": "距离 1～2 格伤害 −1，3 格不变，4 格及以上 +1，最低 1 点。让远距离站位有明确回报。"
+ },
+ {
+  "group": "枪管与射向",
+  "id": "trial_weapon_lob",
+  "name": "抛射枪管",
+  "desc": "射程+2，沿瞄准方向越过遮挡，优先落向怪物、木箱、岩石，最后为射程末端。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "保留越过掩体并优先落向怪物的能力。重点验证与爆炸弹、遥控炸弹的组合。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_shotgun",
+  "name": "霰弹枪",
+  "desc": "射程减半并向下取整，最多6格。20颗低伤弹丸前半程沿一列飞行，后半程随机分散到三列。数量类枪管可覆盖散射。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "改成射程 2 格。第一格有怪时集中造成攻击力 +2，否则第二排中央按攻击力，两侧各 1 点。以确定的近距形状替代随机散射，明确一次直击的触发次数。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_energy",
+  "name": "能量光速枪",
+  "desc": "发射能量射线，射程增加2格，可穿过怪物、木箱和岩石。",
+  "quality": "legendary",
+  "action": "暂停",
+  "note": "同时提供远射、穿怪、穿地形，与激光枪及灵体子弹高度重叠。先保留两件分别改变射程和遮挡的道具。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_laser",
+  "name": "激光枪",
+  "desc": "发射激光，射程增加2格。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "射程 +2 且仍受掩体限制。让玩家可以主动选择远程压制，观察是否过度削弱固定射手。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_unstable",
+  "name": "不稳定的枪",
+  "desc": "每第4次主动开火额外发射一次霰弹。幸运暂为0。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "保留第 4 次主动开火附加霰弹，显示 0～3 次进度，沿用新的确定性散射范围。去掉无实际作用的幸运描述。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "single_step_pierce",
+  "name": "穿透子弹",
+  "desc": "穿透怪物，仍会被地形挡住",
+  "quality": "rare",
+  "action": "保留",
+  "note": "穿怪但不穿地形。适合主动把敌人引成一线。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_ghost",
+  "name": "灵体子弹",
+  "desc": "穿透怪物和阻挡射击的地形，无法穿出房间。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "改成穿越木箱与岩石，但在首只怪物处停止。与穿透子弹同时持有才兼得两种效果，保留两件的组合价值。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_blast",
+  "name": "爆炸子弹",
+  "desc": "子弹首次命中或飞行结束时爆炸，覆盖中心及周围8格，额外对敌人造成该发直击伤害的1.5倍，范围内的玩家也会受到1点伤害。",
+  "quality": "legendary",
+  "action": "调整",
+  "note": "保留 3×3、破岩与自伤 1。爆心和周围敌人各额外受 1 点，每次开火最多一次爆炸，避免多管贴脸叠加自伤和倍率。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_splash",
+  "name": "溅射子弹",
+  "desc": "子弹首次命中或飞行结束时向随机方向溅射碎弹。幸运决定方向数（1～8），溅射距离为射程的40%。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "首次命中时向弹道左右各飞 1 格，各造成 1 点。固定侧向范围，和以爆心为中心的爆炸区分开。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_arc",
+  "name": "电弧子弹",
+  "desc": "最多传导四次，每跳最远为当前射程的50%（横竖格数相加）。优先命中更多不同怪物，可借岩石和木箱接力，末端木箱会受伤。",
+  "quality": "legendary",
+  "action": "调整",
+  "note": "保留岩石和木箱接力，每跳最多 2 格，最多 4 跳，每个额外目标 1 点。引导玩家利用地形，把伤害控制在小整数内。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_tracking",
+  "name": "追踪子弹",
+  "desc": "飞行中检测当前位置周围8格，发现可命中的怪物就转向。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "主弹只在原直线不能命中时允许转向一次。优先保证主动瞄准和侧击方向，不让旁边的小怪劫走本来能命中的射击。"
+ },
+ {
+  "group": "枪身与弹道",
+  "id": "trial_weapon_fold",
+  "name": "空间折叠子弹",
+  "desc": "同一发子弹最多从房间边界绕回一次，继续使用剩余射程。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "一次越界且不刷新射程。允许玩家从地图另一侧命中目标，保留边缘站位价值。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_poison",
+  "name": "毒性子弹",
+  "desc": "直击施毒，之后 3 次正常战斗步各造成该发伤害约四分之一的伤害，最低 1 点，重复命中刷新。",
+  "quality": "common",
+  "action": "调整",
+  "note": "直击施毒，接下来 2 个正常回合各 1 点，再中刷新。基础打一枪可延迟击杀 4 血目标，玩家能选择转火。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_knockback",
+  "name": "击退子弹",
+  "desc": "直击后将幸存怪物沿射击方向推一格。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "直击后推开幸存者一格。优先测试将怪推入飞弹路径，以及击退与侧击打断同时发生时的结果。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_fear",
+  "name": "恐惧子弹",
+  "desc": "直击时有35%概率使怪物接下来2步的移动优先远离玩家。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "迫使怪物远离容易拆散已经形成的局面，且目前是概率触发。先保留方向明确的击退。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_petrify",
+  "name": "石化子弹",
+  "desc": "直击时有35%概率使怪物停动停攻2步。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "停动停攻两回合与侧击打断的收益相近，普通射击随机触发会削弱主动反制的价值。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_sticky",
+  "name": "粘液子弹",
+  "desc": "直击时有35%概率减速。叠到2层后停止移动3步，仍可原地攻击。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "改为每次直击叠 1 层，满 2 层消耗标记并禁止下一次普通移动。仍可攻击和冲锋，保留反制窗口。短命目标不必反复叠层。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_ink",
+  "name": "墨汁子弹",
+  "desc": "直击时有35%概率让怪物接下来2步只做默认行动。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "「只做默认行动」对不同怪物的实际意义难读，与短路的作用接近。等怪物有更多特殊行为再评估。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_short",
+  "name": "短路子弹",
+  "desc": "直击时有35%概率阻止怪物接下来2步攻击。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "改为每第 3 次主动射击的第一发可取消目标本回合的一次攻击，提前点亮提示。排除已经发出的飞弹和进行中的冲锋，避免替代侧击。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_parasite",
+  "name": "寄生爆弹",
+  "desc": "幸存目标直击叠层，满 5 层、经过 5 个正常战斗步或宿主死亡时爆炸，每层按攻击力的 50% 结算。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "每次直击叠 1 层。满 3 层或宿主死亡引爆，每层对周围八格各造成 1 点，存活宿主同样受伤。取消 5 步计时。允许利用低血怪做爆点。"
+ },
+ {
+  "group": "弹药与控制",
+  "id": "trial_weapon_acid",
+  "name": "硫酸子弹",
+  "desc": "直击时在命中格留下酸液，持续6个正常回合，每回合对经过或站立的地面怪物造成1点伤害。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "酸液持续 2 个正常回合，每回合 1 点，保留敌人走过或停留时生效的规则。与持续跟随目标的毒弹区分开。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_jet",
+  "name": "喷气背包",
+  "desc": "朝单格深坑移动时，可跨到对面的空地。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "当前主包五种普通场地模板均无深坑。保留自定义场测试，正式池等出现可跨越地形再开。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_boots",
+  "name": "厚底皮靴",
+  "desc": "免疫地刺伤害。",
+  "quality": "rare",
+  "action": "暂停",
+  "note": "当前主包五种普通场地模板均无地刺。自定义场仍可用，未来按后续地图是否含地刺决定入池。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_backArmor",
+  "name": "充能背甲",
+  "desc": "每间房可抵挡一次从背后或斜后方击中的定向攻击，依据子弹或攻击实际行进方向判断；无法抵挡抛射、瞬移落点和爆炸等无固定来向的伤害。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "每房一次背后防护。多波间不重置，奖励合理选择朝向，避免每波都能硬吃一次伤害。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_timedShield",
+  "name": "充能护盾",
+  "desc": "占用一个心位，拾取时充满，可抵挡一次伤害。挡伤后归零，每主动移动一格充能一点，20点充满。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "保留占心位与一次挡伤，改为有活敌时每主动走一格充 1，累计 12 格充满。防止清场后无风险来回走满。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_rageShield",
+  "name": "狂暴护盾",
+  "desc": "击杀10只怪物获得一次挡伤。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "每击杀 10 只获得一次挡伤。先统计大史莱姆子体击杀占比，观察能否靠拖延刷盾。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_toxicTrail",
+  "name": "毒血",
+  "desc": "离开的地格留下毒血，持续6个正常回合，每回合对经过或站立的地面怪物造成1点伤害。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "毒血持续从 6 回合降到 3，每回合 1 点。让玩家仍能引怪踩毒，减少连续走格铺满场地的情况。"
+ },
+ {
+  "group": "移动与生存",
+  "id": "trial_weapon_slimeTrail",
+  "name": "史莱姆化",
+  "desc": "离开的地格留下粘液，持续6个正常回合。怪物踩上后，下一次移动先停一回合，再执行原定移动。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "粘液持续 3 个正常回合，只延迟下一次普通移动。保留怪物攻击与冲锋，让玩家可预判下一步。"
+ },
+ {
+  "group": "炸弹与补给",
+  "id": "trial_weapon_bombBaby",
+  "name": "炸弹宝宝",
+  "desc": "获得时补充3个炸弹。炸弹爆炸时有25%概率在爆点掉落一个炸弹。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "初次补 3 弹。此后每手动消耗 4 弹返 1 弹，显示进度。将爆点随机回收改成可规划的消耗。"
+ },
+ {
+  "group": "炸弹与补给",
+  "id": "trial_weapon_bombDecoy",
+  "name": "炸弹诱饵",
+  "desc": "获得时补充3个炸弹。倒计时中的炸弹吸引追击范围内的怪物；怪物仍会优先执行攻击。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "保留吸引追兵且不取消已锁定攻击。与遥控炸弹同时持有时要注明，暂停计时的炸弹目前不能引怪。"
+ },
+ {
+  "group": "炸弹与补给",
+  "id": "trial_weapon_claymore",
+  "name": "阔剑地雷",
+  "desc": "获得时补充3个炸弹。炸弹只向指定方向爆炸。离开放置格时朝移动反方向，推过的炸弹朝推移方向。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "保留按离开方向或推弹方向决定爆破线。与遥控炸弹配合，能预先布置一条可控的攻击线。"
+ },
+ {
+  "group": "炸弹与补给",
+  "id": "trial_weapon_remoteBomb",
+  "name": "遥控炸弹",
+  "desc": "获得时补充3个炸弹。放置后停住倒计时，再按E手动引爆。可与阔剑地雷组合。",
+  "quality": "rare",
+  "action": "保留",
+  "note": "保留手动引爆。重点观察能否利用两次换波预告提前布雷，为下一波创造局面。"
+ },
+ {
+  "group": "炸弹与补给",
+  "id": "trial_weapon_supplyDrone",
+  "name": "补给无人机",
+  "desc": "累计清空3间房，补充一份当前持有数量最少的金币、钥匙或炸弹。",
+  "quality": "rare",
+  "action": "调整",
+  "note": "仍按每清 3 个战斗房发放，奖励改为 1 颗炸弹。当前普通房没有锁门路线，按持有量补最少资源容易发到用不上的钥匙。"
+ }
+];
+const el=id=>document.getElementById(id),key='turnbased-shoot-review-20261221';
+const groups=Array.from(new Set(items.map(d=>d.group)));
+let action='',opinions={};
+try{opinions=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+function choice(d){return opinions[d.id]?.status||'未审'}
+function note(d){return opinions[d.id]?.note||''}
+function save(d,status,text){
+ opinions[d.id]={status,note:text};
+ try{localStorage.setItem(key,JSON.stringify(opinions));el('hint').textContent='已在当前浏览器记录。导出包含所有已选意见与备注，不受筛选影响。'}catch{el('hint').textContent='当前浏览器无法保存意见，请在关闭前导出。'}
+}
+function progress(){el('progress').textContent='显示 '+document.querySelectorAll('.item').length+' 件　已审 '+items.filter(d=>choice(d)!=='未审').length+' / '+items.length}
+for(const group of groups)el('group').add(new Option(group,group));
+for(const a of ['','保留','调整','暂停']){
+ const b=document.createElement('button');b.dataset.action=a;b.textContent=(a||'全部')+'　'+items.filter(d=>!a||d.action===a).length;
+ b.onclick=()=>{action=a;render()};el('totals').append(b)
+}
+function render(){
+ for(const b of el('totals').children)b.classList.toggle('active',b.dataset.action===action);
+ const out=el('list'),q=el('query').value.toLowerCase().trim(),status=el('status').value;
+ out.replaceChildren();
+ for(const g of groups){
+  if(el('group').value&&el('group').value!==g)continue;
+  const arr=items.filter(d=>d.group===g&&(!action||d.action===action)&&(!status||choice(d)===status)&&[d.id,d.name,d.desc,d.note,note(d)].join(' ').toLowerCase().includes(q));
+  if(!arr.length)continue;
+  const title=document.createElement('h2');title.innerHTML=g+'<small>'+arr.length+' 件</small>';out.append(title);
+  const section=document.createElement('section');section.innerHTML='<div class="row head"><span>道具 · 当前品质</span><span>当前效果</span><span>处理建议与理由</span><span>你的意见</span></div>';
+  for(const d of arr){
+   const r=document.createElement('div');r.className='row item'+(choice(d)==='未审'?'':' done');
+   r.innerHTML='<div><strong>'+d.name+'</strong><small>'+({common:'普通',rare:'稀有',legendary:'传说'})[d.quality]+'</small></div><div class="now">'+d.desc+'</div><div><span class="tag '+d.action+'">'+d.action+'</span>'+d.note+'</div><div><select aria-label="'+d.name+' 意见"><option>未审</option><option>同意</option><option>另议</option><option>维持现状</option></select><textarea rows="1" placeholder="备注" aria-label="'+d.name+' 备注"></textarea></div>';
+   const s=r.querySelector('select'),t=r.querySelector('textarea');s.value=choice(d);t.value=note(d);
+   s.onchange=()=>{save(d,s.value,t.value);r.classList.toggle('done',s.value!=='未审');progress()};
+   t.oninput=()=>save(d,s.value,t.value);
+   section.append(r)
+  }
+  out.append(section)
+ }
+ if(!out.childNodes.length)out.textContent='没有匹配的道具。';
+ progress()
+}
+el('query').oninput=el('group').onchange=el('status').onchange=render;
+el('export').onclick=()=>{
+ const rows=items.filter(d=>choice(d)!=='未审'||note(d).trim()).map(d=>'【'+choice(d)+'】'+d.name+'（'+d.action+'） '+d.note+'\n备注　'+note(d));
+ if(!rows.length){el('hint').textContent='先为道具选择意见或填写备注，再导出。';return}
+ const url=URL.createObjectURL(new Blob(['\ufeff单步反制版 · 道具审阅意见\n\n'+rows.join('\n\n')],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='单步反制版-道具意见.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+render();
+</script></body></html>
