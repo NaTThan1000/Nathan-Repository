@@ -59,10 +59,10 @@ function counterDrawDodge(cell,now){
  const pulse=t<.3?1-(1-t/.3)**3:(1-(t-.3)/.7)**2;
  const expand=-4+(CELL*.65+4)*pulse;
  ctx.save();
- ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.shadowColor='#fff';ctx.shadowBlur=5;
- ctx.globalAlpha=.55+.45*Math.sin(now/90)**2;
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.35;ctx.shadowColor='#fff';ctx.shadowBlur=5;
+ ctx.globalAlpha=.55+.45*Math.sin(t*3*Math.PI)**2;
  ctx.strokeRect(q.xL+4,q.yT+4,q.w-8,q.h-8);
- ctx.globalAlpha=.95;ctx.lineWidth=2.5;ctx.shadowBlur=7;
+ ctx.globalAlpha=.95;ctx.lineWidth=1.4;ctx.shadowBlur=7;
  ctx.strokeRect(q.xL-expand,q.yT-expand,q.w+expand*2,q.h+expand*2);
  ctx.restore();
 }
@@ -72,6 +72,8 @@ function counterDrawParry(cell,dir,now){
  ctx.save();
  ctx.translate(q.cx,q.cy);ctx.rotate(Math.atan2(dir.dy,dir.dx));
  ctx.beginPath();ctx.rect(-q.w/2+1,-q.h/2+1,q.w-2,q.h-2);ctx.clip();
+ // 保持原来的居中尺寸与流动，仅降低顶层箭头的不透明度。
+ ctx.globalAlpha=.6;
  // 各格同相位，跨过格线时仍沿攻击方向连续流动。
  for(let i=-2;i<=2;i++){
   const x=(i+now%340/340)*spacing;
@@ -92,14 +94,14 @@ function counterDrawCues(now){
  };
  for(const b of COUNTER_STEP.bullets){
   if(now<b.showAt)continue;
-  const first=counterPath(b,b.dir)[0];if(first)outline(first);
+  const first=counterPath(b,b.dir)[0];if(first&&!b._counterDodgeClaimed)outline(first);
  }
  for(const m of monsters){
   if(m._visualPath?.length)continue;
   const p=singleStepAttackPreview(m);
   if(!p)continue;
   if(p.counter==='parry')for(const c of p.cells)counterDrawParry(c,p.dir,now);
-  if(p.counter==='laser'||p.counter==='projectile'||p.stage==='beam')for(const c of p.cells)if(counterLaserFirst(m,p,c))outline(c);
+  if(!p._counterDodgeClaimed&&(p.counter==='laser'||p.counter==='projectile'||p.stage==='beam'))for(const c of p.cells)if(counterLaserFirst(m,p,c))outline(c);
  }
 }
 

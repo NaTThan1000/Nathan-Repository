@@ -328,6 +328,7 @@ function spawnTreasureRoomItem() {
   const room = currentFloor.rooms.find(r => r.id === currentRoomId);
   if (!room || room.type !== 'treasure') return;
   if (room.itemSpawned) return; // 已经生成过
+  if (COUNTER_STEP.enabled && rtRunActive()) { counterSpawnTreasureChoice(room); return; }
 
   const centerC = Math.floor(COLS / 2);
   const centerR = Math.floor(ROWS / 2);
@@ -368,6 +369,11 @@ function spawnBossRoomItem() {
   const room = currentFloor.rooms.find(r => r.id === currentRoomId);
   if (!room || room.type !== 'boss') return;
   if (room.itemDropped) return;
+  if (COUNTER_STEP.enabled && rtRunActive()) {
+    room.itemDropped = true;
+    if (room.stage < 3) spawnItemOnGrid(player.col, player.row, 'single_step_attack');
+    return;
+  }
 
   const dropCfg = room.roomClearDrop;
   if (!dropCfg || !dropCfg.itemDropTable) return;

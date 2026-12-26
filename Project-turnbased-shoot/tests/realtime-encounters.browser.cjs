@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);await page.waitForFunction(()=>currentFloor&&ITEMS_DB.single_step_fire_rate);
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=realtime');await page.waitForFunction(()=>currentFloor&&ITEMS_DB.single_step_fire_rate);
  const result=await page.evaluate(()=>{
   const check=(v,s)=>{if(!v)throw Error(s);};startGameFromMenu();const results=[];
   for(const floor of Object.values(allFloors)){

@@ -13,9 +13,9 @@ arenaPanel.innerHTML = `
   <p>布置时左键点棋盘放置，右键删除。开始测试后，用 WASD 移动、方向键攻击、E 放炸弹。R 从原布置重试。</p>
   <div class="arena-controls">
     <label>玩法<select id="arena-rules" disabled>
-      <option value="counter">单步反制版</option>
+      <option value="counter" selected>单步反制版</option>
       <option value="classic">红格闪避版</option>
-      <option value="interrupt" selected>黄格打断红格闪避版</option>
+      <option value="interrupt">黄格打断红格闪避版</option>
       <option value="realtime">即时走格版</option>
     </select></label>
     <label>新版枪械<select id="arena-gun"><option value="magazine">弹匣枪</option><option value="recharge">回充枪</option><option value="charge">蓄力枪</option><option value="pistol">手枪（无限弹药）</option></select></label>
@@ -228,7 +228,7 @@ function arenaLoad(editing, advance) {
     if (p.kind === 'monster') {
       const spawned = stepSpawnOriginal(p.id, MONSTER_DB[p.id].aiType==='boss_duke'?['飞行']:MONSTER_DB[p.id].movementTags, null, p);
       if (spawned && COUNTER_STEP.enabled && counterIsV5(monsters.at(-1))) {
-        const level = p.level || (p.id==='step_v5_charger' ? 1 : 0);
+        const level = p.level || 1;
         if (level) counterSetLevel(monsters.at(-1),level);
       }
     }
@@ -375,7 +375,9 @@ function arenaReady() {
   registerArenaStageEnemies();
   registerArenaBossEncounters();
   arenaControl('rules').disabled = false;
-  arenaOptions();
-  arenaLoad(true);
+  if(Array.from(arenaControl('rules').options).some(option=>option.value===STEP_INITIAL_RULES)){
+    arenaControl('rules').value=STEP_INITIAL_RULES;
+  }
+  selectArenaAttackRules();
 }
 requestAnimationFrame(arenaReady);

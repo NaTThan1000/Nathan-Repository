@@ -1,0 +1,41 @@
+{
+  "description": "独立建议评审。每轮注入流程，实际子代理回调记录评审，结束前核对候选。",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"& 'C:\\Program Files\\nodejs\\node.exe' 'E:\\Nathan-Repository\\codex-setup\\decision-review\\review-hook.cjs'\"",
+            "timeout": 10,
+            "statusMessage": "核对独立评审记录"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"& 'C:\\Program Files\\nodejs\\node.exe' 'E:\\Nathan-Repository\\codex-setup\\decision-review\\review-hook.cjs'\"",
+            "timeout": 10,
+            "statusMessage": "核对独立评审记录"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"& 'C:\\Program Files\\nodejs\\node.exe' 'E:\\Nathan-Repository\\codex-setup\\decision-review\\review-hook.cjs'\"",
+            "timeout": 10,
+            "statusMessage": "核对独立评审记录"
+          }
+        ]
+      }
+    ]
+  }
+}

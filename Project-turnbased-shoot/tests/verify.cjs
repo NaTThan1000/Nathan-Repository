@@ -33,8 +33,18 @@ async function verify(){
     run('tests/bullet-time.browser.cjs',{BULLET_TIME_TEST_HTML:prototype});
     run('tests/custom-arena.browser.cjs');
     run('tests/counter-step.browser.cjs');
+    run('tests/counter-framework.browser.cjs');
+    run('tests/counter-boss-learning.browser.cjs');
+    run('tests/counter-balance-hud.browser.cjs');
+    run('tests/counter-economy.browser.cjs');
+    run('tests/item-description-layout.browser.cjs');
     run('tests/counter-items.browser.cjs');
     run('tests/counter-speed.browser.cjs');
+    run('tests/counter-time-effect.browser.cjs');
+    run('tests/counter-entry-cue.browser.cjs');
+    run('tests/counter-extra-reactions.browser.cjs');
+    run('tests/counter-control.browser.cjs');
+    run('tests/counter-recovery-terrain.browser.cjs');
     run('tests/realtime-grid.browser.cjs');
     run('tests/realtime-preview.browser.cjs');
     run('tests/realtime-run.browser.cjs');

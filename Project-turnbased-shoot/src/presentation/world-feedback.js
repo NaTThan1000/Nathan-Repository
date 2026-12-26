@@ -79,10 +79,45 @@ function updateItemTooltip() {
   }
 
   const pp = project(best.px, best.py);
-  const pos = `${Math.round(pp.x * DISPLAY_SCALE)},${Math.round(pp.y * DISPLAY_SCALE)}`;
+  const board=canvas.getBoundingClientRect(),parent=el.offsetParent.getBoundingClientRect();
+  const left=Math.max(board.left+6,8),right=Math.min(board.right-6,innerWidth-8);
+  const top=Math.max(board.top+6,8),bottom=Math.min(board.bottom-6,innerHeight-8);
+  if(right<=left||bottom<=top){hide();return;}
+  el.style.maxWidth=Math.min(260,right-left)+'px';
+  el.style.maxHeight=(bottom-top)+'px';
+  el.style.overflowY='auto';
+  const box=el.getBoundingClientRect(),scale=board.width/GAME_W;
+  const anchor={x:board.left+pp.x*scale,y:board.top+pp.y*scale};
+  const x=Math.max(left,Math.min(right-box.width,anchor.x-box.width/2));
+  const above=anchor.y-box.height-12;
+  const y=Math.max(top,Math.min(bottom-box.height,above>=top?above:anchor.y+12));
+  const pos = `${x-parent.left},${y-parent.top}`;
   if (pos !== _tooltipPos) {
     _tooltipPos = pos;
-    el.style.left = (pp.x * DISPLAY_SCALE) + 'px';
-    el.style.top = (pp.y * DISPLAY_SCALE) + 'px';
+    el.style.left = (x-parent.left) + 'px';
+    el.style.top = (y-parent.top) + 'px';
   }
 }
+
+// 背包说明脱离侧栏的窄宽度，并在屏幕边缘自动翻转和限位。
+function placeInventoryTooltip(slot,tooltip){
+ tooltip.style.display='block';
+ tooltip.style.position='fixed';
+ tooltip.style.bottom=tooltip.style.right='auto';
+ tooltip.style.transform='none';
+ tooltip.style.maxWidth=Math.min(260,innerWidth-16)+'px';
+ tooltip.style.maxHeight=(innerHeight-16)+'px';
+ tooltip.style.overflowY='auto';
+ const anchor=slot.getBoundingClientRect(),box=tooltip.getBoundingClientRect();
+ tooltip.style.left=Math.max(8,Math.min(innerWidth-8-box.width,anchor.right-box.width))+'px';
+ const above=anchor.top-box.height-8;
+ tooltip.style.top=Math.max(8,Math.min(innerHeight-8-box.height,above>=8?above:anchor.bottom+8))+'px';
+}
+function refreshInventoryTooltips(){
+ for(const slot of document.querySelectorAll('#item-bar .item-slot')){
+  const tooltip=slot.querySelector('.item-tooltip');
+  if(tooltip?.style.display==='block')placeInventoryTooltip(slot,tooltip);
+ }
+}
+window.addEventListener('resize',refreshInventoryTooltips);
+window.addEventListener('scroll',refreshInventoryTooltips,true);

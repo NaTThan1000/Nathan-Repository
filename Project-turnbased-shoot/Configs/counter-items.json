@@ -8,7 +8,14 @@
     "trial_weapon_petrify",
     "trial_weapon_ink",
     "trial_weapon_jet",
-    "trial_weapon_boots"
+    "trial_weapon_boots",
+    "trial_weapon_hurtPill",
+    "trial_weapon_killPill",
+    "trial_weapon_short",
+    "trial_weapon_unstable",
+    "trial_weapon_acid",
+    "trial_weapon_toxicTrail",
+    "trial_weapon_slimeTrail"
   ],
   "arenaOnly": [
     "trial_weapon_jet",
@@ -20,11 +27,11 @@
       "stackable": false
     },
     "single_step_attack": {
-      "desc": "攻击力 +1。提高普通射击、招架和飞弹误伤。限一件。",
+      "desc": "攻击力 +1，可重复获得。提高射击、强化招架和飞弹误伤。",
       "effects": {
         "attack": 1
       },
-      "stackable": false
+      "stackable": true
     },
     "trial_weapon_hurtPill": {
       "desc": "每累计实际受伤 2 次，本大层攻击力 +1，最多 +2。"
@@ -36,7 +43,7 @@
       "desc": "每波首次遭遇冲锋挤压时免位移，反伤 1 点，不附加眩晕。"
     },
     "trial_weapon_runGun": {
-      "desc": "普通移动后向最近的正交目标补射 1 点。等距优先移动方向，不触发枪管和弹药。额外移动时不触发。"
+      "desc": "普通移动后向最近的正交目标补射一次角色攻击力伤害。等距优先移动方向，不触发枪管和弹药。额外移动时不触发。"
     },
     "trial_weapon_bulletBonus": {
       "desc": "子弹时间内首次击杀本次闪避的标记目标，延长 1 步。每次子弹时间最多一次。",
@@ -46,20 +53,20 @@
       "desc": "子弹时间第一步若主动走回闪避原格，该步免费。每次闪避结算最多一次。"
     },
     "trial_weapon_killMove": {
-      "desc": "击杀获得一次额外移动，最多存一次。额外行动无法续返。",
+      "desc": "击杀获得一次额外移动，最多存一次。可招架、精准闪避，额外行动击杀不返步。",
       "name": "击杀突进"
     },
     "trial_weapon_killShot": {
       "desc": "普通主动射击击杀可额外射击一次。赠送射击、时停、自动攻击和招架不续返。"
     },
     "trial_weapon_dual": {
-      "desc": "沿同一方向连射，第一发按攻击力，第二发固定 1 点。"
+      "desc": "沿同一方向连射两发，每发造成角色攻击力伤害。"
     },
     "trial_weapon_triple": {
-      "desc": "沿同一方向发射三发，每发固定 1 点，分别触发命中效果。有叠层弹药时才进入随机池。"
+      "desc": "沿同一方向连射三发，每发造成角色攻击力伤害，分别触发命中效果。"
     },
     "trial_weapon_trident": {
-      "desc": "正前方按攻击力，左右斜向各 1 点。"
+      "desc": "正前方与左右斜向各一发，每发造成角色攻击力伤害。"
     },
     "trial_weapon_burstCharge": {
       "desc": "射速 −75 个百分点，最低 25%。发射三发，每发攻击力 +1。每提高 25 个百分点少蓄力一回合，100% 起无需蓄力。"
@@ -68,34 +75,34 @@
       "desc": "射速 −75 个百分点，最低 25%。发射一发攻击力 ×5 的重弹。每提高 25 个百分点少蓄力一回合，100% 起无需蓄力。"
     },
     "trial_weapon_decay": {
-      "desc": "距离 1～2 格伤害 +1，3 格不变，4 格及以上 −1，最低 1 点。"
+      "desc": "距离 1～2 格造成攻击力 ×2，3 格不变，4 格及以上伤害减半，向上取整。"
     },
     "trial_weapon_gain": {
-      "desc": "距离 1～2 格伤害 −1，3 格不变，4 格及以上 +1，最低 1 点。"
+      "desc": "距离 1～2 格伤害减半，向上取整；3 格不变，4 格及以上造成攻击力 ×2。"
     },
     "trial_weapon_shotgun": {
-      "desc": "射程 2 格。贴身集中造成攻击力 +2，否则第二排中央按攻击力、两侧各 1 点。数量枪管优先。"
+      "desc": "射程 2 格。贴身造成攻击力 ×2；第二排中央及两侧各造成攻击力伤害。数量枪管优先。"
     },
     "trial_weapon_unstable": {
       "desc": "每第 4 次主动开火附加一次两格霰弹。"
     },
     "trial_weapon_ghost": {
-      "desc": "穿越木箱和岩石，在首只怪物处停止。配合穿透子弹可同时穿怪。"
+      "desc": "穿越木箱和岩石，经过木箱时将其打碎，在首只怪物处停止。配合穿透子弹可同时穿怪。"
     },
     "trial_weapon_blast": {
-      "desc": "首次命中或射程耗尽时爆炸，3×3 范围额外伤害 1，破岩，自伤 1。每次开火至多一次。"
+      "desc": "首次命中或射程耗尽时爆炸，3×3 范围额外造成角色攻击力伤害，破岩，自伤 1。每次开火至多一次。"
     },
     "trial_weapon_splash": {
-      "desc": "首次命中时向弹道左右各溅射一格，各 1 点伤害。"
+      "desc": "首次命中时向弹道左右各溅射一格，各造成角色攻击力伤害。"
     },
     "trial_weapon_arc": {
-      "desc": "首次命中后最多传导 4 跳，每跳最远 2 格，每个额外目标受 1 点伤害。可借岩石和木箱接力。"
+      "desc": "首次命中后最多传导 4 跳，每跳最远 2 格，各造成角色攻击力伤害。可借岩石和木箱接力。"
     },
     "trial_weapon_tracking": {
       "desc": "原直线不能命中时，可向途经格周围的目标转向一次。"
     },
     "trial_weapon_poison": {
-      "desc": "直击施毒，随后两个正常回合各造成 1 点。重复命中刷新。"
+      "desc": "直击施毒，随后两个正常回合各造成角色攻击力伤害，施毒时锁定伤害。重复命中刷新。"
     },
     "trial_weapon_sticky": {
       "desc": "每次直击叠 1 层，满 2 层消耗标记并阻止下一次普通移动。仍可攻击和冲锋。"
@@ -129,7 +136,7 @@
     {
       "id": "trial_weapon_parryPower",
       "name": "反击强化",
-      "desc": "招架伤害 +1。",
+      "desc": "招架对攻击者造成一次角色攻击力伤害。",
       "icon": "✦",
       "quality": "common",
       "price": 15,
@@ -143,7 +150,7 @@
     {
       "id": "trial_weapon_parryPush",
       "name": "反震装置",
-      "desc": "招架成功，将幸存的攻击者击退一格。",
+      "desc": "招架击退距离额外增加一格。",
       "icon": "↠",
       "quality": "rare",
       "price": 20,
@@ -157,7 +164,7 @@
     {
       "id": "trial_weapon_parryPierce",
       "name": "反击贯穿",
-      "desc": "招架伤害从攻击者原格沿反击方向继续延伸两格，可穿怪，受地形阻挡。",
+      "desc": "招架时对攻击者背后两格内的怪物造成角色攻击力伤害，可穿怪，受地形阻挡。",
       "icon": "⇉",
       "quality": "rare",
       "price": 20,
@@ -250,7 +257,7 @@
       "counterSpeed": {
         "shoot": 25
       },
-      "desc": "射速 +25 个百分点。高于 100% 的额外次数提前判定，显示在头顶。额外行动不续返。"
+      "desc": "射速 +25 个百分点。普通射击后，下回合按射速判定额外射击。移动放弃额外射击。"
     },
     {
       "id": "counter_move_speed",
@@ -264,7 +271,386 @@
       "counterSpeed": {
         "move": 25
       },
-      "desc": "移速 +25 个百分点。高于 100% 的额外次数提前判定，显示在头顶。额外行动不续返。"
+      "desc": "移速 +25 个百分点。普通移动后，下回合按移速判定额外移动。射击放弃额外移动。"
     }
-  ]
+  ],
+  "balance": {
+    "items": {
+      "single_step_agility": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "精准闪避每次多一步，收益稳定但依赖成功闪避。",
+        "price": 23
+      },
+      "single_step_attack": {
+        "quality": "rare",
+        "weight": 6,
+        "reason": "初期可翻倍直伤，后期仍放大多发、爆炸与连锁。",
+        "price": 23
+      },
+      "single_step_range": {
+        "quality": "common",
+        "weight": 8,
+        "reason": "改善接敌距离，无直接增伤，受房间边界限制。",
+        "price": 11
+      },
+      "single_step_health": {
+        "quality": "common",
+        "weight": 8,
+        "reason": "生命上限与当前生命各加一，基础十血下增益较小。",
+        "price": 11
+      },
+      "single_step_pierce": {
+        "quality": "rare",
+        "weight": 5,
+        "reason": "单发可命中多个目标，与多发和范围弹药组合收益高。",
+        "price": 23
+      },
+      "trial_weapon_dual": {
+        "quality": "rare",
+        "weight": 5,
+        "reason": "同向两发全额直伤，通常使单体输出翻倍。",
+        "price": 26
+      },
+      "trial_weapon_triple": {
+        "quality": "legendary",
+        "weight": 2,
+        "reason": "同向三发全额直伤，直接优于同槽双管且叠三次命中。",
+        "price": 45
+      },
+      "trial_weapon_trident": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "最多三目标全额伤害，需多个方向同时有目标。",
+        "price": 23
+      },
+      "trial_weapon_burstCharge": {
+        "quality": "rare",
+        "weight": 3,
+        "reason": "低射速时需三次蓄力，每发攻击加一，速度成型后收益显著。",
+        "price": 23
+      },
+      "trial_weapon_heavyCharge": {
+        "quality": "rare",
+        "weight": 3,
+        "reason": "基础四次指令换五倍重弹，有蓄力风险与过量伤害。",
+        "price": 23
+      },
+      "trial_weapon_decay": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "近距翻倍，远距衰减，需要靠近危险区并占轨迹槽。",
+        "price": 19
+      },
+      "trial_weapon_gain": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "远距翻倍，与射程协同，近距减半并占轨迹槽。",
+        "price": 19
+      },
+      "trial_weapon_shotgun": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "贴身双倍，远端最多三目标，射程锁定两格。",
+        "price": 23
+      },
+      "trial_weapon_blast": {
+        "quality": "legendary",
+        "weight": 3,
+        "reason": "直击后额外全额九宫伤害与破岩，存在自伤风险。",
+        "price": 38
+      },
+      "trial_weapon_splash": {
+        "quality": "rare",
+        "weight": 5,
+        "reason": "左右各补一格全额伤害，需敌人聚集。",
+        "price": 23
+      },
+      "trial_weapon_arc": {
+        "quality": "legendary",
+        "weight": 2,
+        "reason": "最多四跳全额伤害，自动索敌且可借地形接力。",
+        "price": 41
+      },
+      "trial_weapon_tracking": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "改善命中与拐角射击，原线可命中时不转向。",
+        "price": 19
+      },
+      "trial_weapon_fold": {
+        "quality": "common",
+        "weight": 3,
+        "reason": "仅边界绕回一次，受剩余射程与房型限制。",
+        "price": 8
+      },
+      "trial_weapon_poison": {
+        "quality": "rare",
+        "weight": 5,
+        "reason": "两回合各追加全额攻击，对高血目标强，低血目标收益有限。",
+        "price": 19
+      },
+      "trial_weapon_fork": {
+        "quality": "common",
+        "weight": 4,
+        "reason": "前方两侧各一发，改变瞄准方向，正前方不再出弹。",
+        "price": 11
+      },
+      "trial_weapon_twin": {
+        "quality": "common",
+        "weight": 5,
+        "reason": "前后各一发，额外收益依赖被夹击或站位。",
+        "price": 11
+      },
+      "trial_weapon_laser": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "增加两格射程，激光本体不自动穿怪。",
+        "price": 19
+      },
+      "trial_weapon_ghost": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "无视岩石木箱并破箱，单独不穿怪。",
+        "price": 19
+      },
+      "trial_weapon_echo": {
+        "quality": "legendary",
+        "weight": 3,
+        "reason": "子弹时间残影复制整次射击，放大多发和弹药组合。",
+        "price": 38
+      },
+      "trial_weapon_brace": {
+        "quality": "common",
+        "weight": 3,
+        "reason": "每波首次冲锋免推与一点反伤，适用敌种有限。",
+        "price": 8
+      },
+      "trial_weapon_runGun": {
+        "quality": "legendary",
+        "weight": 2,
+        "reason": "普通移动自动全额补射，明显降低走位的输出代价。",
+        "price": 41
+      },
+      "trial_weapon_bulletBonus": {
+        "quality": "rare",
+        "weight": 3,
+        "reason": "击杀被闪避标记目标延长一步，需要完成闪避与击杀。",
+        "price": 19
+      },
+      "trial_weapon_slipStep": {
+        "quality": "common",
+        "weight": 4,
+        "reason": "仅子弹时间首步返回原位免费，主要提供站位余量。",
+        "price": 11
+      },
+      "trial_weapon_counterTime": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "精准闪避附一次无视遮挡全额反击。",
+        "price": 23
+      },
+      "trial_weapon_bombBaby": {
+        "quality": "common",
+        "weight": 4,
+        "reason": "提供三弹并返还四分之一耗弹，受炸弹使用频率限制。",
+        "price": 11
+      },
+      "trial_weapon_bombDecoy": {
+        "quality": "common",
+        "weight": 3,
+        "reason": "提供三弹并引怪，仍优先出招，收益取决于怪种与位置。",
+        "price": 11
+      },
+      "trial_weapon_claymore": {
+        "quality": "common",
+        "weight": 3,
+        "reason": "提供三弹并定向爆炸，需管理方向。",
+        "price": 11
+      },
+      "trial_weapon_remoteBomb": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "提供三弹并手动控制起爆，能安全安排爆炸窗口。",
+        "price": 19
+      },
+      "trial_weapon_supplyDrone": {
+        "quality": "common",
+        "weight": 3,
+        "reason": "每三房仅补一颗炸弹，越早获取越有价值。",
+        "price": 8
+      },
+      "trial_weapon_backArmor": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "每房一次背向定向挡伤，方向与攻击类型限制。",
+        "price": 23
+      },
+      "trial_weapon_timedShield": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "挡一次后需有活敌时累计移动十二格充能，适合持续走位。",
+        "price": 23
+      },
+      "trial_weapon_rageShield": {
+        "quality": "rare",
+        "weight": 3,
+        "reason": "十杀换一次挡伤，需持续击杀且无法无限储盾。",
+        "price": 19
+      },
+      "trial_weapon_killMove": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "普通击杀获得赠步，可重新站位，额外行动不续返。",
+        "price": 23
+      },
+      "trial_weapon_killShot": {
+        "quality": "legendary",
+        "weight": 3,
+        "reason": "普通射击击杀返一枪，清杂能力强，赠射不续返。",
+        "price": 38
+      },
+      "trial_weapon_lob": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "射程加二并越过遮挡，落点优先级改变命中方式。",
+        "price": 19
+      },
+      "trial_weapon_knockback": {
+        "quality": "common",
+        "weight": 5,
+        "reason": "直击推开幸存目标，可控距，也可能推离后续弹道。",
+        "price": 11
+      },
+      "trial_weapon_sticky": {
+        "quality": "common",
+        "weight": 2,
+        "reason": "两次直击才阻止一次普通移动，无法阻止攻击和冲锋。",
+        "price": 8
+      },
+      "trial_weapon_parasite": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "叠层或死亡引爆，伤害按层固定，依赖多发与聚怪。",
+        "price": 19
+      },
+      "trial_weapon_parryPower": {
+        "quality": "common",
+        "weight": 6,
+        "reason": "成功招架追加全额攻击，需要特定敌人和反制操作。",
+        "price": 15
+      },
+      "trial_weapon_parryPush": {
+        "quality": "common",
+        "weight": 3,
+        "reason": "招架多推一格，仅改善位移和空间。",
+        "price": 8
+      },
+      "trial_weapon_parryPierce": {
+        "quality": "rare",
+        "weight": 3,
+        "reason": "招架攻击背后两格全额伤害，需直线敌人配置。",
+        "price": 19
+      },
+      "trial_weapon_parryShot": {
+        "quality": "rare",
+        "weight": 4,
+        "reason": "招架后赠射，需专用交互，赠射无法续返。",
+        "price": 23
+      },
+      "trial_weapon_weakPoint": {
+        "quality": "common",
+        "weight": 4,
+        "reason": "冲锋眩晕期间每发加一，依赖打断，多发可提高收益。",
+        "price": 11
+      },
+      "trial_weapon_tacticalMove": {
+        "quality": "common",
+        "weight": 4,
+        "reason": "成功打断冲锋后赠步，敌种与时机受限。",
+        "price": 11
+      },
+      "trial_weapon_friendlyFire": {
+        "quality": "common",
+        "weight": 4,
+        "reason": "飞弹误伤额外两点，需要引导敌弹命中其他怪物。",
+        "price": 11
+      },
+      "trial_weapon_deflect": {
+        "quality": "rare",
+        "weight": 3,
+        "reason": "精准闪避使飞弹转向，需飞弹与目标相对位置配合。",
+        "price": 19
+      },
+      "counter_shoot_speed": {
+        "quality": "common",
+        "weight": 7,
+        "reason": "额外射击概率加二十五个百分点，也可降低蓄力次数。",
+        "price": 15
+      },
+      "counter_move_speed": {
+        "quality": "common",
+        "weight": 7,
+        "reason": "额外移动概率加二十五个百分点，无直接输出增益。",
+        "price": 11
+      }
+    },
+    "sources": {
+      "item_drop_default": {
+        "common": 60,
+        "rare": 35,
+        "legendary": 5
+      },
+      "item_drop_common": {
+        "common": 60,
+        "rare": 35,
+        "legendary": 5
+      },
+      "item_drop_ranged": {
+        "common": 60,
+        "rare": 35,
+        "legendary": 5
+      },
+      "item_drop_heavy": {
+        "common": 50,
+        "rare": 43,
+        "legendary": 7
+      },
+      "item_drop_boss": {
+        "common": 0,
+        "rare": 65,
+        "legendary": 35
+      },
+      "item_drop_counter_reward": {
+        "common": 65,
+        "rare": 32,
+        "legendary": 3
+      },
+      "item_drop_treasure_room": {
+        "common": 0,
+        "rare": 85,
+        "legendary": 15
+      },
+      "item_drop_boss_room": {
+        "common": 0,
+        "rare": 60,
+        "legendary": 40
+      },
+      "item_drop_chest_normal": {
+        "common": 40,
+        "rare": 50,
+        "legendary": 10
+      },
+      "item_drop_chest_golden": {
+        "common": 10,
+        "rare": 65,
+        "legendary": 25
+      },
+      "item_drop_shop_stock": {
+        "common": 55,
+        "rare": 40,
+        "legendary": 5
+      }
+    }
+  }
 }

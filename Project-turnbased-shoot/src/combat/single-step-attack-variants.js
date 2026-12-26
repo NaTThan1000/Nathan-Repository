@@ -165,7 +165,6 @@ stepTestHooks.drawInterruptThreats = function(cells,redKeys) {
   if (!cells.length) return;
   const seen=new Set();
   ctx.save();
-  ctx.fillStyle='rgba(255,194,56,.36)';
   ctx.strokeStyle='#ffdc76';
   ctx.lineWidth=1;
   for (const cell of cells) {
@@ -173,7 +172,11 @@ stepTestHooks.drawInterruptThreats = function(cells,redKeys) {
     if (seen.has(key)) continue;
     seen.add(key);
     const q=cellRect(cell.col,cell.row);
-    if (!redKeys.has(key)) ctx.fillRect(q.xL+1,q.yT+1,q.w-2,q.h-2);
+    const overlap=redKeys.has(key);
+    if (COUNTER_STEP.enabled||!overlap) {
+      ctx.fillStyle=overlap?'rgba(255,194,56,.18)':'rgba(255,194,56,.36)';
+      ctx.fillRect(q.xL+1,q.yT+1,q.w-2,q.h-2);
+    }
     ctx.strokeRect(q.xL+1,q.yT+1,q.w-2,q.h-2);
   }
   ctx.restore();

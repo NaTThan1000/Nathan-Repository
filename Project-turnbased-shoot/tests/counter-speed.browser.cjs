@@ -20,9 +20,17 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
     return monsters[0];
    }
    const act=(type,dir)=>check(singleStepAct(type,dir),'有效行动被拒绝');
+   function hud(){
+    const labels=[],boxes=[],drawText=ctx.fillText,drawRect=ctx.fillRect;
+    ctx.fillText=function(text,...args){labels.push({text,color:this.fillStyle});return drawText.call(this,text,...args);};
+    ctx.fillRect=function(...args){boxes.push(args);return drawRect.apply(this,args);};
+    try{counterDrawActions(0);}finally{ctx.fillText=drawText;ctx.fillRect=drawRect;}
+    return {labels,boxes};
+   }
    const clock=Math.random;
    try{
     scene();
+    check(!hud().labels.length&&!hud().boxes.length,'没有额外次数时不绘制提示或底板');
     for(const [rate,roll,count] of [[125,.1,2],[125,.3,1],[150,.49,2],[175,.8,1],[200,.99,2],[225,.1,3],[300,.99,3]]){
      Math.random=()=>roll;
      check(counterSpeedRoll(rate)===count,'预抽次数 '+rate);
@@ -38,25 +46,68 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
     }
     scene();Math.random=()=>.1;
     equip('counter_shoot_speed');equip('counter_move_speed');counterSpeedSync();
-    check(counterSpeed.shoot===2&&counterSpeed.move===2,'提前锁定独立次数');
-    const moveOffer=counterSpeed.move;
+    check(counterSpeed.shoot===1&&counterSpeed.move===1,'装备不预抽速度');
     act('shoot','up');
-    check(arenaEffects.shootCredit===1&&counterSpeed.move===moveOffer&&arenaEffects.turn===1,'普通行动结算后赠射');
-    const nextShot=counterSpeed.shoot;
+    check(arenaEffects.turn===1&&counterSpeed.shoot===2&&counterSpeed.move===1&&counterShotFx.active,'首枪结算后只判定射速');
+    act('shoot','up');
+    check(counterSpeed.shoot===1&&arenaEffects.turn===1&&!counterShotFx.active,'免费枪结束退出黄场');
     act('shoot','down');
-    check(!arenaEffects.shootCredit&&arenaEffects.turn===1&&counterSpeed.shoot===nextShot,'赠射不推进世界且不重抽');
+    check(arenaEffects.turn===2&&counterSpeed.shoot===2,'普通枪推进并重抽');
     act('move','right');
-    check(player.col===6&&arenaEffects.moveCredit===1&&arenaEffects.turn===2,'移动奖励');
+    check(player.col===6&&counterSpeed.move===2&&arenaEffects.turn===3&&counterSpeed.shoot===1&&!counterShotFx.active&&counterMoveFx.active,'移动放弃黄场，结算后触发蓝场');
+    const before=[counterSpeed.move,arenaEffects.turn];
+    check(!singleStepAct('invalid')&&JSON.stringify(before)===JSON.stringify([counterSpeed.move,arenaEffects.turn]),'无效动作保留蓝场预算');
     act('move','up');
-    check(player.row===2&&!arenaEffects.moveCredit&&arenaEffects.turn===2,'赠步可以转向');
-    const before=[counterSpeed.shoot,counterSpeed.move,arenaEffects.turn];
-    check(!singleStepAct('invalid'),'无效指令');
-    check(JSON.stringify(before)===JSON.stringify([counterSpeed.shoot,counterSpeed.move,arenaEffects.turn]),'无效指令不刷新');
+    check(player.row===2&&arenaEffects.turn===3&&counterSpeed.move===1&&!counterMoveFx.active&&!arenaEffects.moveCredit,'免费移动先用，结束立即退出蓝场');
+    act('move','down');
+    check(arenaEffects.turn===4&&counterSpeed.move===2&&counterMoveFx.active,'普通移动推进敌方并重抽');
+    act('shoot','up');
+    check(arenaEffects.turn===5&&counterSpeed.move===1&&!counterMoveFx.active&&counterShotFx.active,'蓝场下射击放弃移动，正常推进并抽射速');
     SINGLE_STEP.bonus=2;
     act('shoot','up');act('move','left');
-    check(arenaEffects.turn===2&&!arenaEffects.moveCredit&&!arenaEffects.shootCredit,'时停不重复奖励速度');
+    check(arenaEffects.turn===5&&counterSpeed.shoot===2&&!arenaEffects.moveCredit&&!arenaEffects.shootCredit,'子弹时间隔离速度预算');
+    scene();Math.random=()=>.1;equip('counter_move_speed');counterSpeedSync();
+    for(let i=0;i<3;i++)act('shoot','up');
+    check(counterSpeed.move===1&&!counterMoveFx.active&&!hud().labels.length,'一直射击不判定移速');
+    Math.random=()=>.9;act('move','right');
+    check(counterSpeed.move===1&&!hud().labels.length,'移速未触发时隐藏');
+    scene();for(let i=0;i<8;i++)equip('counter_move_speed');counterSpeedSync();
+    act('move','right');check(arenaEffects.turn===1&&counterSpeed.move===3&&counterMoveFx.active,'300%移动触发两次免费移动');
+    const savedMove=counterSpeed.move;SINGLE_STEP.bonus=1;act('move','up');
+    check(counterSpeed.move===savedMove&&arenaEffects.turn===1,'白色时停移动不消耗移速预算');
+    act('move','left');check(counterSpeed.move===2&&counterMoveFx.active&&arenaEffects.turn===1,'免费步可换向');
+    act('move','right');check(counterSpeed.move===1&&!counterMoveFx.active&&arenaEffects.turn===1,'最后免费步结束立即关闭蓝场');
+    act('move','down');check(counterSpeed.move===3&&arenaEffects.turn===2,'普通步推进一次并重抽');
+    currentRoomGrid[player.col+1][player.row]=TILE.ROCK;
+    check(!singleStepAct('move','right')&&counterSpeed.move===3&&counterMoveFx.active,'撞墙不消耗免费移动');
+    singleStepReset();check(counterSpeed.move===1&&!counterMoveFx.active&&!counterMoveFx.popup,'重开不留蓝场');
+    scene();Math.random=()=>.1;equip('counter_shoot_speed');counterSpeedSync();
+    const roll=counterSpeedRoll;let rolls=0;
+    counterSpeedRoll=rate=>{if(rate===125)rolls++;return roll(rate);};
+    try{
+     singleStepReset();act('move','right');act('move','left');
+     check(!hud().labels.length&&!rolls&&!counterShotFx.active,'重置与连续移动不判定射速');
+     act('shoot','up');
+     check(rolls===1&&counterShotFx.active&&counterSpeed.shoot===2,'普通射击只抽一次');
+     check(!singleStepAct('invalid')&&counterShotFx.active&&rolls===1,'无效操作保留射击奖励');
+     act('move','right');
+     check(!counterShotFx.active&&counterSpeed.shoot===1&&rolls===1&&arenaEffects.turn===4,'黄场下直接移动结算且不重抽');
+     act('shoot','up');act('shoot','down');act('move','left');
+     check(rolls===2&&arenaEffects.turn===6&&!counterShotFx.active,'免费枪后走路仍不抽取');
+     Math.random=()=>.9;act('shoot','up');
+     check(rolls===3&&!hud().labels.length,'射速未命中隐藏');
+    }finally{counterSpeedRoll=roll;}
+    scene();for(let i=0;i<8;i++)equip('counter_shoot_speed');counterSpeedSync();
+    check(counterSpeed.shoot===1,'300%开场仍为普通射击');
+    act('shoot','up');check(counterSpeed.shoot===3&&counterShotFx.active,'300%普通射击后获得三枪');
+    act('shoot','up');check(counterSpeed.shoot===2&&counterShotFx.active&&!counterShotFx.popup,'尚有免费枪时维持黄场');
+    act('shoot','down');check(arenaEffects.turn===1&&counterSpeed.shoot===1&&!counterShotFx.active,'两次免费枪结束即退出黄场');
+    act('shoot','left');check(arenaEffects.turn===2&&counterSpeed.shoot===3,'第三枪推进一次且重新获得三枪');
+    const saved=counterSpeed.shoot;SINGLE_STEP.bonus=2;act('shoot','up');act('shoot','up');
+    check(arenaEffects.turn===2&&counterSpeed.shoot===saved,'子弹时间不消耗或重抽普通回合射击');
     scene();equip('heavyCharge');act('shoot','up');act('shoot','up');
     check(SINGLE_STEP.weaponCharge===4,'完成两次蓄力');
+    check(hud().labels[0]?.text==='蓄1','紧凑显示保留剩余蓄力');
     equip('counter_shoot_speed');counterSpeedSync();act('shoot','up');
     check(SINGLE_STEP.shots.some(s=>s.player),'射速提升后按已完成的蓄力发射');
     scene();equip('heavyCharge');act('shoot','up');arenaLoad(false,'floor');
@@ -68,6 +119,6 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   });
   await page.waitForTimeout(150);
   assert.deepEqual(errors,[]);
-  console.log('PASS: 百分比速度、预抽保留、奖励顺序、赠送行动、蓄力档位和跨层');
+  console.log('PASS: 普通射击后判定、最后一枪结算、连续移动不抽取、三枪预算、时停隔离、移速与蓄力');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

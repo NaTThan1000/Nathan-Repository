@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["parent_session_id", "parent_turn_id", "candidate_sha256", "verdict", "summary", "findings", "evidence"],
+  "properties": {
+    "parent_session_id": {"type": "string"},
+    "parent_turn_id": {"type": "string"},
+    "candidate_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "verdict": {"type": "string", "enum": ["approve", "revise", "not_applicable"]},
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "problem", "evidence", "required_change"],
+        "properties": {
+          "claim": {"type": "string"},
+          "problem": {"type": "string"},
+          "evidence": {"type": "string"},
+          "required_change": {"type": "string"}
+        }
+      }
+    },
+    "evidence": {"type": "array", "items": {"type": "string"}}
+  }
+}

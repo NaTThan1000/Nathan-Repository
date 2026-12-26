@@ -3,10 +3,10 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const errors=[];
  for(const file of ['turnbased-shoot-demo-pack.html','custom-arena.html'])for(const mode of ['onslaught','realtime']){
-  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);
+  const page=await browser.newPage();await page.clock.install({time:new Date(0)});page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);
   if(file==='custom-arena.html'){await page.waitForFunction(()=>!document.querySelector('#arena-start').disabled);await page.selectOption('#arena-rules',mode);await page.click('#arena-start');}
   else{await page.waitForFunction(()=>!document.querySelector('#btn-start-game').disabled);await page.selectOption('#rt-mode',mode);await page.click('#btn-start-game');}
-  await page.clock.install({time:new Date(0)});await page.clock.pauseAt(new Date(60000));
+  await page.clock.pauseAt(new Date(60000));
   await page.evaluate(()=>{playerStats.hp=playerStats.maxHp=1000;RT.ammo=0;RT.recharge=0;RT.reload=1;RT.held.add('ArrowRight');if(toActive()){TO.room.remaining=1000;TO.room.combo=5;TO.room.lastHit=RT.clock;}});
   await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>stepSettings.open&&rtPaused()&&RT.held.size===0),true,'Esc打开设置，暂停并清除持续输入');
   await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',repeat:true,bubbles:true,cancelable:true})));

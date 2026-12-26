@@ -29,6 +29,8 @@ function restoreMonsterSnapshot(m) {return {
     _landingPhase: m._landingPhase !== undefined ? m._landingPhase : null,
     _killLoot: m._killLoot ? [...m._killLoot] : null,
     _diagDir: m._diagDir ? { dCol: m._diagDir.dCol, dRow: m._diagDir.dRow } : undefined,
+    _counterBossUsed: m._counterBossUsed ? [...m._counterBossUsed] : undefined,
+    _bossSummoned: m._bossSummoned,
     _dukeFirstTurn: m._dukeFirstTurn,
     _spawnedThisTurn: m._spawnedThisTurn || false,
     _dukeKeyframes: restoreDukeKeyframes(m._dukeKeyframes),
@@ -56,6 +58,8 @@ function captureMonsterSnapshot(m) {
         _landingPhase: m._landingPhase !== undefined ? m._landingPhase : null,
         _killLoot: m._killLoot ? [...m._killLoot] : null,
         _diagDir: m._diagDir ? { dCol: m._diagDir.dCol, dRow: m._diagDir.dRow } : undefined,
+        _counterBossUsed: m._counterBossUsed ? [...m._counterBossUsed] : undefined,
+        _bossSummoned: m._bossSummoned,
         _dukeFirstTurn: m._dukeFirstTurn,
         _spawnedThisTurn: m._spawnedThisTurn || false,
         _dukeKeyframes: captureDukeKeyframes(m._dukeKeyframes),
@@ -92,7 +96,7 @@ function saveTurnSnapshot() {
     })),
     itemsOnGround: itemsOnGround.map(it => ({
       id: it.id, cfgId: it.cfgId, name: it.name, icon: it.icon,
-      quality: it.quality, col: it.col, row: it.row,
+      quality: it.quality, col: it.col, row: it.row, counterChoice: it.counterChoice,
       px: it.px, py: it.py, roomId: it.roomId,
       liftY: it.liftY, liftDir: it.liftDir, sparkTimer: it.sparkTimer,
     })),
@@ -142,7 +146,7 @@ function saveCheckpoint() {
     })),
     itemsOnGround: itemsOnGround.map(it => ({
       id: it.id, cfgId: it.cfgId, name: it.name, icon: it.icon,
-      quality: it.quality, col: it.col, row: it.row,
+      quality: it.quality, col: it.col, row: it.row, counterChoice: it.counterChoice,
       px: it.px, py: it.py, roomId: it.roomId,
       liftY: it.liftY, liftDir: it.liftDir, sparkTimer: it.sparkTimer,
     })),
@@ -195,7 +199,7 @@ function restoreCheckpoint() {
     });
     itemsOnGround = (s.itemsOnGround || []).map(it => ({
       id: it.id, cfgId: it.cfgId, name: it.name, icon: it.icon,
-      quality: it.quality, col: it.col, row: it.row,
+      quality: it.quality, col: it.col, row: it.row, counterChoice: it.counterChoice,
       px: it.px, py: it.py, roomId: it.roomId,
       liftY: it.liftY, liftDir: it.liftDir, sparkTimer: it.sparkTimer,
     }));
@@ -270,7 +274,7 @@ function restoreCheckpointWithoutBullets() {
     });
     itemsOnGround = (s.itemsOnGround || []).map(it => ({
       id: it.id, cfgId: it.cfgId, name: it.name, icon: it.icon,
-      quality: it.quality, col: it.col, row: it.row,
+      quality: it.quality, col: it.col, row: it.row, counterChoice: it.counterChoice,
       px: it.px, py: it.py, roomId: it.roomId,
       liftY: it.liftY, liftDir: it.liftDir, sparkTimer: it.sparkTimer,
     }));
@@ -343,7 +347,7 @@ function restoreTurnSnapshot() {
     });
     itemsOnGround = (s.itemsOnGround || []).map(it => ({
       id: it.id, cfgId: it.cfgId, name: it.name, icon: it.icon,
-      quality: it.quality, col: it.col, row: it.row,
+      quality: it.quality, col: it.col, row: it.row, counterChoice: it.counterChoice,
       px: it.px, py: it.py, roomId: it.roomId,
       liftY: it.liftY, liftDir: it.liftDir, sparkTimer: it.sparkTimer,
     }));

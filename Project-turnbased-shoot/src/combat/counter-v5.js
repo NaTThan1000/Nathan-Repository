@@ -11,7 +11,7 @@ function counterRegisterV5(){
  for(const entry of COUNTER_V5_CONFIG.monsters){
   const source='step_'+entry.source,id='step_v5_'+entry.key;
   const d={...cloneHistoryValue(STEP_ENEMIES[entry.source]),id,name:entry.name,
-   counterVersion:5,counterSource:source,counterKind:entry.key};
+   hp:COUNTER_V5_CONFIG.healthByLevel[entry.key][0],counterVersion:5,counterSource:source,counterKind:entry.key};
   STEP_ENEMIES['v5_'+entry.key]=d;
   MONSTER_DB[id]={...cloneHistoryValue(MONSTER_DB[source]),...d};
   MONSTER_POOL_ALL.push(id);
@@ -19,7 +19,7 @@ function counterRegisterV5(){
  for(const [id,d]of Object.entries(MONSTER_DB)){
   if(!id.startsWith('step_v5_')&&d.aiType?.startsWith('boss_')){
    const copy=counterV5Id(id);
-   MONSTER_DB[copy]={...cloneHistoryValue(d),id:copy,name:'V5-'+d.name,counterVersion:5,counterSource:id};
+   MONSTER_DB[copy]={...cloneHistoryValue(d),id:copy,name:'V5-'+d.name,hp:COUNTER_V5_CONFIG.bossHp[id]??d.hp,counterVersion:5,counterSource:id};
    MONSTER_POOL_ALL.push(copy);
   }
  }
@@ -34,7 +34,7 @@ function counterV5Help(m){
   fixed:'同排同列无遮挡时发射飞弹，每回合三格。首发第一格也能精准闪避。飞弹命中其他怪物造成当前角色攻击力的伤害。发射后休息一回合。',
   small_mobile:'同行／同列三格内发动瞬发远程攻击，攻击后休息一回合。',
   mobile:'同行／同列三格内，在瞬发远程与 1+3 扇形近战中各按 100 权重抽选。扇形不可招架，攻击后休息一回合。',
-  charger:'同行／同列无遮挡时冲锋，每回合两格，挤开玩家后继续。侧射当前本体可打断。'
+  charger:'同行／同列无遮挡时冲锋，每回合两格，迎射使下一次位移少一格，最低一格且不叠加；挤开玩家后继续。侧射冲锋中的本体可打断。'
  })[kind]||'沿用来源 Boss 的行动序列。';
 }
 function counterV5Shape(m,dir,shape){

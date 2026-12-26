@@ -1,11 +1,12 @@
 // 新静态美术只负责绘制；怪物行动、碰撞、快照和掉落仍使用正式规则。
 function staticWorldMonsterKey(m){
- if(m.cfgId.startsWith('crack_maw_'))return 'melee0';
- if(m.cfgId.startsWith('flying_eye_'))return 'ranged0';
- if(m.cfgId.startsWith('charge_golem_'))return 'static-golem';
- if(m.cfgId.startsWith('boss_jumper_'))return 'static-jumper';
- if(m.cfgId==='duke_fly')return 'static-duke';
- if(m.cfgId==='duke_floater')return 'static-floater';
+ const id=typeof counterSourceId==='function'?counterSourceId(m):m.cfgId;
+ if(id.startsWith('crack_maw_'))return 'melee0';
+ if(id.startsWith('flying_eye_'))return 'ranged0';
+ if(id.startsWith('charge_golem_'))return 'static-golem';
+ if(id.startsWith('boss_jumper_'))return 'static-jumper';
+ if(id==='duke_fly')return 'static-duke';
+ if(id==='duke_floater')return 'static-floater';
  return null;
 }
 function drawStaticWorldMonster(m,x,y,size,scale=1,drawSprite=scrapDraw){

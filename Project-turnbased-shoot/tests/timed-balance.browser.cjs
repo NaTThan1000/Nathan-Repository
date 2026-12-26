@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const errors=[],arena=await browser.newPage();arena.on('pageerror',e=>errors.push(e.message));
- await arena.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href);await arena.waitForFunction(()=>!document.querySelector('#arena-start').disabled);await arena.selectOption('#arena-rules','onslaught');await arena.clock.install({time:new Date(0)});await arena.clock.pauseAt(new Date(60000));
+ await arena.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href+'?rules=onslaught');await arena.waitForFunction(()=>!document.querySelector('#arena-start').disabled);await arena.selectOption('#arena-rules','onslaught');await arena.clock.install({time:new Date(0)});await arena.clock.pauseAt(new Date(60000));
  const shots=await arena.evaluate(()=>{
   const check=(v,m)=>{if(!v)throw Error(m);},near=(a,b)=>Math.abs(a-b)<1e-6;
   // 隔离每发伤害和奖励；实际储弹及回弹在timed-ammo专项通过时钟验证。
@@ -27,7 +27,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   check(TO_CONFIG.killSeconds.boss===3&&TO_CONFIG.breakSeconds===4,'Boss击杀返时减少，打断返时不变');
   return result;
  });
- const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);await page.waitForFunction(()=>currentFloor&&!document.querySelector('#btn-start-game').disabled);await page.click('#btn-start-game');await page.clock.install({time:new Date(0)});await page.clock.pauseAt(new Date(60000));
+ const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=onslaught');await page.waitForFunction(()=>currentFloor&&!document.querySelector('#btn-start-game').disabled);await page.click('#btn-start-game');await page.clock.install({time:new Date(0)});await page.clock.pauseAt(new Date(60000));
  await page.evaluate(()=>{
   const check=(v,m)=>{if(!v)throw Error(m);},near=(a,b)=>Math.abs(a-b)<1e-6;enterFloor(1);check(TO.room.pending.length===1,'开场逐只预告');RT.world=.6;rtRunTick();check(monsters.length===1,'第一只实际出现');
   RT.world=.74;rtRunTick();check(TO.room.pending.length===0,'未到0.75秒不补怪');RT.world=.75;rtRunTick();check(TO.room.pending.length===1,'0.75秒时补入1只');RT.world=1.35;rtRunTick();check(monsters.length===2,'原怪未死也继续补入');

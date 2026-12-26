@@ -468,7 +468,11 @@
     position: absolute;
     bottom: 38px; left: 50%;
     transform: translateX(-50%);
-    white-space: nowrap;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 260px;
+    white-space: normal;
+    overflow-wrap: anywhere;
     background: #0a0a0f;
     border: 2px solid #5a3a18;
     color: #d4b87a;
@@ -733,9 +737,10 @@
   /* ===== 地面道具说明弹窗 ===== */
   #item-tooltip {
     position: absolute;
-    transform: translate(-50%, -100%) translateY(-8px);
-    min-width: 84px;
-    max-width: 210px;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 0;
+    max-width: 260px;
     padding: 5px 9px;
     background: rgba(12, 10, 8, 0.78);
     border: 1px solid rgba(200, 170, 110, 0.55);
@@ -743,7 +748,8 @@
     color: #e8ddc8;
     font: 12px/1.45 var(--font-cn);
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.12s ease;

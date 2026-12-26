@@ -3,7 +3,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const errors=[];
  for(const file of ['turnbased-shoot-demo-pack.html','custom-arena.html']){
-  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);
+  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href+'?rules=onslaught');
   if(file==='custom-arena.html'){await page.waitForFunction(()=>!document.querySelector('#arena-start').disabled);await page.selectOption('#arena-rules','onslaught');await page.click('#arena-start');}
   else{await page.waitForFunction(()=>!document.querySelector('#btn-start-game').disabled);await page.click('#btn-start-game');}
   await page.clock.install({time:new Date(0)});await page.clock.pauseAt(new Date(60000));

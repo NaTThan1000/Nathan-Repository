@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href+'?rules=interrupt');
  await page.waitForFunction(()=>!document.querySelector('#arena-start').disabled);
  await page.evaluate(()=>{
  const check=(v,msg)=>{if(!v)throw Error(msg);};

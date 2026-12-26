@@ -149,6 +149,7 @@ function updateTextOverlay() {
   const existingNames = overlay.querySelectorAll('.txt-monster-name');
   for (const m of monsters) {
     if (m.hp <= 0 || m.jumperVanished) continue;
+    if(typeof COUNTER_STEP!=='undefined'&&COUNTER_STEP.enabled&&m.aiType?.startsWith('boss_'))continue;
     const sz = m.size || 1;
     // gridToPixel返回格子中心，4格区域中心需偏移 CELL*(sz-1)/2
     const centerPx = sz > 1 ? m.px + CELL * (sz - 1) / 2 : m.px;
@@ -162,7 +163,20 @@ function updateTextOverlay() {
     let el = existingNames[nameIdx];
     if (!el) { el = document.createElement('div'); el.className = 'txt-monster-name'; overlay.appendChild(el); }
     if (m.aiType === 'boss_chase' || m.aiType === 'boss_jumper' || m.aiType === 'boss_duke') { el.className = 'txt-monster-name boss'; } else { el.className = 'txt-monster-name'; }
-    el.textContent = typeof counterMonsterName==='function' ? counterMonsterName(m) : m.name;
+    if(typeof COUNTER_STEP!=='undefined'&&COUNTER_STEP.enabled){
+      el.classList.add('counter-health-label');
+      el.replaceChildren();
+      const status=counterMonsterName(m).split(' · ').slice(1).join(' · ');
+      if(status){const hint=document.createElement('span');hint.className='counter-status';hint.textContent=status;el.append(hint);}
+      const badge=document.createElement('span');badge.className='counter-health-value';
+      const heart=document.createElement('span');heart.textContent='♥';heart.style.color='#ff7777';
+      badge.append(heart,document.createTextNode(' '+Math.max(0,m.hp)));
+      el.append(badge);
+      if(m.counterLevel>1||MONSTER_DB[m.cfgId]?.counterKind==='elite_fighter'){
+       const tier=document.createElement('small');tier.textContent=(m.counterLevel>1?'ⅡⅢ'[m.counterLevel-2]:'')+(MONSTER_DB[m.cfgId]?.counterKind==='elite_fighter'?'✦':'');el.append(tier);
+      }
+      el.title=m.name;
+    }else el.textContent = m.name;
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
     el.style.display = '';
@@ -264,6 +278,12 @@ function updateItemBar() {
     tooltip.className = 'item-tooltip';
     tooltip.textContent = cfg.name + ': ' + cfg.desc;
     slot.appendChild(tooltip);
+    const show=()=>placeInventoryTooltip(slot,tooltip);
+    const hide=()=>{if(document.activeElement!==slot&&!slot.matches(':hover'))tooltip.style.display='';};
+    slot.addEventListener('mouseenter',show);
+    slot.addEventListener('focus',show);
+    slot.addEventListener('mouseleave',hide);
+    slot.addEventListener('blur',hide);
     bar.appendChild(slot);
   }
 }

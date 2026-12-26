@@ -105,7 +105,14 @@ function tryBuyShopItem(col, row) {
 
   const slot = room._shopSlots.find(s => s.col === col && s.row === row);
   if (!slot || slot.sold) return false;
+  if (COUNTER_STEP.enabled && rtRunActive() && slot.type === 'item' && room._counterEquipmentBought) return false;
   if (slot.type === 'item' && !isEligibleItemDrop(slot.cfgId)) return false;
+  if(typeof COUNTER_STEP!=='undefined'&&COUNTER_STEP.enabled&&slot.type==='resource'){
+    const cfg=RESOURCE_DB[slot.cfgId];
+    if(!cfg||cfg.type==='heart'&&playerStats.hp>=playerStats.maxHp||
+       cfg.type==='blue_heart'&&!tryAddBlueHeart(cfg.amount)||
+       cfg.type==='bomb'&&playerResources.bombs>=RES_LIMITS.bombMax)return false;
+  }
 
   // 金币不足 → 静默不购买
   if (playerResources.coins < slot.price) return false;
@@ -126,6 +133,13 @@ function tryBuyShopItem(col, row) {
 
   // 标记售出，从地面移除商品实体
   slot.sold = true;
+  if (COUNTER_STEP.enabled && rtRunActive() && slot.type === 'item') {
+    room._counterEquipmentBought = true;
+    for (const other of room._shopSlots.filter(s => s.type === 'item')) {
+      other.sold = true;
+      itemsOnGround = itemsOnGround.filter(i => i.col !== other.col || i.row !== other.row);
+    }
+  }
   itemsOnGround = itemsOnGround.filter(it => !(it.col === col && it.row === row));
   resourcesOnGround = resourcesOnGround.filter(r => !(r.col === col && r.row === row));
   // 同步到房间持久存储

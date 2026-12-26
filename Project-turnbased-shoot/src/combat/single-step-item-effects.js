@@ -62,7 +62,8 @@ enterFloor = function(floor) {
 const arenaRecalcStatsBase = recalcAllStats;
 let arenaBaseMaxHp = playerStats.maxHp;
 recalcAllStats = function() {
-  arenaRecalcStatsBase(arenaBaseMaxHp, STEP_BASE_STATS);
+  document.body.classList.toggle('counter-framework',typeof COUNTER_STEP!=='undefined'&&COUNTER_STEP.enabled);
+  arenaRecalcStatsBase(arenaBaseMaxHp, typeof COUNTER_STEP!=="undefined"&&COUNTER_STEP.enabled ? {...STEP_BASE_STATS,attack:COUNTER_V5_CONFIG.progression.baseAttack} : STEP_BASE_STATS);
   playerStats.attack = Math.round((playerStats.attack+arenaEffects.floorAttack)*10)/10;
 };
 

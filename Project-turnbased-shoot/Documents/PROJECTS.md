@@ -11,18 +11,26 @@
 
 ## 试玩入口
 
-当前接续（2026-12-21）：已实现单步反制版的百分比射速／移速、头顶预抽次数、单发与2伤招架、等级怪、多波组合和三阶段生成预告。两种蓄力枪管减射速75个百分点，允许成长消除蓄力。主包60件道具，自定义场62件，保留[道具前后对照](单步反制版-道具改动对照.md)。下次先试玩速度、反制、构筑与多怪之间的取舍，特别观察高射速重炮、冲锋者6／8／10血、生成压力及提示可读性。用户暂不处理高级近战3+3的一步无伤退路，不增加预警。普通近战者4血起步仍为AI建议，未改。继续读[最新项目记忆](turnbased-shoot-memory.md#2026-12-21)，阶段仍为C，体验未验收。后续暂定小型连通地牢，具体机制届时再定。项目根目录双包已更新，分享副本与公开站未同步。
+当前接续（2026-12-26）为反制版 counter，主包与自定义场均默认选中。初始生命3／3、上限12、攻击1。普通战无装备，三次宝箱二选一、前两Boss固定攻击+1、每层商店限购一件装备，共24房。Boss生命36／26／54，第二Boss召唤物2血、同时最多两名。整局平衡与C阶段体验仍待用户验收，详见[本轮记忆](turnbased-shoot-memory.md#2026-12-26)。
+
+射速与移速只在相应普通动作推进敌方后抽取下回合次数，免费次数先用，改做其他动作会放弃。淡黄场表示下一枪免费，淡蓝场表示下一步免费，白场为子弹时间。三种入场扩散240毫秒并锁战斗输入，头顶显著提示额外次数。白框与原尺寸、居中、60%不透明度的流动箭头位于角色及覆盖层上方。
+
+所有来源的额外移动均能招架和精准闪避，白色时间内可以衔接不同攻击。每道锁定攻击、每颗飞弹及地刺同一次预警只奖励一次，已领奖威胁去白框、保留危险格。免费招架消耗对应免费行动，其他敌人不行动。已有飞弹与怪物同阶段，按发射者排序，死亡发射者的弹在末尾推进。边界格已改成不可破坏设施造型。
+
+主包53件道具、自定义场55件，多发与附加伤害随攻击力成长，普通怪使用红心加数字，Boss仅独立血条。顶部四项核心属性与右侧双速度分组、Boss模型、灵体弹穿箱同时伤箱，以及独立休息／准备均已接入。旧投放审计见[道具复核](单步反制版-道具强度与投放复核.md)，当前参数以GDD和配置为准。
+
+核心专项为 counter-step、counter-speed、counter-extra-reactions、counter-entry-cue、counter-time-effect、counter-boss-learning、counter-economy、counter-framework、counter-control、counter-recovery-terrain 及 item-description-layout.browser.cjs，全部纳入 tests/verify.cjs。分享作品集和公开站不随本地双包自动更新。
 
 历史正式版的冻结试玩与工程恢复见[可恢复版本](version-backups.md)。新版本制作前的“黄格打断红格闪避版”已于 2026-11-22 完整备份。自定义场持续维护最新版本，旧版和新版均从其版本菜单直接试玩，不调用备份；后续新增版本须保留“黄格打断红格闪避版”的规则与配置，正式版回切不回退自定义场。
 
 | 入口 | 用途 |
 |---|---|
-| [主试玩包](../turnbased-shoot-demo-pack.html) | 默认限时激战版，可切换单步反制版、原即时版与旧单步版 |
+| [主试玩包](../turnbased-shoot-demo-pack.html) | 默认最新单步反制版，可切换限时激战版、原即时版与旧单步版 |
 | [自定义战斗场](../custom-arena.html) | 摆放怪物、道具、地形、补给、起点和无限生命木桩，R 恢复原布置 |
 
-两个入口均在「玩法」下拉菜单选择「单步反制版」（counter）。主包清场后按 G 或走上梯子进入下一房间，自定义场沿用自由布置并可逐只选怪物等级。规则见 [GDD 单步反制版](turnbased-shoot-gdd.md#单步反制版counter2026-12-20)。反制为 counter-step.js，怪物为 counter-v5.js，波次为 counter-waves.js，道具为 counter-items.js，百分比速度与头顶次数为 counter-speed.js，格子反馈为 presentation/counter-effects.js。配置为 Configs/counter-v5.json 与 counter-items.json，专项为 tests/counter-step、counter-items、counter-speed.browser.cjs，均纳入完整回归。
+两个入口打开后均默认选择最新的「单步反制版」（counter），直接开始即可；旧玩法仍可从菜单选择。主包清场后按 G 或走上梯子进入下一房间，自定义场沿用自由布置并可逐只选怪物等级。规则见 [GDD 单步反制版](turnbased-shoot-gdd.md#单步反制版counter2026-12-20)。反制为 counter-step.js，怪物为 counter-v5.js，波次为 counter-waves.js，道具为 counter-items.js，百分比速度与头顶次数为 counter-speed.js，格子反馈为 presentation/counter-effects.js。配置为 Configs/counter-v5.json 与 counter-items.json，专项为 tests/counter-step、counter-items、counter-speed.browser.cjs，均纳入完整回归。
 
-当前主包默认“限时激战版”（onslaught），默认6发自动回弹手枪、按次移动与发射无间隔限制，未满弹时基础每0.5秒恢复1发。射击不扣时、击杀续时，20Combo双倍伤害。配置在 `Configs/timed-onslaught.json`，独立模块为 `src/combat/timed-onslaught.js`。自定义场玩法菜单可选择此版，并开关连续补怪、设置总量1～200；关闭补怪可专测摆放敌人和木桩。原“即时走格版”（realtime）和旧“黄格打断红格闪避版”（interrupt）都保留；原即时版仍可选择四种枪，R换弹，重试用侧栏按钮；旧单步R仍重试。共享怪物招式参数在 `Configs/realtime-grid.json` 的enemyBehaviors，血量在 `Configs/realtime-encounters.json`，原25房配置在 `Configs/realtime-run.json`。现行规则见GDD的“限时激战版规则”，原即时／单步章节仅用于对应对照玩法。
+“限时激战版”（onslaught）作为可选对照玩法保留，默认6发自动回弹手枪、按次移动与发射无间隔限制，未满弹时基础每0.5秒恢复1发。射击不扣时、击杀续时，20Combo双倍伤害。配置在 `Configs/timed-onslaught.json`，独立模块为 `src/combat/timed-onslaught.js`。自定义场玩法菜单可选择此版，并开关连续补怪、设置总量1～200；关闭补怪可专测摆放敌人和木桩。原“即时走格版”（realtime）和旧“黄格打断红格闪避版”（interrupt）都保留；原即时版仍可选择四种枪，R换弹，重试用侧栏按钮；旧单步R仍重试。共享怪物招式参数在 `Configs/realtime-grid.json` 的enemyBehaviors，血量在 `Configs/realtime-encounters.json`，原25房配置在 `Configs/realtime-run.json`。现行规则见GDD的“限时激战版规则”，原即时／单步章节仅用于对应对照玩法。
 
 两个 HTML 都在项目根目录，可独立双击运行。未指定入口时，游戏改动默认面向主试玩包。旧 MP/AP 回归场和子弹时间机制原型可从[历史归档](../history/README.md)打开。
 

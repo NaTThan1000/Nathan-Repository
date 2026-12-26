@@ -3,37 +3,346 @@
   "projectileSpeed": 3,
   "chargeSpeed": 2,
   "healthByLevel": {
-    "small": [2,4,6],
-    "fighter": [2,4,6],
-    "fixed": [2,4,6],
-    "small_mobile": [2,4,6],
-    "big": [4,6,8],
-    "elite_fighter": [4,6,8],
-    "mobile": [4,6,8],
-    "charger": [6,8,10]
+    "small": [
+      1,
+      2,
+      3
+    ],
+    "fixed": [
+      1,
+      2,
+      3
+    ],
+    "small_mobile": [
+      1,
+      2,
+      3
+    ],
+    "fighter": [
+      2,
+      3,
+      4
+    ],
+    "big": [
+      3,
+      4,
+      6
+    ],
+    "elite_fighter": [
+      4,
+      5,
+      7
+    ],
+    "mobile": [
+      3,
+      4,
+      6
+    ],
+    "charger": [
+      5,
+      7,
+      10
+    ]
   },
   "waveSizes": [
-    [[2,2],[2,2],[2,3],[2,3],[3,3]],
-    [[2,3],[3,3],[2,2,3],[2,3,3],[2,3,3]],
-    [[2,2,3],[2,3,3],[2,3,3],[3,3,3],[3,3,3]]
+    [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        3
+      ],
+      [
+        2,
+        3,
+        3
+      ]
+    ],
+    [
+      [
+        2,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        3
+      ],
+      [
+        2,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        3
+      ]
+    ]
   ],
   "pairs": [
-    ["fixed","fighter"], ["small_mobile","small"],
-    ["fixed","small"], ["small_mobile","fighter"],
-    ["small_mobile","big"], ["fixed","big"],
-    ["charger","fighter"], ["fixed","charger"],
-    ["mobile","fighter"], ["mobile","small"],
-    ["fixed","elite_fighter"], ["mobile","charger"],
-    ["small_mobile","elite_fighter"], ["charger","big"]
+    [
+      "fixed",
+      "fighter"
+    ],
+    [
+      "small_mobile",
+      "small"
+    ],
+    [
+      "fixed",
+      "small"
+    ],
+    [
+      "small_mobile",
+      "fighter"
+    ],
+    [
+      "small_mobile",
+      "big"
+    ],
+    [
+      "fixed",
+      "big"
+    ],
+    [
+      "charger",
+      "fighter"
+    ],
+    [
+      "fixed",
+      "charger"
+    ],
+    [
+      "mobile",
+      "fighter"
+    ],
+    [
+      "mobile",
+      "small"
+    ],
+    [
+      "fixed",
+      "elite_fighter"
+    ],
+    [
+      "mobile",
+      "charger"
+    ],
+    [
+      "small_mobile",
+      "elite_fighter"
+    ],
+    [
+      "charger",
+      "big"
+    ]
   ],
   "monsters": [
-    {"key":"small","source":"small","name":"V5-小史莱姆"},
-    {"key":"big","source":"big","name":"V5-大史莱姆"},
-    {"key":"fighter","source":"fighter","name":"V5-普通近战者"},
-    {"key":"elite_fighter","source":"fighter","name":"V5-高级近战者"},
-    {"key":"fixed","source":"fixed","name":"V5-固定射手"},
-    {"key":"small_mobile","source":"small_mobile","name":"V5-普通移动射手"},
-    {"key":"mobile","source":"mobile","name":"V5-高级移动射手"},
-    {"key":"charger","source":"charger","name":"V5-冲锋者"}
-  ]
+    {
+      "key": "small",
+      "source": "small",
+      "name": "V5-小史莱姆"
+    },
+    {
+      "key": "big",
+      "source": "big",
+      "name": "V5-大史莱姆"
+    },
+    {
+      "key": "fighter",
+      "source": "fighter",
+      "name": "V5-普通近战者"
+    },
+    {
+      "key": "elite_fighter",
+      "source": "fighter",
+      "name": "V5-高级近战者"
+    },
+    {
+      "key": "fixed",
+      "source": "fixed",
+      "name": "V5-固定射手"
+    },
+    {
+      "key": "small_mobile",
+      "source": "small_mobile",
+      "name": "V5-普通移动射手"
+    },
+    {
+      "key": "mobile",
+      "source": "mobile",
+      "name": "V5-高级移动射手"
+    },
+    {
+      "key": "charger",
+      "source": "charger",
+      "name": "V5-冲锋者"
+    }
+  ],
+  "bossHp": {
+    "boss_jumper_i": 36,
+    "duke_fly": 26,
+    "boss_jumper_iii": 54
+  },
+  "flySummon": {
+    "maxAlive": 2,
+    "hp": 2
+  },
+  "progression": {
+    "baseAttack": 1,
+    "attackRewardRooms": [],
+    "rewardPool": [
+      "single_step_agility",
+      "single_step_attack",
+      "single_step_range",
+      "single_step_health",
+      "single_step_pierce",
+      "trial_weapon_dual",
+      "trial_weapon_triple",
+      "trial_weapon_trident",
+      "trial_weapon_burstCharge",
+      "trial_weapon_heavyCharge",
+      "trial_weapon_decay",
+      "trial_weapon_gain",
+      "trial_weapon_shotgun",
+      "trial_weapon_blast",
+      "trial_weapon_splash",
+      "trial_weapon_arc",
+      "trial_weapon_tracking",
+      "trial_weapon_fold",
+      "trial_weapon_poison",
+      "trial_weapon_fork",
+      "trial_weapon_twin",
+      "trial_weapon_laser",
+      "trial_weapon_ghost",
+      "trial_weapon_echo",
+      "trial_weapon_brace",
+      "trial_weapon_runGun",
+      "trial_weapon_bulletBonus",
+      "trial_weapon_slipStep",
+      "trial_weapon_counterTime",
+      "trial_weapon_bombBaby",
+      "trial_weapon_bombDecoy",
+      "trial_weapon_claymore",
+      "trial_weapon_remoteBomb",
+      "trial_weapon_supplyDrone",
+      "trial_weapon_backArmor",
+      "trial_weapon_timedShield",
+      "trial_weapon_rageShield",
+      "trial_weapon_killMove",
+      "trial_weapon_killShot",
+      "trial_weapon_lob",
+      "trial_weapon_knockback",
+      "trial_weapon_sticky",
+      "trial_weapon_parasite",
+      "trial_weapon_parryPower",
+      "trial_weapon_parryPush",
+      "trial_weapon_parryPierce",
+      "trial_weapon_parryShot",
+      "trial_weapon_weakPoint",
+      "trial_weapon_tacticalMove",
+      "trial_weapon_friendlyFire",
+      "trial_weapon_deflect",
+      "counter_shoot_speed",
+      "counter_move_speed"
+    ],
+    "treasurePool": [
+      "single_step_pierce",
+      "trial_weapon_dual",
+      "trial_weapon_triple",
+      "trial_weapon_trident",
+      "trial_weapon_decay",
+      "trial_weapon_gain",
+      "trial_weapon_shotgun",
+      "trial_weapon_blast",
+      "trial_weapon_splash",
+      "trial_weapon_arc",
+      "trial_weapon_tracking",
+      "trial_weapon_poison",
+      "trial_weapon_laser"
+    ]
+  },
+  "economy": {
+    "order": [
+      "normal",
+      "normal",
+      "treasure",
+      "normal",
+      "normal",
+      "shop",
+      "normal",
+      "boss"
+    ],
+    "statItems": [
+      "single_step_attack",
+      "single_step_health",
+      "single_step_range",
+      "single_step_agility",
+      "counter_shoot_speed",
+      "counter_move_speed"
+    ],
+    "normalRoomCoins": 2,
+    "monsterCoins": 1,
+    "bossCoins": 5,
+    "crateCoins": {
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    },
+    "shopResources": [
+      {
+        "id": "heart_full",
+        "price": 4
+      },
+      {
+        "id": "blue_heart_full",
+        "price": 7
+      },
+      {
+        "id": "bomb_single",
+        "price": 6
+      }
+    ]
+  }
 }

@@ -139,7 +139,7 @@ singleStepApplyPlan=function(m,p){
  const d=stepEnemyDefinition(m);if(!d)return stepApplyOriginal(m,p);
  const from={col:m.col,row:m.row};m._stepAction={type:p.type,at:performance.now(),from,cells:cloneHistoryValue(p.cells),dir:p.dir};
  if(p.counter==='projectile'){
-  counterFly({...from,id:m.id,v5:p.v5,dir:p.dir},p.cells,true);
+  counterFly({...from,id:m.id,v5:p.v5,dir:p.dir,_counterDodgeClaimed:p._counterDodgeClaimed,_counterPendingDeflection:p._counterPendingDeflection},p.cells,true);
  }else if(p.type==='blast'){
   m._stepDetonated=true;
   stepDetonateBomb(m,p.cells,{source:m});

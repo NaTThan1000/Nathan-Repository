@@ -171,7 +171,7 @@ function weaponArcRoute(origin, direct, range) {
 }
 function weaponArc(origin, damage, direct, at, lane, range) {
   const route = weaponArcRoute(origin,direct,COUNTER_STEP.enabled?2:range);
-  const arcDamage = COUNTER_STEP.enabled?1:Math.round(damage*50)/100;
+  const arcDamage = COUNTER_STEP.enabled?playerStats.attack:Math.round(damage*50)/100;
   let from = origin;
   for (const next of route) {
     singleStepVisualShot(from,next,true,{dx:0,dy:0},{beam:true,start:at});
@@ -210,7 +210,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
     stepTestHooks.onDirectWeaponHit?.(m,at,{dx,dy});
     if(ammunition.includes('poison')&&m.hp>0&&monsters.includes(m)){
       m.weaponPoison={steps:counter?2:3,firstStep:m.weaponPoison?.firstStep??SINGLE_STEP.step+1,
-       damage:counter?1:Math.max(1,Math.round(damage*.25)),appliedAt:at};
+       damage:counter?playerStats.attack:Math.max(1,Math.round(damage*.25)),appliedAt:at};
     }
   };
   let segment = origin, cell = origin, at = start, wrapped = false, triggered = false;
@@ -228,11 +228,11 @@ function weaponShootRay(origin, dx, dy, base, range, {
     triggered = true;
     if (shells.includes('blast')&&(!counter||!arenaEffects.blastUsed)){
       if(counter)arenaEffects.blastUsed=true;
-      weaponBlast(cell.col,cell.row,counter?1:Math.round(damage*150)/100,impactAt,lane,{breakRock:true,hurtPlayer:true});
+      weaponBlast(cell.col,cell.row,counter?playerStats.attack:Math.round(damage*150)/100,impactAt,lane,{breakRock:true,hurtPlayer:true});
     }
     if (shells.includes('arc')) weaponArc(cell,damage,direct,impactAt,lane,range*.5);
     if (counter&&shells.includes('splash')) {
-      for(const sign of [-1,1])weaponShootRay(cell,-dy*sign,dx*sign,1,1,{shell:'fragment',body,start:impactAt,lane,size});
+      for(const sign of [-1,1])weaponShootRay(cell,-dy*sign,dx*sign,playerStats.attack,1,{shell:'fragment',body,start:impactAt,lane,size});
     }else if (shells.includes('splash')) {
       const pool = [...WEAPON_DIRECTIONS];
       const count = Math.max(1,Math.min(8,1+Math.floor(playerStats.luck)));
@@ -245,7 +245,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
   };
   const burstsOnExpiry = shells.includes('blast') || (!counter&&shells.includes('splash'));
   const damageAt = n => trajectory === 'decay' || trajectory === 'gain'
-    ? counter?Math.max(1,base+Math.sign(3-n)*(trajectory==='decay'?1:-1)):Math.round(base*weaponEnergyScale(trajectory,n,range)*100)/100 : base;
+    ? counter?(n===3?base:(trajectory==='decay'?n<3:n>3)?base*2:Math.max(1,Math.ceil(base/2))):Math.round(base*weaponEnergyScale(trajectory,n,range)*100)/100 : base;
   const flightRange = lob ? lob.steps : range;
   for (let n = 1; n <= flightRange; n++) {
     let nextDx = dx, nextDy = dy;
@@ -293,7 +293,7 @@ function weaponShootRay(origin, dx, dy, base, range, {
     distance = n;
     at += travel;
     if (lob && n < flightRange) continue;
-    if (ignoresTerrain && !counter && !previewHit) weaponDamageTerrain(col,row);
+    if (ignoresTerrain && !previewHit) weaponDamageTerrain(col,row);
     const coveredTarget=monsters.find(m=>m.hp>0&&!m.jumperVanished&&!hit.has(m.id)&&m.movementTags?.includes('飞行')&&isInMonsterFootprint(m,col,row));
     if (!ignoresTerrain && singleStepBlocksBullet(col,row)) {
       const direct=coveredTarget&&(lob||body==='energy'||shells.includes('arc')||shells.includes('blast'))?coveredTarget:null;
@@ -367,7 +367,7 @@ function weaponShotgunVolley(origin, {dx,dy}, damage, range, options, start) {
     const col=origin.col+dx,row=origin.row+dy;
     const contact=isMonsterAt(col,row)||singleStepBlocksBullet(col,row);
     for(const side of contact?[0]:[0,-1,1]){
-      weaponShootRay(origin,dx,dy,contact?damage+2:side?1:damage,contact?1:2,
+      weaponShootRay(origin,dx,dy,contact?damage*2:damage,contact?1:2,
         {...options,trajectory:undefined,start,spreadStep:2,spreadSide:side});
     }
     return;
@@ -402,11 +402,10 @@ function fireSingleStepWeapon(origin, direction, charge) {
       for (const [index, [offset, scale]] of volley.entries()) {
         const aim = (start+offset+8)%8;
         const [dx,dy] = WEAPON_DIRECTIONS[aim];
-        const fixed=COUNTER_STEP.enabled&&(pattern==='triple'||(pattern==='dual'||pattern==='trident')&&index>0);
-        const damage = COUNTER_STEP.enabled?(fixed?1:playerStats.attack*charge.scale+(charge.bonus||0)):playerStats.attack*scale*charge.scale;
+        const damage = COUNTER_STEP.enabled?playerStats.attack*charge.scale+(charge.bonus||0):playerStats.attack*scale*charge.scale;
         const lane = parallel ? (index - (volley.length-1)/2) * 10 : 0;
         weaponShootRay(origin,dx,dy,scale===1&&charge.scale===1?damage:Math.round(damage*100)/100,range,
-          {...options,trajectory:fixed&&['decay','gain'].includes(trajectory)?undefined:trajectory,start:volleyStart+shot*SHOT_INTERVAL,lane});
+          {...options,trajectory,start:volleyStart+shot*SHOT_INTERVAL,lane});
       }
     }
   }

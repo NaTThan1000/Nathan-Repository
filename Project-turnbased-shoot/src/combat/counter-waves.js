@@ -49,15 +49,28 @@ function counterQueueGroup(wave,number){
  const placed=[];
  const stage=rtRunRoom().stage;
  // 每波保留低等级目标。第三大层的三人波同时出现三个等级。
- const strong=stage>1?rtRunRandom(0,wave.length-1):-1;
+ let strong=stage>1?rtRunRandom(0,wave.length-1):-1;
+ if(stage>1){
+  // 只调整整波都能被阶段基础攻击秒杀的情况。沿用本波的等级总量。
+  const health=wave.map(id=>COUNTER_V5_CONFIG.healthByLevel[MONSTER_DB[id].counterKind]);
+  const allLight=health.every((hp,i)=>hp[counterWaveLevel(stage,wave.length,strong,i)-1]<=stage);
+  if(allLight){
+   const candidates=health.flatMap((hp,i)=>hp[stage-1]>stage?[i]:[]);
+   if(candidates.length)strong=candidates[rtRunRandom(0,candidates.length-1)];
+  }
+ }
  return wave.map((id,i)=>{
   const spot=counterGroupCell(id,placed);
   if(spot)placed.push(spot);
   const cell=spot?{col:spot.col,row:spot.row}:null;
-  const mid=stage===3&&wave.length===3&&i===(strong+1)%3;
-  const level=i===strong?stage:mid?2:1;
+  const level=counterWaveLevel(stage,wave.length,strong,i);
   return {id,cell,level,warning:number===1?0:2};
  });
+}
+
+function counterWaveLevel(stage,size,strong,i){
+ if(i===strong)return stage;
+ return stage===3&&size===3&&i===(strong+1)%3?2:1;
 }
 
 function counterSetLevel(m,level){

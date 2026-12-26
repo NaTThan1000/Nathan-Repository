@@ -1,5 +1,5 @@
 // 限时激战：独立玩法层；复用走格、弹道、敌人招式及物品，旧即时版不进入本模块的分支。
-const TO={enabled:!RT_IS_ARENA&&!['realtime','interrupt','counter'].includes(new URLSearchParams(location.search).get('rules')),room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
+const TO={enabled:!RT_IS_ARENA&&STEP_INITIAL_RULES==='onslaught',room:null,shot:null,event:null,removed:new Map(),originalBossHp:new Map()};
 function toActive(){return TO.enabled&&RT.enabled;}
 // 每个玩法重新应用各自生命配置；不修改旧即时版与单步版的配置对象。
 const toBaseEncounterStats=rtEncounterStats;
@@ -106,6 +106,7 @@ rtSetMode=function(enabled){counterRestoreCatalog();for(const [id,item]of TO.rem
 function toSetMode(mode){
  const changed=TO.enabled!==(mode==='onslaught'),wasRealtime=RT.enabled;TO.enabled=mode==='onslaught';if(changed)TO.room=null;toCloseEvent();
  COUNTER_STEP.enabled=mode==='counter';
+ if(!RT_IS_ARENA)arenaBaseMaxHp=COUNTER_STEP.enabled?3:10;
  rtSetMode(!COUNTER_STEP.enabled&&mode!=='interrupt'&&mode!=='classic');if(toActive())RT.gun='pistol';recalcAllStats();if(changed){RT.pistolCharge=1;if(toActive())toResetAmmo();}
  if(changed&&wasRealtime&&RT.enabled&&!RT_IS_ARENA&&RT_RUN.legacyFloors){rtRunBuild();enterFloor(1);}
 }

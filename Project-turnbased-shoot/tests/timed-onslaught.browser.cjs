@@ -2,11 +2,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
 const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
  const errors=[],main=await browser.newPage();main.on('pageerror',e=>errors.push(e.message));
- await main.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href);await main.waitForFunction(()=>currentFloor&&!document.querySelector('#btn-start-game').disabled);
+ await main.goto(pathToFileURL(path.resolve(__dirname,'../turnbased-shoot-demo-pack.html')).href+'?rules=onslaught');await main.waitForFunction(()=>currentFloor&&!document.querySelector('#btn-start-game').disabled);
  assert.equal(await main.locator('#rt-mode').inputValue(),'onslaught');await main.click('#btn-start-game');await main.clock.install({time:new Date(0)});await main.clock.pauseAt(new Date(60000));
  await main.evaluate(()=>{
   const check=(v,m)=>{if(!v)throw Error(m);};enterFloor(1);playerStats.hp=playerStats.maxHp=1000;
-  check(toActive()&&RT.gun==='pistol'&&TO.room.remaining===20,'正式版默认新玩法、无限弹药手枪与20秒');
+  check(toActive()&&RT.gun==='pistol'&&TO.room.remaining===20,'限时版启动、自动回弹手枪与20秒');
   check(Object.keys(allFloors).length===18&&Object.values(allFloors).every(f=>['normal','boss'].includes(f.rooms[0].type)),'三大层18场战斗，整顿由随机事件承接');
   check(currentRoomGrid[1].every(t=>t===TILE.BOUNDARY)&&currentRoomGrid[11].every(t=>t===TILE.BOUNDARY)&&rtRunFloorCells().length===63,'首场有效9×7');
   check(!ITEMS_DB.single_step_fire_rate&&!ITEMS_DB.realtime_magazine&&ITEMS_DB.onslaught_fire_rate,'新手枪排除无效装填与容量，加入实际射速道具');
@@ -30,7 +30,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
   }
   check(gameOver&&document.querySelector('#victory-modal').classList.contains('show'),'18层超时结算、整顿、前进与最终通关');resetGameToFloor1();check(TO.room.remaining===20&&TO.room.combo===0&&TO.room.kills===0&&!toEventDialog.open,'重开完整隔离');
  });assert.deepEqual(errors,[]);
- const arena=await browser.newPage();arena.on('pageerror',e=>errors.push(e.message));await arena.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href);await arena.waitForFunction(()=>!document.querySelector('#arena-start').disabled);await arena.selectOption('#arena-rules','onslaught');await arena.clock.install({time:new Date(0)});await arena.clock.pauseAt(new Date(60000));
+ const arena=await browser.newPage();arena.on('pageerror',e=>errors.push(e.message));await arena.goto(pathToFileURL(path.resolve(__dirname,'../custom-arena.html')).href+'?rules=onslaught');await arena.waitForFunction(()=>!document.querySelector('#arena-start').disabled);await arena.selectOption('#arena-rules','onslaught');await arena.clock.install({time:new Date(0)});await arena.clock.pauseAt(new Date(60000));
  await arena.evaluate(()=>{
   const check=(v,m)=>{if(!v)throw Error(m);},near=(a,b)=>Math.abs(a-b)<1e-6;
   // 本组按发检查Combo和结算；储弹及回弹边界由timed-ammo专项覆盖。
@@ -58,5 +58,5 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
  });
  await arena.selectOption('#arena-rules','realtime');assert.equal(await arena.evaluate(()=>toActive()),false);assert.equal(await arena.evaluate(()=>Boolean(ITEMS_DB.single_step_fire_rate&&ITEMS_DB.realtime_magazine)),true);
  await arena.selectOption('#arena-rules','interrupt');assert.equal(await arena.evaluate(()=>ITEMS_DB.single_step_fire_rate.name),'射速+');assert.deepEqual(errors,[]);
- console.log('PASS: 限时激战默认与切换、有限连续补怪／多人同场、完整18层与事件、无限射击走格、Combo、返时衰减、冻结、并行打断与击杀、重开隔离');
+ console.log('PASS: 限时激战专用入口与切换、有限连续补怪／多人同场、完整18层与事件、无限射击走格、Combo、返时衰减、冻结、并行打断与击杀、重开隔离');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

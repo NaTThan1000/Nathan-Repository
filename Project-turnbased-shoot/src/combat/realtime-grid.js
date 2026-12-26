@@ -1,5 +1,5 @@
 // 即时走格适配层。仅 realtime 模式运行；旧版调度、配置和测试入口继续保留。
-const RT={enabled:!RT_IS_ARENA&&!COUNTER_STEP.enabled&&new URLSearchParams(location.search).get('rules')!=='interrupt',
+const RT={enabled:!RT_IS_ARENA&&!COUNTER_STEP.enabled&&STEP_INITIAL_RULES!=='interrupt',
  gun:'magazine',clock:0,world:0,nextBeat:RT_CONFIG.beatSeconds,freeze:0,moveReady:0,
  ammo:RT_CONFIG.magazine,reload:0,reloadFailed:false,recharge:0,charge:0,pistolCharge:1,held:new Set(),motion:null,enemyMotions:[],traces:[],
  plans:new Map(),room:null,lastFrame:null,padHeld:new Set(),healthUntil:0};

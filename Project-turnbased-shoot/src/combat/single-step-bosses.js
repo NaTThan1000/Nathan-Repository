@@ -69,7 +69,11 @@ function stepBossSequence(m,action) {
   phases=[{stage:'shake'},{stage:'vanish'},{stage:'early',deferSlam:true,attackColor:'red'},{stage:'slam',attackColor:'red',hit:true},{stage:'recover'}];
  } else if(action==='move') {
   phases=[{stage:'diagonal',...stepBossDiagonal(m),attackColor:'red',hit:true}];
- } else if(action==='summon')phases=[{stage:'summon'}];
+ } else if(action==='summon'){
+  phases=[{stage:'summon'}];
+  // 反制版的 recover 会接独立 prepare。射手仍按自己的行动计划出手。
+  if(COUNTER_STEP.enabled)phases.push({stage:'recover'});
+ }
  else {
   phases=[{stage:'beam',...strip,attackColor:'yellow',interrupt:'nearest',hit:true},{stage:'recover'}];
  }
@@ -89,7 +93,15 @@ function stepBossMakePhase(m,sequence) {
 function stepBossChoose(m) {
  const config=STEP_BOSSES[stepBossKind(m)],strip=stepBossStrip(m);
  const choices=config.actions.filter(a=>(a.condition!=='in_range'||strip.cells.some(c=>stepVariantCellMatches(c,player)))&&
-  (a.id!=='summon'||stepBossSummonCount()<(config.summonLimit??6)));
+  (a.id!=='summon'||stepBossSummonCount()<stepBossSummonLimit()));
+ if(COUNTER_STEP.enabled){
+  let available=choices.filter(a=>!(m._counterBossUsed||[]).includes(a.id));
+  if(!available.length){m._counterBossUsed=[];available=choices;}
+  const chosen=singleStepPick(available);
+  if(!chosen)return {type:'boss-phase',stage:'prepare',cells:[]};
+  m._counterBossUsed=[...(m._counterBossUsed||[]),chosen.id];
+  return stepBossSequence(m,chosen.id);
+ }
  let roll=monsterActionRandom()*choices.reduce((n,a)=>n+a.weight,0);
  const chosen=choices.find(a=>(roll-=a.weight)<0)||choices.at(-1);
  return stepBossSequence(m,chosen.id);
@@ -120,8 +132,11 @@ function stepBossPlace(m,to,stomp=false) {
  m.col=to.col;m.row=to.row;return true;
 }
 function stepBossSummonCount(){return monsters.filter(o=>o.hp>0&&counterSourceId(o)==='step_mobile'&&o._bossSummoned).length;}
+function stepBossSummonLimit(){
+ return COUNTER_STEP.enabled?COUNTER_V5_CONFIG.flySummon.maxAlive:(STEP_BOSSES.fly.summonLimit??6);
+}
 function stepBossSummon(m) {
- if(stepBossSummonCount()>=(STEP_BOSSES.fly.summonLimit??6))return;
+ if(stepBossSummonCount()>=stepBossSummonLimit())return;
  const choices=[];
  for(let col=m.col-1;col<=m.col+2;col++)for(let row=m.row-1;row<=m.row+2;row++) {
   const c={col,row};if(col!==m.col-1&&col!==m.col+2&&row!==m.row-1&&row!==m.row+2)continue;
@@ -130,7 +145,8 @@ function stepBossSummon(m) {
  }
  const to=singleStepPick(choices);if(!to)return;
  const child=stepSpawnChild(m,to.col,to.row),cfg=MONSTER_DB[counterIsV5(m)?'step_v5_mobile':'step_mobile'];
- Object.assign(child,{cfgId:cfg.id,name:cfg.name,hp:cfg.hp,maxHp:cfg.hp,displayHp:cfg.hp,aiType:cfg.aiType,tint:cfg.tint,movementTags:['飞行'],_bossSummoned:true});
+ const hp=COUNTER_STEP.enabled?COUNTER_V5_CONFIG.flySummon.hp:cfg.hp;
+ Object.assign(child,{cfgId:cfg.id,name:cfg.name,hp,maxHp:hp,displayHp:hp,aiType:cfg.aiType,tint:cfg.tint,movementTags:['飞行'],_bossSummoned:true});
  if(cfg.loot)child._killLoot=preRollLoot(cfg.loot);
 }
 const stepBossLegacyPlan=singleStepLegacyPlan;
@@ -150,6 +166,7 @@ stepTestHooks.nextEnemyPlan=function(m,p) {
  if(m.hp<=0)return;
  if(p.type==='interrupted')return {type:'boss-phase',stage:'recover',cells:[]};
  if(p.type!=='boss-phase')return stepBossNextBase?.(m,p);
+ if(COUNTER_STEP.enabled&&p.stage==='recover')return {type:'boss-phase',stage:'prepare',cells:[]};
  if(p.sequence&&p.sequence.index+1<p.sequence.phases.length)return stepBossMakePhase(m,{...p.sequence,index:p.sequence.index+1});
  return stepBossChoose(m);
 };
@@ -157,7 +174,7 @@ const stepBossPreviewBase=singleStepAttackPreview;
 singleStepAttackPreview=function(m,options={}) {
  const p=SINGLE_STEP.plans.get(m.id);
  if(p?.type!=='boss-phase')return stepBossPreviewBase(m,options);
- if(m.hp<=0||!options.ignorePause&&stepEnemiesPaused()||p.stage==='early'||!p.cells.length)return null;
+ if(m.hp<=0||!options.ignorePause&&!COUNTER_STEP.enabled&&stepEnemiesPaused()||p.stage==='early'||!p.cells.length)return null;
  return p;
 };
 const stepBossInterruptBase=stepInterruptCells;
@@ -232,4 +249,9 @@ function stepDrawMoveDestinations(){ctx.save();ctx.strokeStyle='#7ac5ff';ctx.fil
 };
 
 const stepMoveOverlayBase=drawDangerOverlay;
-drawDangerOverlay=function(){stepMoveOverlayBase();if(gameStarted&&!worldMapOpen&&!stepEnemiesPaused())stepDrawMoveDestinations();};
+drawDangerOverlay=function(){
+ const visible=gameStarted&&!worldMapOpen&&(COUNTER_STEP.enabled||!stepEnemiesPaused());
+ if(visible&&COUNTER_STEP.enabled)stepDrawMoveDestinations();
+ stepMoveOverlayBase();
+ if(visible&&!COUNTER_STEP.enabled)stepDrawMoveDestinations();
+};
