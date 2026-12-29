@@ -1,4 +1,4 @@
-// 普通射击／移动结算后只抽取对应的下回合次数，免费次数先用。
+// 每类独立保存。沿用原速度换算，1 代表只有普通行动，超过 1 的部分才是可用次数。
 const counterSpeed={shoot:1,move:1};
 const counterShotFx={active:false,enter:null,popup:null,shown:false};
 const counterMoveFx={active:false,enter:null,popup:null,shown:false};
@@ -9,9 +9,8 @@ function counterCueInputLocked(now=performance.now()){
   const enter=stepTimeFx.enter;
   return !!enter&&now<enter.at+(enter.durationMs||COUNTER_CUE_ENTER_MS);
  }
- if(arenaEffects.moveCredit||arenaEffects.shootCredit)return false;
- const fx=counterMoveFx.active?counterMoveFx:counterShotFx;
- return fx.active&&(!fx.shown||!!fx.enter&&now<fx.enter.at+COUNTER_CUE_ENTER_MS);
+ return hasMonstersAlive()&&[counterMoveFx,counterShotFx].some(fx=>
+  fx.active&&(!fx.shown||fx.enter&&now<fx.enter.at+COUNTER_CUE_ENTER_MS));
 }
 let counterShotTexture=null;
 const counterSpeedTextures=new Map();
@@ -31,6 +30,11 @@ function counterTintTexture(kind){
 function counterSpeedCue(kind){
  const fx=kind==='move'?counterMoveFx:counterShotFx;
  fx.active=counterSpeed[kind]>1;
+ // 新充能取代上次的入场动画，两种实际次数相互独立。
+ if(fx.active){
+  const previous=kind==='move'?counterShotFx:counterMoveFx;
+  previous.popup=previous.enter=null;previous.shown=true;
+ }
  fx.shown=false;
  fx.enter=null;
  fx.popup=fx.active?{count:counterSpeed[kind],at:null}:null;
@@ -39,7 +43,8 @@ function counterShotCue(){counterSpeedCue('shoot');}
 function counterDrawSpeedField(kind,now=performance.now()){
  if(!gameStarted||gameOver||worldMapOpen||!hasMonstersAlive())return false;
  const fx=kind==='move'?counterMoveFx:counterShotFx;
- if(!fx.active||SINGLE_STEP.bonus||arenaEffects.moveCredit||arenaEffects.shootCredit)return false;
+ if(!fx.active||SINGLE_STEP.bonus)return false;
+ if(fx.shown&&(!fx.enter||now>=fx.enter.at+COUNTER_CUE_ENTER_MS)){fx.enter=null;return false;}
  const image=counterTintTexture(kind);if(!image)return false;
  if(kind==='shoot')counterShotTexture=image;
  if(fx.active&&!fx.shown){
@@ -53,11 +58,11 @@ function counterDrawShotField(now=performance.now()){return counterDrawSpeedFiel
 const COUNTER_POPUP_MS=1400;
 function counterDrawSpeedPopup(kind,now=performance.now()){
  const fx=kind==='move'?counterMoveFx:counterShotFx,event=fx.popup,move=kind==='move';
- if(!gameStarted||gameOver||worldMapOpen||SINGLE_STEP.bonus||arenaEffects.moveCredit||arenaEffects.shootCredit||!hasMonstersAlive()||!fx.active||event?.at==null)return;
+ if(!gameStarted||gameOver||worldMapOpen||SINGLE_STEP.bonus||!hasMonstersAlive()||!fx.active||event?.at==null)return;
  const age=now-event.at;if(age<0||age>=COUNTER_POPUP_MS)return;
  const p=project(player.px,player.py),scale=CELL/48;
- const y=Math.max(cellRect(0,0).yT+21*scale,p.y-CELL*1.5)-Math.min(1,age/360)*3*scale;
- const x=Math.max(FLOOR_L+51*scale,Math.min(FLOOR_R-51*scale,p.x));
+ const y=p.y+(p.y-FLOOR_T<CELL*2.1?1:-1)*(CELL*1.72+Math.min(1,age/360)*3*scale);
+ const x=Math.max(FLOOR_L+60*scale,Math.min(FLOOR_R-60*scale,p.x));
  const pop=age<280?1+.22*Math.sin(age/280*Math.PI):1;
  ctx.save();ctx.translate(x,y);ctx.scale(scale*pop,scale*pop);
  ctx.globalAlpha=Math.min(1,age/120,(COUNTER_POPUP_MS-age)/360);
@@ -82,20 +87,22 @@ function counterChargeNeed(){return Math.max(0,(100-counterRate('shoot'))/25)*2;
 function counterSpeedRoll(rate){
  return Math.floor(rate/100)+Number(rate%100>0&&Math.random()<rate%100/100);
 }
-function counterSpeedSync(reset=false){
- // 装备变化和 HUD 刷新都不能触发速度抽取。
- for(const kind of ['shoot','move'])if(reset||counterSpeed[kind]>1&&counterRate(kind)<=100){
+function counterExtraCount(kind){
+ return counterSpeed[kind]-1+arenaEffects[kind==='move'?'moveCredit':'shootCredit'];
+}
+function counterSpeedReset(){
+ for(const kind of ['shoot','move']){
   counterSpeed[kind]=1;counterSpeedCue(kind);
  }
 }
 function counterSpeedCommit(type,normalStep,parried,active,fired){
- if(!normalStep&&active)return;
- for(const kind of ['shoot','move']){
-  const eligible=kind==='shoot'?fired:type==='move'&&!parried;
-  const rate=counterRate(kind);
-  counterSpeed[kind]=normalStep&&active&&eligible&&rate>100?counterSpeedRoll(rate):1;
-  counterSpeedCue(kind);
- }
+ // 普通射击和普通移动只抽本类。招架、免费操作和已有储备不续抽。
+ if(!active||!normalStep||parried||counterSpeed[type]!==1)return;
+ if(type!=='move'&&!(type==='shoot'&&fired))return;
+ const rate=counterRate(type);
+ if(rate<=100)return;
+ counterSpeed[type]=counterSpeedRoll(rate);
+ counterSpeedCue(type);
 }
 function counterSpeedUse(kind){
  if(counterSpeed[kind]<=1)return false;
@@ -122,26 +129,27 @@ function counterPrepareShot(){
 const counterSpeedResetBase=singleStepReset;
 singleStepReset=function(){
  counterSpeedResetBase();
- if(COUNTER_STEP.enabled){counterSpikeDodges.clear();counterSpeedSync(true);}
+ if(COUNTER_STEP.enabled){
+  arenaEffects.moveCredit=arenaEffects.shootCredit=0;
+  counterSpeedReset();
+ }
 };
 
 function counterDrawActions(now){
  if(!COUNTER_STEP.enabled||!gameStarted||gameOver||worldMapOpen)return;
- counterSpeedSync();
  const time=SINGLE_STEP.bonus;
- const entries=time?[{kind:'time',count:time}]:['move','shoot'].flatMap(kind=>{
-  const credit=arenaEffects[kind==='move'?'moveCredit':'shootCredit'];
-  const charging=kind==='shoot'&&!credit&&counterChargeNeed()>SINGLE_STEP.weaponCharge;
-  const count=credit||counterSpeed[kind];
-  const popup=(kind==='move'?counterMoveFx:counterShotFx).popup;
-  if(!credit&&popup?.at!=null&&now-popup.at<COUNTER_POPUP_MS)return [];
-  return credit||count>1||charging?[{kind,count,charging}]:[];
- });
+ const entries=time?[{kind:'time',count:time}]:[];
+ for(const kind of ['move','shoot']){
+  const count=counterExtraCount(kind);
+  const charging=kind==='shoot'&&counterChargeNeed()>SINGLE_STEP.weaponCharge;
+  if(count)entries.push({kind,count});
+  if(charging)entries.push({kind,charging:true});
+ }
  if(!entries.length)return;
  const p=project(player.px,player.py),s=CELL/48;
- const x=p.x,top=p.y-CELL*.94;
+ const top=p.y-CELL*.88;
  const y=top<cellRect(0,0).yT+CELL*.3?p.y+CELL*.8:top;
- ctx.save();ctx.translate(x,y);ctx.scale(s*1.25,s*1.25);
+ ctx.save();
  ctx.font='bold 11px "Microsoft YaHei UI",sans-serif';ctx.textBaseline='middle';
  const remain=Math.max(0,(counterChargeNeed()-SINGLE_STEP.weaponCharge)/2);
  for(const entry of entries){
@@ -149,11 +157,14 @@ function counterDrawActions(now){
   entry.width=10+ctx.measureText(entry.text).width;
  }
  const gap=4,width=entries.reduce((sum,entry)=>sum+entry.width,0)+gap*(entries.length-1);
+ const scale=s*1.25,margin=(width/2+3)*scale;
+ ctx.translate(Math.max(FLOOR_L+margin,Math.min(FLOOR_R-margin,p.x)),y);ctx.scale(scale,scale);
  ctx.fillStyle='rgba(8,25,35,.75)';ctx.fillRect(-width/2-2,-6,width+4,12);
  let left=-width/2;
  for(let i=0;i<entries.length;i++){
   const {kind,charging,text}=entries[i];
   const color=kind==='move'?'#80e6ff':kind==='time'?'#ffffff':charging?'#a3b5c2':'#ffdf87';
+  ctx.globalAlpha=time&&kind!=='time'?.62:1;
   ctx.fillStyle=color;ctx.strokeStyle=color;
   if(kind==='move'){
    ctx.fillRect(left,-4,3,6);ctx.fillRect(left,-1,6,3);

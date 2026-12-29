@@ -7,7 +7,7 @@ let recordSettlementHistory = () => {};
 function newRunStats() {
   return {
     timing:null,
-    bulletTime:0, interrupts:0, hitsTaken:0, medicalPickups:0, shieldPickups:0,
+    bulletTime:0, interrupts:0, parries:0, hitsTaken:0, medicalPickups:0, shieldPickups:0,
     keysAcquired:0, keysUsed:0, bombsAcquired:0, bombsUsed:0, coinsPickedUp:0, coinsSpent:0,
   };
 }
@@ -148,7 +148,7 @@ function renderSettlement(panelId, prefix) {
   details.hidden = !runStats;
   if (!runStats) return;
   const combat = [
-    ['子弹时间触发',runStats.bulletTime],['打断',runStats.interrupts],['角色受伤',runStats.hitsTaken],
+    ['子弹时间触发',runStats.bulletTime],typeof COUNTER_STEP!=='undefined'&&COUNTER_STEP.enabled?['招架',runStats.parries??0]:['打断',runStats.interrupts],['角色受伤',runStats.hitsTaken],
     ['医疗包拾取',runStats.medicalPickups],['护盾模块拾取',runStats.shieldPickups],
   ];
   const resources = [

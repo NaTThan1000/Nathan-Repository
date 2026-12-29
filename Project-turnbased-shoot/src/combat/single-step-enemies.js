@@ -47,9 +47,10 @@ function stepEnemyChaseDirections(m,target=player){
 function stepEnemyChase(m,target=player){
  // 同长最短路线优先较长轴；绕障允许先远离，无法贴近时走向最近可达位置。
  const preferred=stepEnemyChaseDirections(m,target).map(p=>[p.col-m.col,p.row-m.row]),dirs=[...preferred,...STEP_CARDINAL].filter((p,i,all)=>all.findIndex(o=>o[0]===p[0]&&o[1]===p[1])===i);
+ const seekAngle=COUNTER_STEP.enabled&&counterIsV5(m)&&counterV5BlockedByMonster(m,target);
  const queue=[{col:m.col,row:m.row,first:null}],seen=new Set([m.col+','+m.row]);let best=Math.abs(m.col-target.col)+Math.abs(m.row-target.row),fallback=null;
  for(let i=0;i<queue.length;i++){
-  const p=queue[i],distance=Math.abs(p.col-target.col)+Math.abs(p.row-target.row);if(distance===1)return p.first;
+  const p=queue[i],distance=Math.abs(p.col-target.col)+Math.abs(p.row-target.row);if(seekAngle?!!p.first&&counterV5CanAttack({...m,col:p.col,row:p.row},target):distance===1)return p.first;
   if(distance<best){best=distance;fallback=p.first;}
   for(const [dx,dy]of dirs){const col=p.col+dx,row=p.row+dy,k=col+','+row;if(seen.has(k)||!singleStepLegal(m,col,row)||col===player.col&&row===player.row)continue;seen.add(k);queue.push({col,row,first:p.first||{col,row}});}
  }return fallback;
@@ -65,7 +66,8 @@ function stepEnemyPlan(m,forceChase=false){
  const attack=stepEnemyAttackPlan(m,player);
  if(attack)return attack;
  const d=stepEnemyDefinition(m),dx=player.col-m.col,dy=player.row-m.row;
- const chase=forceChase||(d.jump?Math.max(Math.abs(dx),Math.abs(dy)):Math.abs(dx)+Math.abs(dy))<=d.chase;
+ const blocked=COUNTER_STEP.enabled&&counterIsV5(m)&&counterV5BlockedByMonster(m,player);
+ const chase=forceChase||blocked||(d.jump?Math.max(Math.abs(dx),Math.abs(dy)):Math.abs(dx)+Math.abs(dy))<=d.chase;
  let next=null;
  if(d.jump){
   const choices=[];for(let col=0;col<COLS;col++)for(let row=0;row<ROWS;row++){
@@ -139,7 +141,7 @@ singleStepApplyPlan=function(m,p){
  const d=stepEnemyDefinition(m);if(!d)return stepApplyOriginal(m,p);
  const from={col:m.col,row:m.row};m._stepAction={type:p.type,at:performance.now(),from,cells:cloneHistoryValue(p.cells),dir:p.dir};
  if(p.counter==='projectile'){
-  counterFly({...from,id:m.id,v5:p.v5,dir:p.dir,_counterDodgeClaimed:p._counterDodgeClaimed,_counterPendingDeflection:p._counterPendingDeflection},p.cells,true);
+  counterFly({...from,id:m.id,v5:p.v5,dir:p.dir,_counterDodgeClaimed:p._counterDodgeClaimed},p.cells,true);
  }else if(p.type==='blast'){
   m._stepDetonated=true;
   stepDetonateBomb(m,p.cells,{source:m});

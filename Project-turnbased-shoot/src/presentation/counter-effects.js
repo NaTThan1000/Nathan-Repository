@@ -67,59 +67,91 @@ function counterDrawDodge(cell,now){
  ctx.restore();
 }
 
-function counterDrawParry(cell,dir,now){
- const q=cellRect(cell.col,cell.row),spacing=CELL/3;
+function counterDrawParry(cell,dirs,now){
+ const q=cellRect(cell.col,cell.row),spacing=CELL/3,half=CELL/2;
+ const sum=dirs.reduce((v,d)=>({dx:v.dx+d.dx,dy:v.dy+d.dy}),{dx:0,dy:0});
+ const adjacent=dirs.length===2&&sum.dx!==0&&sum.dy!==0;
+ const opposite=dirs.length===2&&!sum.dx&&!sum.dy;
+ const four=dirs.length===4;
+ const available=!COUNTER_STEP.parryWait;
+ ctx.save();ctx.translate(q.cx,q.cy);
+ // 先裁切棋盘方格，再旋转纹理，斜向也能覆盖两个侧角。
+ ctx.beginPath();ctx.rect(-q.w/2,-q.h/2,q.w,q.h);ctx.clip();
+ for(const d of adjacent?[sum]:dirs){
+  ctx.save();ctx.rotate(Math.atan2(d.dy,d.dx));
+  // 每道攻击内部组合方向。分界线仅作裁切，不绘制。
+  if(opposite||four){
+   ctx.beginPath();
+   if(four){ctx.moveTo(half,-half);ctx.lineTo(half,half);ctx.lineTo(0,0);ctx.closePath();}
+   else ctx.rect(0,-half,half,CELL);
+   ctx.clip();
+  }
+  const width=adjacent?CELL*Math.SQRT2/2+1:half,extent=adjacent?4:2;
+  ctx.globalAlpha=available?.6:.32;
+  // 斜向纹理从格外生成，全部方向沿用340毫秒的连续流动节奏。
+  for(let i=-extent;i<=extent;i++){
+   const x=(i+now%340/340)*spacing;
+   ctx.beginPath();ctx.moveTo(x-2.6,-width);ctx.lineTo(x+1,-width);
+   ctx.lineTo(x+5,0);ctx.lineTo(x+1,width);ctx.lineTo(x-2.6,width);ctx.lineTo(x+1.4,0);ctx.closePath();
+   ctx.strokeStyle=available?'#9a4a0d':'#7b2626';ctx.lineWidth=1.3;ctx.stroke();
+   ctx.fillStyle=available?'#fff2a1':'#ff796b';ctx.fill();
+  }
+  ctx.restore();
+ }
+ ctx.restore();
+}
+
+// 招架资源固定贴近角色显示，置于预告和冻结场上层。
+function counterDrawParryStatus(now){
+ if(!COUNTER_STEP.enabled||!gameStarted||gameOver||worldMapOpen||playerStats.hp<=0||
+    COUNTER_STEP.parryWait>0&&!hasMonstersAlive())return;
  ctx.save();
- ctx.translate(q.cx,q.cy);ctx.rotate(Math.atan2(dir.dy,dir.dx));
- ctx.beginPath();ctx.rect(-q.w/2+1,-q.h/2+1,q.w-2,q.h-2);ctx.clip();
- // 保持原来的居中尺寸与流动，仅降低顶层箭头的不透明度。
- ctx.globalAlpha=.6;
- // 各格同相位，跨过格线时仍沿攻击方向连续流动。
- for(let i=-2;i<=2;i++){
-  const x=(i+now%340/340)*spacing;
-  ctx.beginPath();ctx.moveTo(x-2.6,-6.8);ctx.lineTo(x+1,-6.8);
-  ctx.lineTo(x+5,0);ctx.lineTo(x+1,6.8);ctx.lineTo(x-2.6,6.8);ctx.lineTo(x+1.4,0);ctx.closePath();
-  ctx.strokeStyle='#9a4a0d';ctx.lineWidth=1.3;ctx.stroke();
-  ctx.fillStyle='#fff2a1';ctx.fill();
+ if(COUNTER_STEP.parryWait>0){
+  const q=cellRect(player.col,player.row);
+  ctx.translate(q.xR-13.5,q.yB-8);
+  ctx.scale(.5,.5);
+  ctx.fillStyle='rgba(20,17,10,.94)';
+  ctx.beginPath();ctx.roundRect(0,0,26,15,3);ctx.fill();
+  ctx.strokeStyle='#ffdf82';ctx.fillStyle='#ffe9a3';ctx.lineWidth=1.3;
+  // 沙漏的上下沿、收腰轮廓和下半部积沙。
+  ctx.beginPath();ctx.moveTo(3,3);ctx.lineTo(11,3);ctx.moveTo(3,12);ctx.lineTo(11,12);
+  ctx.moveTo(4,3);ctx.lineTo(4,5);ctx.lineTo(9.5,10);ctx.lineTo(9.5,12);
+  ctx.moveTo(10,3);ctx.lineTo(10,5);ctx.lineTo(4.5,10);ctx.lineTo(4.5,12);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(7,8.5);ctx.lineTo(9.5,11);ctx.lineTo(4.5,11);ctx.closePath();ctx.fill();
+  ctx.font='bold 12px "Microsoft YaHei UI",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(COUNTER_STEP.parryWait),18.5,8);
+ }else{
+  const q=cellRect(player.col,player.row),pulse=.8+.2*Math.sin(now/260)**2;
+  ctx.strokeStyle='#ffd447';ctx.shadowColor='#ffc400';ctx.shadowBlur=4;
+  ctx.globalAlpha=pulse;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.rect(q.xL,q.yT,q.w,q.h);ctx.stroke();
+  ctx.shadowBlur=0;ctx.globalAlpha=.65;ctx.lineWidth=.55;ctx.strokeStyle='#fff1a2';ctx.stroke();
  }
  ctx.restore();
 }
 
 function counterDrawCues(now){
- const marked=new Set();
- const outline=c=>{
-  const key=c.col+','+c.row;
-  if(marked.has(key)||isWall(c.col,c.row)||isMonsterAt(c.col,c.row))return;
-  marked.add(key);counterDrawDodge(c,now);
- };
+ const arrows=new Map(),frames=new Map();
+ function mark(c,dirs,white){
+  if(isWall(c.col,c.row)||isMonsterAt(c.col,c.row))return;
+  const key=stepBossKey(c);
+  if(white)frames.set(key,c);
+  const directions=[...new Map(dirs.map(d=>[d.dx+','+d.dy,d])).values()];
+  const signature=directions.map(d=>d.dx+','+d.dy).sort().join('/');
+  if(directions.length)arrows.set(key+':'+signature,{c,dirs:directions});
+ }
  for(const b of COUNTER_STEP.bullets){
   if(now<b.showAt)continue;
-  const first=counterPath(b,b.dir)[0];if(first&&!b._counterDodgeClaimed)outline(first);
+  counterPath(b,b.dir).forEach((c,i)=>mark(c,[b.dir],!i&&!b._counterDodgeClaimed));
  }
  for(const m of monsters){
   if(m._visualPath?.length)continue;
   const p=singleStepAttackPreview(m);
   if(!p)continue;
-  if(p.counter==='parry')for(const c of p.cells)counterDrawParry(c,p.dir,now);
-  if(!p._counterDodgeClaimed&&(p.counter==='laser'||p.counter==='projectile'||p.stage==='beam'))for(const c of p.cells)if(counterLaserFirst(m,p,c))outline(c);
+  for(const c of p.cells)mark(c,counterIncoming(m,p,c),!p._counterDodgeClaimed&&counterLaserFirst(m,p,c));
  }
-}
-
-function counterDrawSweat(m,now){
- const p=project(m.px,m.py);
- ctx.save();
- for(const [offset,delay,size] of [[-9,0,1],[-14,300,.68]]){
-  const t=(now+delay)%720/720;
-  ctx.save();
-  ctx.translate(p.x+offset-2*t,p.y-9+6*t*t);ctx.rotate(.36);
-  ctx.scale(size,size);ctx.globalAlpha=Math.min(1,t*8,(1-t)*5);
-  ctx.beginPath();ctx.moveTo(0,-5);ctx.bezierCurveTo(-1,-3,-3,-1,-3,1);
-  ctx.bezierCurveTo(-3,5,3,5,3,1);ctx.quadraticCurveTo(3,-1,0,-5);
-  ctx.closePath();ctx.strokeStyle='#063452';ctx.lineWidth=1.6;ctx.stroke();
-  ctx.fillStyle='#40dcff';ctx.fill();ctx.fillStyle='#fff';
-  ctx.beginPath();ctx.arc(-1,1,1,0,Math.PI*2);ctx.fill();ctx.restore();
- }
- ctx.restore();
+ for(const {c,dirs} of arrows.values())counterDrawParry(c,dirs,now);
+ for(const c of frames.values())counterDrawDodge(c,now);
 }
 
 // 结算已生成下一步计划，保留这次实际出手的格子，直到动画经过。
@@ -138,6 +170,7 @@ function counterFlashRay(shot,cells){
  }
 }
 function counterRecordAttack(m,plan,firstShot,firstMove){
+ if(plan.guardDir)return;
  // 首发和续飞共用 counterFly，按实际停弹点截断。
  if(plan.counter==='projectile')return;
  if(plan.stage==='lob'||plan.stage==='beam'){
@@ -164,7 +197,7 @@ function counterRecordAttack(m,plan,firstShot,firstMove){
  }
  // 瞬发激光和范围近战的覆盖格在同一刻生效。
  const shot=SINGLE_STEP.shots[firstShot];
- for(const c of plan.cells)counterFlashCell(c,shot?.start??m._stepAction.at,plan.counter==='parry');
+ for(const c of plan.cells)counterFlashCell(c,shot?.start??m._stepAction.at);
 }
 
 function counterDrawImpactCell(c,age,yellow){

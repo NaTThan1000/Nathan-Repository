@@ -107,7 +107,27 @@ function stepBossChoose(m) {
  return stepBossSequence(m,chosen.id);
 }
 // 先找出所有挤出位置，再提交；小怪和 Boss 互不造成挤压伤害。
-function stepBossPlace(m,to,stomp=false) {
+function stepBossGuardLanding(m,to,guardDir,reserved){
+ const choices=[];
+ const size=m.size||2;
+ for(let x=-1;x<=size;x++)for(let y=-1;y<=size;y++){
+  const edgeX=x<0||x===size,edgeY=y<0||y===size;
+  if(edgeX===edgeY)continue;
+  const c={col:to.col+x,row:to.row+y};
+  if(!stepBossInRoom(c)||reserved.has(stepBossKey(c))||isWall(c.col,c.row)||isMonsterAt(c.col,c.row,m.id))continue;
+  const dx=c.col-player.col,dy=c.row-player.row;
+  choices.push({...c,distance:Math.abs(dx)+Math.abs(dy),outward:-dx*guardDir.dx-dy*guardDir.dy});
+ }
+ choices.sort((a,b)=>a.distance-b.distance||b.outward-a.outward);
+ const cell=choices[0];
+ if(!cell)return false;
+ player.col=cell.col;player.row=cell.row;
+ const pos=gridToPixel(cell.col,cell.row);
+ player.targetPx=pos.x;player.targetPy=pos.y;player.animTime=0;
+ checkSpikeUnderPlayer();
+ return true;
+}
+function stepBossPlace(m,to,stomp=false,guardDir=null) {
  const footprint=singleStepFootprint(m,to.col,to.row),keys=new Set(footprint.map(stepBossKey));
  if(footprint.some(c=>!stepBossInRoom(c)||stomp&&currentRoomGrid[c.col][c.row]===TILE.PIT))return false;
  const overlaps=monsters.filter(o=>o.id!==m.id&&o.hp>0&&!o.jumperVanished&&singleStepFootprint(o).some(c=>keys.has(stepBossKey(c))));
@@ -122,7 +142,10 @@ function stepBossPlace(m,to,stomp=false) {
   options.sort((a,b)=>Math.abs(a.col-other.col)+Math.abs(a.row-other.row)-Math.abs(b.col-other.col)-Math.abs(b.row-other.row));
   if(!options.length)return false;pushes.push({other,to:options[0]});reserved.add(stepBossKey(options[0]));
  }
- if(keys.has(stepBossKey(player))&&!singleStepPush(m,to.col,to.row))return false;
+ if(keys.has(stepBossKey(player))){
+  if(guardDir){if(!stepBossGuardLanding(m,to,guardDir,reserved))return false;}
+  else if(!singleStepPush(m,to.col,to.row))return false;
+ }
  for(const push of pushes)singleStepDisplaceMonster(push.other,push.to.col,push.to.row);
  if(stomp)for(const c of footprint){
   const tile=currentRoomGrid[c.col][c.row];
@@ -174,7 +197,7 @@ const stepBossPreviewBase=singleStepAttackPreview;
 singleStepAttackPreview=function(m,options={}) {
  const p=SINGLE_STEP.plans.get(m.id);
  if(p?.type!=='boss-phase')return stepBossPreviewBase(m,options);
- if(m.hp<=0||!options.ignorePause&&!COUNTER_STEP.enabled&&stepEnemiesPaused()||p.stage==='early'||!p.cells.length)return null;
+ if(p.guardDir||m.hp<=0||!options.ignorePause&&!COUNTER_STEP.enabled&&stepEnemiesPaused()||p.stage==='early'||!p.cells.length)return null;
  return p;
 };
 const stepBossInterruptBase=stepInterruptCells;
@@ -198,14 +221,15 @@ singleStepApplyPlan=function(m,p) {
  m._stepAction={type:p.stage,from,at:performance.now(),cells:p.cells};
  m._shaking=p.stage==='shake';
  if(p.stage==='vanish')m.jumperVanished=true;
+ if(p.guardDir&&!['jump','slam','diagonal'].includes(p.stage))return;
  if(p.hit&&!['jump','slam','diagonal'].includes(p.stage)&&p.cells.some(c=>stepVariantCellMatches(c,player)))damagePlayer(1,m.id);
  if(p.stage==='jump'||p.stage==='slam') {
   m.jumperVanished=false;
   const hit=p.cells.some(c=>stepVariantCellMatches(c,player));
-  if(stepBossPlace(m,p.to,true)){if(hit)damagePlayer(1,m.id);m.jumpFrom=from;m.jumpTo={col:m.col,row:m.row};m.jumpType=p.stage==='slam'?'big_land':'small';m.jumpAnimTimer=.4;m._visualPath=[];}
+  if(stepBossPlace(m,p.to,true,p.guardDir)){if(hit&&!p.guardDir)damagePlayer(1,m.id);m.jumpFrom=from;m.jumpTo={col:m.col,row:m.row};m.jumpType=p.stage==='slam'?'big_land':'small';m.jumpAnimTimer=.4;m._visualPath=[];}
  }
  if(p.stage==='diagonal') {
-  for(const to of p.path){const hit=singleStepFootprint(m,to.col,to.row).some(c=>stepVariantCellMatches(c,player));if(stepBossPlace(m,to)){if(hit)damagePlayer(1,m.id);(m._visualPath||=[]).push({...to});}else break;}
+  for(const to of p.path){const hit=singleStepFootprint(m,to.col,to.row).some(c=>stepVariantCellMatches(c,player));if(stepBossPlace(m,to,false,p.guardDir)){if(hit&&!p.guardDir)damagePlayer(1,m.id);(m._visualPath||=[]).push({...to});}else break;}
   m._diagDir={...p.dir};
  }
  if(p.stage==='summon')stepBossSummon(m);

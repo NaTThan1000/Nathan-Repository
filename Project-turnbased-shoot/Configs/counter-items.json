@@ -1,5 +1,7 @@
 {
   "disabled": [
+    "trial_weapon_weakPoint",
+    "trial_weapon_tacticalMove",
     "trial_weapon_luck",
     "realtime_magazine",
     "trial_weapon_random",
@@ -53,7 +55,7 @@
       "desc": "子弹时间第一步若主动走回闪避原格，该步免费。每次闪避结算最多一次。"
     },
     "trial_weapon_killMove": {
-      "desc": "击杀获得一次额外移动，最多存一次。可招架、精准闪避，额外行动击杀不返步。",
+      "desc": "击杀获得一次额外移动，最多存一次。招架、精准闪避保留这一步。额外行动击杀不返步。",
       "name": "击杀突进"
     },
     "trial_weapon_killShot": {
@@ -136,7 +138,7 @@
     {
       "id": "trial_weapon_parryPower",
       "name": "反击强化",
-      "desc": "招架对攻击者造成一次角色攻击力伤害。",
+      "desc": "招架反弹伤害额外增加一次角色攻击力。",
       "icon": "✦",
       "quality": "common",
       "price": 15,
@@ -257,7 +259,7 @@
       "counterSpeed": {
         "shoot": 25
       },
-      "desc": "射速 +25 个百分点。普通射击后，下回合按射速判定额外射击。移动放弃额外射击。"
+      "desc": "射速 +25 个百分点。普通开枪后按射速判定额外射击，移动时保留。额外射击不续抽。"
     },
     {
       "id": "counter_move_speed",
@@ -271,7 +273,7 @@
       "counterSpeed": {
         "move": 25
       },
-      "desc": "移速 +25 个百分点。普通移动后，下回合按移速判定额外移动。射击放弃额外移动。"
+      "desc": "移速 +25 个百分点。普通移动后按移速判定额外移动，射击时保留。额外移动不续抽。"
     }
   ],
   "balance": {

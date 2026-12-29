@@ -27,14 +27,14 @@ function counterRegisterV5(){
 function counterV5Help(m){
  const kind=stepEnemyDefinition(m)?.counterKind;
  return ({
-  small:'不可招架的一格近战。',
-  big:'一格普通近战与两格可招架攻击。两格攻击出手后生成小史莱姆，招架可阻止生成。死亡仍分裂。',
+  small:'可招架的一格近战。',
+  big:'一格和两格近战均可招架。两格攻击出手后生成小史莱姆，招架可阻止生成。死亡仍分裂。',
   fighter:'同行／同列两格内预告直线斩，可招架，攻击后休息一回合。',
-  elite_fighter:'两格直线斩与 3+3 重击各 100 权重。重击不可招架，均在同行／同列两格内触发。',
+  elite_fighter:'两格直线斩与 3+3 重击各 100 权重。两招均可招架，均在同行／同列两格内触发。',
   fixed:'同排同列无遮挡时发射飞弹，每回合三格。首发第一格也能精准闪避。飞弹命中其他怪物造成当前角色攻击力的伤害。发射后休息一回合。',
   small_mobile:'同行／同列三格内发动瞬发远程攻击，攻击后休息一回合。',
-  mobile:'同行／同列三格内，在瞬发远程与 1+3 扇形近战中各按 100 权重抽选。扇形不可招架，攻击后休息一回合。',
-  charger:'同行／同列无遮挡时冲锋，每回合两格，迎射使下一次位移少一格，最低一格且不叠加；挤开玩家后继续。侧射冲锋中的本体可打断。'
+  mobile:'同行／同列三格内，在瞬发远程与 1+3 扇形近战中各按 100 权重抽选。两招均可招架，攻击后休息一回合。',
+  charger:'同行／同列无遮挡时冲锋，每回合三格，迎射使下一段少走一格，不叠加。招架可阻停，仅本段最远格标白框，从该格闪开可触发子弹时间。'
  })[kind]||'沿用来源 Boss 的行动序列。';
 }
 function counterV5Shape(m,dir,shape){
@@ -52,10 +52,28 @@ function counterV5Shape(m,dir,shape){
  }
  return cells;
 }
+function counterV5BlockedByMonster(m,target){
+ const dc=target.col-m.col,dr=target.row-m.row;
+ if(dc&&dr||!dc&&!dr)return false;
+ const dir={dx:Math.sign(dc),dy:Math.sign(dr)};
+ for(let depth=1;depth<Math.abs(dc)+Math.abs(dr);depth++){
+  const c=stepVariantCell(m,dir,depth);
+  if(monsters.some(o=>o.id!==m.id&&o.hp>0&&!o.jumperVanished&&isInMonsterFootprint(o,c.col,c.row)))return true;
+ }
+ return false;
+}
+function counterV5CanAttack(m,target){
+ const kind=stepEnemyDefinition(m)?.counterKind;
+ const dc=target.col-m.col,dr=target.row-m.row,distance=Math.abs(dc)+Math.abs(dr);
+ if(dc&&dr||!distance)return false;
+ const range=kind==='small'?1:['big','fighter','elite_fighter'].includes(kind)?2:
+  ['small_mobile','mobile'].includes(kind)?3:Math.max(COLS,ROWS);
+ return distance<=range&&singleStepRay(m,Math.sign(dc),Math.sign(dr),distance).some(c=>stepVariantCellMatches(c,target));
+}
 function counterV5Attack(m,target){
  const d=stepEnemyDefinition(m),kind=d.counterKind;
  const dc=target.col-m.col,dr=target.row-m.row;
- if((dc&&dr)||(!dc&&!dr))return null;
+ if(!counterV5CanAttack(m,target))return null;
  const distance=Math.abs(dc)+Math.abs(dr),dir={dx:Math.sign(dc),dy:Math.sign(dr)};
  const clear=singleStepRay(m,dir.dx,dir.dy,distance).some(c=>stepVariantCellMatches(c,target));
  let choices;
@@ -74,7 +92,7 @@ function counterV5Attack(m,target){
  const counter=shape==='split'||shape==='parry'?'parry':shape==='laser'?'laser':'melee';
  return {type:shape==='laser'?'shot':'strike',counter,v5:true,shape,dir,
   cells:counterV5Shape(m,dir,shape),origin:{col:m.col,row:m.row},spawnSmall:shape==='split',
-  recover:shape!=='melee'||kind!=='small'&&kind!=='big',attackColor:counter==='parry'?'yellow':'red'};
+  recover:shape!=='melee'||kind!=='small'&&kind!=='big',attackColor:'red'};
 }
 function counterV5SpawnSmall(m,p){
  let hit;

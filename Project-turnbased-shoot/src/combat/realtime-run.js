@@ -240,7 +240,7 @@ function rtGroundObjectAt(col,row){return currentRoomGrid?.[col]?.[row]===TILE.L
 const rtSafeBossPlace=stepBossPlace,rtSafeBossLanding=stepBossLandingLegal;
 stepBossLandingLegal=function(m,to){return (!RT.enabled||singleStepFootprint(m,to.col,to.row).every(c=>currentRoomGrid?.[c.col]?.[c.row]!==TILE.BOUNDARY))&&rtSafeBossLanding(m,to);};
 stepBossPlace=function(m,to,stomp){
- if(!RT.enabled)return rtSafeBossPlace(m,to,stomp);
+ if(!RT.enabled)return rtSafeBossPlace(...arguments);
  const cells=singleStepFootprint(m,to.col,to.row);if(cells.some(c=>currentRoomGrid?.[c.col]?.[c.row]===TILE.BOUNDARY))return false;
  const previous=RT_RUN.placementReserve;RT_RUN.placementReserve=new Set(cells.map(c=>c.col+','+c.row));
  try{const result=rtSafeBossPlace(m,to,stomp);if(result)rtRehomeGroundObjects(m);return result;}finally{RT_RUN.placementReserve=previous;}
@@ -412,7 +412,10 @@ render=function(){
   counterDrawSpeedPopup('move',now);
   counterDrawShotPopup(now);
   // 白框、招架箭头在角色和冻结场上方，脚下的反制机会始终可读。
-  if(gameStarted&&!worldMapOpen)counterDrawCues(now);
+  if(gameStarted&&!worldMapOpen){
+   counterDrawCues(now);
+   counterDrawParryStatus(now);
+  }
   return;
  }
  if(!RT.enabled)return;

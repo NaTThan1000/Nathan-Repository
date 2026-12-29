@@ -14,7 +14,10 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    check(rtRunRoomCount()===24,'反制版共24房');
    const rooms=Object.values(allFloors).map(f=>f.rooms[0]);
    for(let i=0;i<3;i++)check(JSON.stringify(rooms.slice(i*8,i*8+8).map(r=>r.type))===JSON.stringify(order),'每层固定房间节奏');
-   for(const [id,x] of Object.entries(COUNTER_ITEMS.balance.items))check(ITEMS_DB[id]?.price===x.price,id+'固定价格');
+   for(const [id,x] of Object.entries(COUNTER_ITEMS.balance.items)){
+    if(COUNTER_ITEMS.disabled.includes(id))check(!ITEMS_DB[id],id+'保留定价但不进商店');
+    else check(ITEMS_DB[id]?.price===x.price,id+'固定价格');
+   }
    for(let stage=1;stage<=3;stage++){
     const room=allFloors[stage*8-2].rooms[0];
     rollShopSlots(room,stage*8-2);const stock=room._shopSlots;

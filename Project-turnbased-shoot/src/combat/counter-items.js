@@ -1,7 +1,6 @@
 // 先记录直击叠层，再判死亡，以便致命的一枪也能引爆寄生弹。
 function counterWeaponHit(m,damage,ammo,short,at,lane){
  const plan=SINGLE_STEP.plans.get(m.id);
- if(plan?.type==='counter-stun'&&trialPassive('weakPoint'))damage++;
  if(ammo.includes('parasite')){
   const charge=m.arenaParasite||={stacks:0};
   charge.stacks++;
@@ -34,7 +33,7 @@ function counterApplyCatalog(){
   if(COUNTER_ITEMS.disabled.includes(id)&&!(RT_IS_ARENA&&COUNTER_ITEMS.arenaOnly.includes(id)))continue;
   ITEMS_DB[id]={...base[id],...cloneHistoryValue(changes)};
  }
- for(const item of COUNTER_ITEMS.added)ITEMS_DB[item.id]=cloneHistoryValue(item);
+ for(const item of COUNTER_ITEMS.added)if(!COUNTER_ITEMS.disabled.includes(item.id))ITEMS_DB[item.id]=cloneHistoryValue(item);
  for(const [id,balance] of Object.entries(COUNTER_ITEMS.balance.items)){
   if(ITEMS_DB[id])ITEMS_DB[id]={...ITEMS_DB[id],quality:balance.quality,counterDropWeight:balance.weight,price:balance.price};
  }
@@ -149,6 +148,7 @@ function counterPill(key,threshold){
 function counterItemProgress(){
  const a=arenaEffects,parts=[];
  const weapon=playerInventory.map(id=>ITEMS_DB[id]).filter(item=>['pattern','body','trajectory'].includes(item?.weaponTrial?.slot));
+ parts.push(COUNTER_STEP.parryWait?'招架 0/1 · 还需'+COUNTER_STEP.parryWait+'回合':'招架 1/1 · 就绪');
  parts.push('武器 '+(weapon.map(item=>item.name).join('＋')||'普通枪'));
  for(const [key,label,steps] of [['killPill','狂暴',5],['hurtPill','浴血',2]]){
   if(trialPassive(key))parts.push(label+' +'+Math.floor(a[key]/steps)+(a[key]===steps*2?' 满':' · '+a[key]%steps+'/'+steps));
@@ -188,23 +188,29 @@ function counterRunGun(dx,dy){
  weaponShootRay(player,x,y,playerStats.attack,playerStats.range,{start:performance.now()});
 }
 
-function counterParryEffects(m,dir){
- const at=performance.now();
+function counterParryEffects(targets,dir,at,movingBoss){
  const damage=playerStats.attack;
- const hits=trialPassive('parryPower')?[m]:[];
- if(trialPassive('parryPierce')){
-  for(let i=1;i<=2;i++){
-   const c=stepVariantCell(m,dir,i);
-   if(singleStepBlocksBullet(c.col,c.row))break;
-   const target=monsters.find(o=>o.hp>0&&isInMonsterFootprint(o,c.col,c.row));
-   if(target&&!hits.includes(target))hits.push(target);
-   counterFlashCell(c,at);
+ const adjacent=monsters.find(m=>m.hp>0&&!stepBossKind(m)&&m.col===player.col+dir.dx&&m.row===player.row+dir.dy);
+ for(const m of targets){
+  if(!m||m.hp<=0)continue;
+  const hits=new Set();
+  if(trialPassive('parryPierce')){
+   for(let i=1;i<=2;i++){
+    const c=stepVariantCell(m,dir,i);
+    if(singleStepBlocksBullet(c.col,c.row))break;
+    const target=monsters.find(o=>o!==m&&o.hp>0&&isInMonsterFootprint(o,c.col,c.row));
+    if(target)hits.add(target);
+    counterFlashCell(c,at);
+   }
   }
+  weaponDamageMonster(m,damage*(trialPassive('parryPower')?2:1),at,0);
+  for(const target of hits)if(target.hp>0)weaponDamageMonster(target,damage,at,0);
  }
- for(const target of hits)if(target.hp>0)weaponDamageMonster(target,damage,at,0);
- if(m.hp>0)for(let i=0;i<1+Number(trialPassive('parryPush'));i++)arenaKnockback(m,dir.dx,dir.dy);
+ if(adjacent?.hp>0&&targets.includes(adjacent)){
+  for(let i=0;i<1+Number(trialPassive('parryPush'));i++)arenaKnockback(adjacent,dir.dx,dir.dy);
+ }
  const col=player.col+dir.dx,row=player.row+dir.dy;
- if(currentRoomGrid[col]?.[row]===TILE.FLOOR&&!monsters.some(o=>o.hp>0&&isInMonsterFootprint(o,col,row))){
+ if(!movingBoss&&currentRoomGrid[col]?.[row]===TILE.FLOOR&&!isMonsterAt(col,row)){
   player.col=col;player.row=row;
   const q=gridToPixel(col,row);player.targetPx=q.x;player.targetPy=q.y;player.animTime=0;
  }
@@ -212,10 +218,10 @@ function counterParryEffects(m,dir){
 }
 
 // 弹道在原站位转弯，第一格已消耗一次飞行距离。
-function counterDeflection(b,cells,pending){
- const old=pending?.cell||arenaEffects.dodgeFrom;
+function counterDeflection(b,cells){
+ const old=arenaEffects.dodgeFrom;
  if(!old||!cells.length||!stepVariantCellMatches(cells[0],old)||!trialPassive('deflect'))return null;
- const dir=pending?.dir||{dx:old.col-player.col,dy:old.row-player.row};
+ const dir={dx:old.col-player.col,dy:old.row-player.row};
  if(Math.abs(dir.dx)+Math.abs(dir.dy)!==1||dir.dx*b.dir.dx+dir.dy*b.dir.dy!==0||isMonsterAt(old.col,old.row))return null;
  singleStepVisualShot(b,old,false,b.dir,{impact:false});
  const shot=SINGLE_STEP.shots.at(-1);

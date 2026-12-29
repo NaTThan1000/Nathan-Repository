@@ -50,6 +50,8 @@ function rtClearHeld(){RT.held.clear();RT.padHeld.clear();}
 function rtNewRoom(){RT.room=currentRoomId;RT.world=0;RT.nextBeat=RT_CONFIG.beatSeconds;RT.plans.clear();RT.enemyMotions=[];RT.traces=[];RT.motion=null;RT.freeze=RT.freezeLead=0;stepTimeFx.precise=null;rtSyncPlans();}
 singleStepReset=function(){
  COUNTER_STEP.bullets.length=0;
+ COUNTER_STEP.parryWait=0;
+ COUNTER_STEP.dodgeStart=null;
  const charge=RT.charge;rtLegacy.reset();if(!RT.enabled)return;
  if(RT.room!==currentRoomId)rtNewRoom();else {RT.plans.clear();rtSyncPlans();}
  RT.charge=charge;SINGLE_STEP.bonus=0;arenaEffects.moveCredit=arenaEffects.shootCredit=0;

@@ -23,18 +23,17 @@ async function verifyItems(page){
   const step=(type,dir)=>check(singleStepAct(type,dir),type+' '+dir+' 未执行');
   const move=dir=>step('move',dir),shoot=dir=>step('shoot',dir);
   const dummy=['fixed',10,6];
-  check(Object.keys(ITEMS_DB).length===55&&ITEMS_DB.trial_weapon_boots&&ITEMS_DB.trial_weapon_jet,'自定义场保留地形道具');
+  check(Object.keys(ITEMS_DB).length===53&&ITEMS_DB.trial_weapon_boots&&ITEMS_DB.trial_weapon_jet,'自定义场保留地形道具');
   check(isEligibleItemDrop(id('triple')),'三管直接进入随机池');
   equip('sticky');check(isEligibleItemDrop(id('triple')),'叠层解锁三管');
   equip('single_step_attack','single_step_attack');check(playerStats.attack===3&&canPickupItem('single_step_attack'),'整数攻击可重复成长');
   let [a,b,c]=load(['fighter',3],['fighter',1]);equip('parryPower','parryPush','parryPierce','parryShot');
   move('left');
-  check(a.hp===9&&b.hp===9&&a.col===2&&plan(a).type==='recover'&&arenaEffects.shootCredit===1,'强化、反震、贯穿、赠射');
-  shoot('left');check(a.hp===7&&!arenaEffects.shootCredit&&plan(a).type==='recover','赠射不消耗敌方休息');
-  [a]=load(['charger',3]);equip('tacticalMove','weakPoint');move('up');shoot('down');
-  check(a.hp===6&&arenaEffects.moveCredit===1&&plan(a).remaining===2,'打断首击不吃弱点');
-  move('up');check(plan(a).remaining===2&&!arenaEffects.moveCredit,'战术转移不消耗眩晕');
-  shoot('down');check(a.hp===3&&plan(a).remaining===1,'弱点追射');
+  check(a.hp===7&&b.hp===9&&a.col===3&&plan(a).type==='recover'&&arenaEffects.shootCredit===1,'强化、反震、贯穿、赠射');
+  shoot('left');check(a.hp===5&&!arenaEffects.shootCredit&&plan(a).type==='recover','赠射不消耗敌方休息');
+  for(const key of ['weakPoint','tacticalMove']){
+   check(!ITEMS_DB[id(key)]&&COUNTER_ITEMS.added.some(item=>item.id===id(key)),'打断道具保留定义但不投放');
+  }
   [a,b]=load(['fixed',4],['fighter',5,5]);equip('deflect','friendlyFire','slipStep','bulletBonus','single_step_agility');move('up');
   check(b.hp===7&&SINGLE_STEP.bonus===3&&player.row===2,'首发第一格拐弯、误伤、敏捷');
   check(counterMonsterName(a).includes('追猎'),'追猎目标标记');
@@ -98,7 +97,7 @@ async function verifyItems(page){
     for(const mode of ['counter','interrupt','realtime','onslaught','counter']){
      await page.selectOption('#rt-mode',mode);
      const s=await page.evaluate(()=>[Object.keys(ITEMS_DB).length,ITEMS_DB.single_step_attack.effects.attack,!!ITEMS_DB.trial_weapon_deflect,!!ITEMS_DB.realtime_magazine,!!ITEMS_DB.trial_weapon_luck]);
-     if(mode==='counter')assert.deepEqual(s,[53,1,true,false,false]);
+     if(mode==='counter')assert.deepEqual(s,[51,1,true,false,false]);
      else {
       assert.deepEqual([s[1],s[2],s[4]],[.5,false,true],mode);
       if(mode==='realtime'||mode==='onslaught')assert.equal(s[3],mode==='realtime',mode);
@@ -108,6 +107,6 @@ async function verifyItems(page){
    await page.close();
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS: 反制版道具池隔离、招架/打断/偏转、赠送行动、弹药、状态与跨层成长');
+  console.log('PASS: 反制版道具池隔离、招架/反弹/偏转、赠送行动、弹药、状态与跨层成长');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

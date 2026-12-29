@@ -195,7 +195,7 @@ function arenaCanMoveMonster(m,col,row) {
 }
 
 function arenaKnockback(m,dx,dy) {
-  if (m.arenaDummy || !arenaCanMoveMonster(m,m.col+dx,m.row+dy)) return;
+  if (m.arenaDummy || (COUNTER_STEP.enabled&&stepBossKind(m)) || !arenaCanMoveMonster(m,m.col+dx,m.row+dy)) return;
   singleStepDisplaceMonster(m,m.col+dx,m.row+dy);
 }
 

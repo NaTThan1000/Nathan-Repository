@@ -560,7 +560,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
  const defeat=await readSettlement('#death-modal');
  assert.deepEqual(defeat,[['1 次',interrupts,'2 次','1 次','1 次'],victory[1],victory[2]],'死亡结算包含致死一击，通关与死亡展示相同统计');
  await page.evaluate(()=>resetGameToFloor1());
- assert.deepEqual(await page.evaluate(()=>Object.values(runStats)),[null,...Array(11).fill(0)],'新一局清空计时与全部统计');
+ assert.deepEqual(await page.evaluate(()=>Object.values(runStats)),[null,...Array(12).fill(0)],'新一局清空计时与全部统计');
  await page.evaluate(()=>{
   startGameFromMenu();
   runStats.timing.startedAt=performance.now()-12000;

@@ -33,7 +33,7 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    check(!SINGLE_STEP.bonus&&!stepTimeFx.active&&stepTimeFx.release,'次数用完退出视觉');
    check(arenaEffects.turn===turn,'视觉不改变时停内的敌方回合');
    singleStepReset();check(!stepTimeFx.active&&!stepTimeFx.release&&!stepTimeFx.precise,'重开清理全部特效');
-   for(let i=0;i<4;i++)applyItem('counter_shoot_speed');counterSpeedSync();
+   for(let i=0;i<4;i++)applyItem('counter_shoot_speed');
    check(counterSpeed.shoot===1&&!counterShotFx.active,'200%开场不能预抽');
    singleStepAct('shoot','up');
    const speedTurn=arenaEffects.turn;
@@ -54,9 +54,9 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    check(!counterShotFx.active&&!counterShotFx.popup&&!counterDrawShotField(),'只剩普通射击时黄色冻结立即消失');
    singleStepAct('shoot','up');check(arenaEffects.turn===speedTurn+1&&counterSpeed.shoot===2,'双入口第二枪结算并重抽');
    check(!counterShotFx.shown&&counterShotFx.popup.count===2,'新回合再次获得两枪时重新弹出');
-   singleStepAct('move','right');check(!counterShotFx.active&&!counterShotFx.popup&&arenaEffects.turn===speedTurn+2,'直接移动结束黄场且推进敌方');
+   singleStepAct('move','right');check(counterShotFx.active&&counterSpeed.shoot===2&&arenaEffects.turn===speedTurn+2,'直接移动保留射击并推进敌方');
    for(let i=0;i<4;i++)applyItem('counter_move_speed');
-   singleStepReset();counterSpeedSync();
+   singleStepReset();
    COUNTER_STEP.bullets.length=0;
    for(const m of monsters)SINGLE_STEP.plans.set(m.id,{type:'recover',cells:[]});
    const moveTurn=arenaEffects.turn;
@@ -80,23 +80,23 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
    check(stepTimeFx.active&&counterMoveFx.active&&!counterDrawSpeedField('move'),'白色时停优先于蓝场');
    singleStepAct('move','left');
    check(arenaEffects.turn===moveTurn+1&&counterSpeed.move===2,'白色时停移动保留蓝色预算');
-   render();check(counterDrawSpeedField('move'),'白色时停结束恢复蓝场');
+   counterMoveFx.enter.at-=300;render();check(!counterDrawSpeedField('move')&&counterMoveFx.active,'充能扩散结束后只显示储备');
    singleStepAct('move','left');
    check(arenaEffects.turn===moveTurn+1&&counterSpeed.move===1&&!counterMoveFx.active&&!counterMoveFx.popup,'最后免费移动结束立即关闭蓝场');
    singleStepAct('move','right');
    check(arenaEffects.turn===moveTurn+2&&counterMoveFx.active,'普通移动后重新判定蓝场');
    singleStepAct('shoot','up');
-   check(arenaEffects.turn===moveTurn+3&&!counterMoveFx.active&&counterShotFx.active,'蓝场下射击推进敌方并切换黄场');
+   check(arenaEffects.turn===moveTurn+3&&counterMoveFx.active&&counterShotFx.active,'持有移动时普通射击推进敌方并独立获得射击机会');
    // 同格叠放冲锋落点、近战招架、激光首格，并在真实角色与黄场上检查最终层次。
    monsters=[];COUNTER_STEP.bullets.length=0;
    const pos=gridToPixel(5,3);
    Object.assign(player,{col:5,row:3,px:pos.x,py:pos.y,targetPx:null,targetPy:null});
-   for(const [kind,col,row] of [['fighter',3,3],['small_mobile',5,4],['charger',7,3]]){
+   for(const [kind,col,row] of [['fighter',3,3],['small_mobile',5,4],['charger',8,3]]){
     stepSpawnOriginal('step_v5_'+kind,['地面'],null,{col,row});
    }
    singleStepReset();
    counterSpeed.shoot=2;counterShotCue();render();
-   counterShotFx.enter.at-=300;counterShotFx.popup.at-=300;
+   counterShotFx.enter.at-=100;counterShotFx.popup.at-=100;
    const layers=[],q=cellRect(5,3),rect=ctx.fillRect,parry=counterDrawParry,dodge=counterDrawDodge,art=scrapDraw;
    try{
     ctx.fillRect=function(x,y,...args){
@@ -114,12 +114,14 @@ const {chromium}=require('../tools/runtime-deps.cjs').runtimeDependency('playwri
     ctx.fillRect=rect;ctx.drawImage=draw;drawPlayer=hero;scrapDraw=art;
     counterDrawParry=parry;counterDrawDodge=dodge;
    }
-   const sequence=['blue','red','yellow','hero','gold'];
-   check(sequence.every((key,i)=>layers[i]===key)&&layers.slice(5).includes('white')&&layers.slice(5).includes('arrow'),'脚下预告叠层 '+layers);
+   const sequence=['blue','red','hero','gold'];
+   check(sequence.every((key,i)=>layers[i]===key)&&layers.slice(4).includes('white')&&layers.slice(4).filter(x=>x==='arrow').length===3&&!layers.includes('yellow'),'脚下预告叠层 '+layers);
    const surface=counterShotFx.surface;
    const rgba=surface.getContext('2d').getImageData(0,0,surface.width,surface.height).data;
    let peak=0;for(let i=3;i<rgba.length;i+=4)peak=Math.max(peak,rgba[i]);
-   check(peak>0&&peak<=43,'黄场常驻纹理透明度 '+peak);
+   check(peak>0,'充能扩散时有实际绘制');
+   counterShotFx.enter.at-=300;
+   check(!counterDrawShotField()&&counterShotFx.active&&counterExtraCount('shoot')===1,'扩散结束不保留全屏冻结，射击仍存一发');
   });assert.deepEqual(errors,[]);await page.close();console.log('PASS '+file+' 反制子弹时间扩散、顶层冻结、残影亮边、退出及重开');
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

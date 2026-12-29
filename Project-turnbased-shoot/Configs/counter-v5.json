@@ -1,7 +1,8 @@
 {
   "version": 5,
   "projectileSpeed": 3,
-  "chargeSpeed": 2,
+  "chargeSpeed": 3,
+  "parryRecovery": 4,
   "healthByLevel": {
     "small": [
       1,
@@ -280,8 +281,6 @@
       "trial_weapon_parryPush",
       "trial_weapon_parryPierce",
       "trial_weapon_parryShot",
-      "trial_weapon_weakPoint",
-      "trial_weapon_tacticalMove",
       "trial_weapon_friendlyFire",
       "trial_weapon_deflect",
       "counter_shoot_speed",

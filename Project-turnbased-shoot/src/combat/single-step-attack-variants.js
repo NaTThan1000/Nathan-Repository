@@ -85,7 +85,7 @@ stepEnemyPlan = function(m,forceChase) {
 
 const stepVariantPreviousResolve = singleStepResolvePlan;
 singleStepResolvePlan = function(m,plan,options) {
-  if (plan.type==='counter-stun'||plan.type==='counter-parried') return plan;
+  if (plan.type==='counter-parried') return plan;
   if (['interrupted','prepare','early-warning'].includes(plan.type)||['dash-strike','teleport'].includes(plan.shape)) return plan;
   const resolved=stepVariantPreviousResolve(m,plan,options);
   if (resolved.type!=='variant-attack') return resolved;
@@ -150,7 +150,7 @@ stepTestHooks.nextEnemyPlan = function(m,plan) {
 };
 
 stepTestHooks.onDirectWeaponHit = function(m,at,dir) {
-  if (COUNTER_STEP.enabled) return counterSideHit(m,at,dir);
+  if (COUNTER_STEP.enabled) return counterFrontalHit(m,dir);
   if (!STEP_ATTACK_REWARDS_ENABLED || !stepAttackVariantsEnabled || SINGLE_STEP.bonus || arenaEffects.freeAction ||
       m.hp<=0) return;
   const plan=singleStepAttackPreview(m,{ignorePause:true});
