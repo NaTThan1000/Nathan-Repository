@@ -45,6 +45,7 @@ async function verify(){
     run('tests/counter-extra-reactions.browser.cjs');
     run('tests/counter-control.browser.cjs');
     run('tests/counter-parry.browser.cjs');
+    run('tests/counter-attack-cues.browser.cjs');
     run('tests/counter-recovery-terrain.browser.cjs');
     run('tests/realtime-grid.browser.cjs');
     run('tests/realtime-preview.browser.cjs');

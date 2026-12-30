@@ -8729,7 +8729,7 @@ console.log(`  资源库: ${Object.keys(RESOURCE_DB).length} 种资源 (金币/�
 console.log(`  AP=${playerStats.fireRate}  MP=${playerStats.moveSpeed}  HP=${playerStats.hp}/${playerStats.maxHp}`);
 
 // SINGLE_STEP_FORMAL_START
-const RUN_BUILD_UPDATED_AT="2026-12-29T06:41:09.908Z";
+const RUN_BUILD_UPDATED_AT="2026-12-30T03:53:46.142Z";
 const STEP_DIFFICULTY_TEST=false;
 const STEP_FULL_RECOVERY_ENABLED=false;
 const STEP_ATTACK_REWARDS_ENABLED=!STEP_DIFFICULTY_TEST;
@@ -14067,7 +14067,7 @@ function counterDrawLanding(cell,age){
 
 // 单步反制的提示与命中反馈。所有格子都使用棋盘坐标，在当前画面内绘制。
 function counterDrawDodge(cell,now){
- const q=cellRect(cell.col,cell.row),t=now%850/850;
+ const q=cellRect(cell.col,cell.row),t=now%1000/1000;
  // 沿用旧版白框先快速扩散、再收回的曲线，固定内框指明起步格。
  const pulse=t<.3?1-(1-t/.3)**3:(1-(t-.3)/.7)**2;
  const expand=-4+(CELL*.65+4)*pulse;
@@ -14080,7 +14080,7 @@ function counterDrawDodge(cell,now){
  ctx.restore();
 }
 
-function counterDrawParry(cell,dirs,now){
+function counterDrawParry(cell,dirs,now,sweep){
  const q=cellRect(cell.col,cell.row),spacing=CELL/3,half=CELL/2;
  const sum=dirs.reduce((v,d)=>({dx:v.dx+d.dx,dy:v.dy+d.dy}),{dx:0,dy:0});
  const adjacent=dirs.length===2&&sum.dx!==0&&sum.dy!==0;
@@ -14099,11 +14099,16 @@ function counterDrawParry(cell,dirs,now){
    else ctx.rect(0,-half,half,CELL);
    ctx.clip();
   }
-  const width=adjacent?CELL*Math.SQRT2/2+1:half,extent=adjacent?4:2;
-  ctx.globalAlpha=available?.6:.32;
-  // 斜向纹理从格外生成，全部方向沿用340毫秒的连续流动节奏。
-  for(let i=-extent;i<=extent;i++){
-   const x=(i+now%340/340)*spacing;
+  const width=adjacent?CELL*Math.SQRT2/2+1:half;
+  const phase=now%1000;
+  if(phase>=700){ctx.restore();continue;}
+  const length=Math.hypot(d.dx,d.dy),axis={x:d.dx/length,y:d.dy/length};
+  const bounds=sweep?.bounds(axis)||{min:-half,max:half};
+  const offset=sweep?axis.x*q.cx+axis.y*q.cy:0;
+  const head=bounds.min+phase/700*(bounds.max-bounds.min+CELL*1.05);
+  for(let i=2;i>=0;i--){
+   const x=head-i*spacing-offset;
+   ctx.globalAlpha=(available?.94:.36)*[1,.62,.31][i];
    ctx.beginPath();ctx.moveTo(x-2.6,-width);ctx.lineTo(x+1,-width);
    ctx.lineTo(x+5,0);ctx.lineTo(x+1,width);ctx.lineTo(x-2.6,width);ctx.lineTo(x+1.4,0);ctx.closePath();
    ctx.strokeStyle=available?'#9a4a0d':'#7b2626';ctx.lineWidth=1.3;ctx.stroke();
@@ -14143,27 +14148,151 @@ function counterDrawParryStatus(now){
  ctx.restore();
 }
 
+// 外轮廓只取格集合的外边，不生成内部格线或连接离散落点的虚假范围。
+function counterCueContours(cells){
+ const occupied=new Set(cells.map(stepBossKey)),edges=[];
+ for(const c of cells){
+  const x=c.col,y=c.row;
+  for(const [dx,dy,a,b] of [[0,-1,[x,y],[x+1,y]],[1,0,[x+1,y],[x+1,y+1]],
+   [0,1,[x+1,y+1],[x,y+1]],[-1,0,[x,y+1],[x,y]]]){
+   if(!occupied.has((x+dx)+','+(y+dy)))edges.push({a,b});
+  }
+ }
+ const outgoing=new Map();
+ edges.forEach(e=>{const key=e.a.join(',');if(!outgoing.has(key))outgoing.set(key,[]);outgoing.get(key).push(e);});
+ const loops=[];
+ for(const first of edges){
+  if(first.used)continue;
+  const loop=[];let e=first;
+  while(e&&!e.used){
+   e.used=true;loop.push(e.a);
+   const next=(outgoing.get(e.b.join(','))||[]).filter(n=>!n.used);
+   // 对角相触时右转，保持两个独立闭环。
+   const dx=e.b[0]-e.a[0],dy=e.b[1]-e.a[1];
+   e=next.find(n=>dx*(n.b[1]-n.a[1])-dy*(n.b[0]-n.a[0])>0)||next[0];
+  }
+  if(loop.length>=4)loops.push(loop.map(([col,row])=>({x:FLOOR_L+col*CELL,y:FLOOR_T+row*CELL})));
+ }
+ return loops;
+}
+function counterCueGeometry(source,cells,plan){
+ const attack=[...new Map(cells.filter(c=>stepBossInRoom(c)&&!isWall(c.col,c.row)).map(c=>[stepBossKey(c),c])).values()];
+ const radial=plan?.stage==='slam'||plan?.stage==='jump';
+ const origin=radial?{x:FLOOR_L+(plan.to.col+1)*CELL,y:FLOOR_T+(plan.to.row+1)*CELL}:
+  {x:FLOOR_L+(source.col+(source.size||1)/2)*CELL,y:FLOOR_T+(source.row+(source.size||1)/2)*CELL};
+ const footprint=radial||plan?.stage==='lob'?[]:singleStepFootprint(source).filter(c=>stepBossInRoom(c)&&!isWall(c.col,c.row));
+ // 只有贴合攻击区的发射者格参与外框，远距离离散落点不会额外框出发射者。
+ const joined=footprint.some(a=>attack.some(b=>Math.abs(a.col-b.col)+Math.abs(a.row-b.row)<=1));
+ const area=[...new Map([...attack,...(joined?footprint:[])].map(c=>[stepBossKey(c),c])).values()];
+ const sum=plan?.dir;
+ const axis=sum&&Number.isFinite(sum.dx)?{x:sum.dx,y:sum.dy}:null;
+ return {cells:attack,area,origin,axis,contours:counterCueContours(area),bounds(d){
+  let min=Infinity,max=-Infinity;
+  for(const c of area){
+   const q=cellRect(c.col,c.row),mid=q.cx*d.x+q.cy*d.y,half=(Math.abs(d.x)*q.w+Math.abs(d.y)*q.h)/2;
+   min=Math.min(min,mid-half);max=Math.max(max,mid+half);
+  }
+  return {min,max};
+ }};
+}
+function counterCueRailPaths(loop,geometry){
+ const mids=loop.map((p,i)=>({x:(p.x+loop[(i+1)%loop.length].x)/2,y:(p.y+loop[(i+1)%loop.length].y)/2}));
+ const axis=geometry.axis,origin=geometry.origin;
+ const value=p=>axis?(p.x-origin.x)*axis.x+(p.y-origin.y)*axis.y:Math.hypot(p.x-origin.x,p.y-origin.y);
+ let start=0,end=0;
+ for(let i=1;i<mids.length;i++){
+  const v=value(mids[i]),lo=value(mids[start]),hi=value(mids[end]);
+  const dist=p=>Math.hypot(p.x-origin.x,p.y-origin.y);
+  if(v<lo-1e-6||Math.abs(v-lo)<1e-6&&dist(mids[i])<dist(mids[start]))start=i;
+  if(v>hi+1e-6||Math.abs(v-hi)<1e-6&&dist(mids[i])<dist(mids[end]))end=i;
+ }
+ if(start===end)end=(start+Math.floor(loop.length/2))%loop.length;
+ const paths=[];
+ for(const step of [1,-1]){
+  const points=[mids[start]];
+  for(let i=start;i!==end;i=(i+step+loop.length)%loop.length)points.push(loop[(i+(step===1?1:0))%loop.length]);
+  points.push(mids[end]);paths.push(points);
+ }
+ return paths;
+}
+function counterCuePathPoint(points,t){
+ const lengths=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.y-points[i].y));
+ let remaining=Math.max(0,Math.min(1,t))*lengths.reduce((a,b)=>a+b,0);
+ for(let i=0;i<lengths.length;i++){
+  if(remaining<=lengths[i]||i===lengths.length-1){
+   const f=lengths[i]?remaining/lengths[i]:0;
+   return {x:points[i].x+(points[i+1].x-points[i].x)*f,y:points[i].y+(points[i+1].y-points[i].y)*f};
+  }
+  remaining-=lengths[i];
+ }
+ return points[0];
+}
+function counterDrawCueRails(geometry,now){
+ const phase=now%1000,available=!COUNTER_STEP.parryWait;
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ // 在房间边缘将线收进半像素，闭环不会因画布裁切丢失。
+ ctx.beginPath();ctx.rect(FLOOR_L,FLOOR_T,FLOOR_R-FLOOR_L,FLOOR_B-FLOOR_T);ctx.clip();
+ for(const loop of geometry.contours){
+  ctx.globalAlpha=1;
+  ctx.beginPath();loop.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+  ctx.lineWidth=1.1;ctx.strokeStyle=available?'rgba(234,181,74,.6)':'rgba(173,65,58,.45)';ctx.stroke();
+  const paths=counterCueRailPaths(loop,geometry);
+  if(phase<700){
+   for(const path of paths){
+    for(let i=18;i>=0;i--){
+     const t=phase/700-i*.009;if(t<0)continue;
+     const p=counterCuePathPoint(path,t),strength=1-i/20;
+     ctx.globalAlpha=strength*(available?.88:.4);
+     ctx.fillStyle=available?'#ffd335':'#d26960';ctx.beginPath();ctx.arc(p.x,p.y,.45+strength*.65,0,Math.PI*2);ctx.fill();
+    }
+    const p=counterCuePathPoint(path,phase/700);
+    ctx.globalAlpha=available?1:.45;ctx.shadowColor=available?'#ffc119':'#b63731';ctx.shadowBlur=4;
+    ctx.fillStyle=available?'#fffde5':'#ffaca3';ctx.beginPath();ctx.arc(p.x,p.y,1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }
+  }
+  // 终点两侧边缘短暂提亮，保留攻击射程的截止位置。
+  if(phase>575&&phase<925){
+   ctx.globalAlpha=Math.min(1,(phase-575)/110,(925-phase)/220)*(available?1:.4);
+   ctx.lineWidth=1.35;ctx.strokeStyle=available?'#ffe875':'#d26960';
+   ctx.beginPath();
+   for(const path of paths){const p=path.at(-2),last=path.at(-1);ctx.moveTo(p.x,p.y);ctx.lineTo(last.x,last.y);}
+   ctx.stroke();
+  }
+ }
+ ctx.restore();
+}
 function counterDrawCues(now){
- const arrows=new Map(),frames=new Map();
- function mark(c,dirs,white){
-  if(isWall(c.col,c.row)||isMonsterAt(c.col,c.row))return;
+ const arrows=new Map(),frames=new Map(),geometries=[];
+ function mark(c,dirs,white,geometry){
+  if(isWall(c.col,c.row))return;
   const key=stepBossKey(c);
-  if(white)frames.set(key,c);
+  if(white&&!isMonsterAt(c.col,c.row))frames.set(key,c);
   const directions=[...new Map(dirs.map(d=>[d.dx+','+d.dy,d])).values()];
   const signature=directions.map(d=>d.dx+','+d.dy).sort().join('/');
-  if(directions.length)arrows.set(key+':'+signature,{c,dirs:directions});
+  if(directions.length)arrows.set(key+':'+signature+':'+geometries.length,{c,dirs:directions,geometry});
  }
  for(const b of COUNTER_STEP.bullets){
   if(now<b.showAt)continue;
-  counterPath(b,b.dir).forEach((c,i)=>mark(c,[b.dir],!i&&!b._counterDodgeClaimed));
+  const cells=counterPath(b,b.dir),g=counterCueGeometry(b,cells,{dir:b.dir});geometries.push(g);
+  for(const c of g.area)mark(c,[b.dir],cells[0]&&stepVariantCellMatches(c,cells[0])&&!b._counterDodgeClaimed,g);
  }
  for(const m of monsters){
   if(m._visualPath?.length)continue;
   const p=singleStepAttackPreview(m);
   if(!p)continue;
-  for(const c of p.cells)mark(c,counterIncoming(m,p,c),!p._counterDodgeClaimed&&counterLaserFirst(m,p,c));
+  // 抛射每个落点单独起流、收尾和描框，相邻落点也不合并。
+  const groups=p.stage==='lob'?p.cells.map(c=>[c]):[p.cells];
+  for(const cells of groups){
+   const g=counterCueGeometry(m,cells,p);geometries.push(g);
+   for(const c of g.area){
+    const inAttack=p.cells.some(a=>stepVariantCellMatches(a,c));
+    const dirs=inAttack?counterIncoming(m,p,c):(p.dir&&Number.isFinite(p.dir.dx)?[p.dir]:[]);
+    mark(c,dirs,inAttack&&!p._counterDodgeClaimed&&counterLaserFirst(m,p,c),g);
+   }
+  }
  }
- for(const {c,dirs} of arrows.values())counterDrawParry(c,dirs,now);
+ for(const {c,dirs,geometry} of arrows.values())counterDrawParry(c,dirs,now,geometry);
+ for(const g of geometries)counterDrawCueRails(g,now);
  for(const c of frames.values())counterDrawDodge(c,now);
 }
 

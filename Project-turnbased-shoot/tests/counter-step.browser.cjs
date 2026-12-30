@@ -389,7 +389,7 @@ async function feedbackTest(page){
     counterDrawDodge(player,at);
     return canvas.toDataURL();
    };
-   check(circle(0)!==circle(255)&&circle(0)===circle(850),'白框按850ms独立循环');
+   check(circle(0)!==circle(300)&&circle(0)!==circle(850)&&circle(0)===circle(1000),'白框与箭头同为1000ms周期，按原曲线等比例放慢');
    check(counterLaserFirst(monsters[0],singleStepAttackPreview(monsters[0]),player),'激光第一格闪避');
    scene('fixed',1);
    check(frame(0)!==frame(255),'飞弹首发第一格白框');
